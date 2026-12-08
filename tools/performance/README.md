@@ -15,7 +15,7 @@ systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/per
 systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/run.py --output artifacts/performance/before.json
 ```
 
-The checked-in baseline is `baseline-linux.json`. Future runs should write to `artifacts/performance/`
+The checked-in baselines are `baseline-linux.json` and `baseline-windows-winboat.json`. Future runs should write to `artifacts/performance/`
 rather than replacing it. Compare the same (mods, profile, case) rows on the same machine, runtime,
 filesystem and fixture settings, using medians and observed min/max ranges. Do not attribute results
 across Linux/Windows/Wine or different runtimes to a code change.
@@ -73,10 +73,60 @@ keep the required memory cap for host builds; bound guest tests with the VM's RA
 A native Windows VM baseline must identify its vCPU/RAM settings. Linux raw timings are not a Windows
 performance prediction.
 
-Full Phase 0.2 still requires an isolated loader host with plain/export fixture DLLs and an isolated
-Launcher.Lib view-model scenario. The existing test environment writes the real Reloaded config path;
-do not reuse it in a live user profile. Startup-to-first-paint needs separate launcher instrumentation.
+The Windows host below now supplies real plain/export fixture DLLs and Launcher.Lib view-model
+scenarios. Bootstrapper/EntryPoint, first paint, real game assets and long initialization remain
+separate tests. The existing general test environment writes the real Reloaded config path;
+do not reuse it in a live user profile.
 
-WinBoat was unavailable during this assessment because Docker failed to initialize NAT rules.
-After reboot, verify daemon/VM health before resuming. The default Wine prefix contains Desktop runtime
-10.0.15, but was not used or changed by this harness.
+Before reboot, Docker failed to initialize NAT rules. After reboot, Docker and WinBoat recovered and
+the Windows baseline ran through authenticated RemoteApp sessions. The default Wine prefix contains
+Desktop runtime 10.0.15, but was not used or changed by this harness.
+
+## WinBoat runners
+
+`source/Reloaded.Mod.Performance.Windows` is a test host, outside the shipping solution. It runs
+`new Loader().LoadForCurrentProcess()` with real plain/export fixtures (20% exports), and constructs
+ApplicationViewModel/ConfigureModsViewModel with their real collection subscribers. Managed fixtures
+have no-op Start methods whose completion is checked; they do not represent real game asset work.
+Loader timing includes construction and app discovery, but excludes bootstrapper, EntryPoint hooks,
+and injection. Application DLLs are Release IL builds; the shipping loader's ReadyToRun publish is
+not reproduced by this test-host publish, so these are not shipping-startup timings. Separate cached/fresh cases control CanUnload/HasExports config metadata.
+
+The launcher console host uses an inline synchronization context on its main MTA thread and a stub process watcher. Its initial
+process enumeration and real view models still execute. It measures synchronous library work, not
+WPF layout, dispatcher latency or first paint. Fresh processes contain all watchers and timers.
+`launcher-refresh` records both collection notifications and view-model rebuilds.
+
+Publish the private Windows runtimes from `source` in the required memory-capped scopes:
+
+```sh
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G dotnet publish Reloaded.Mod.Performance/Reloaded.Mod.Performance.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true -p:Platform=x64 -p:GeneratePackageOnBuild=false -o ../artifacts/performance/winboat-transfer/portable
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G dotnet build Reloaded.Mod.Performance.Windows/Reloaded.Mod.Performance.Windows.csproj -c Release -p:EnableWindowsTargeting=true -p:Platform=x64 -p:GeneratePackageOnBuild=false
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G dotnet publish Reloaded.Mod.Performance.Windows/Reloaded.Mod.Performance.Windows.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true -p:Platform=x64 -p:GeneratePackageOnBuild=false -p:BuildProjectReferences=false -o ../artifacts/performance/winboat-transfer/windows
+```
+
+The separate build before publish preserves the loader's existing x64-to-x86 post-build contract;
+rebuilding its project references during a win-x64 publish would propagate that RID to its x86 build.
+No shipping project files or installed Windows runtimes are changed.
+
+From the repository root:
+
+```sh
+python3 tools/performance/prepare-winboat.py --smoke
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/winboat.py --share artifacts/performance/winboat-transfer --script run-windows.ps1 --completion smoke.json --timeout 300
+python3 tools/performance/prepare-winboat.py
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/winboat.py --share artifacts/performance/winboat-transfer --script run-windows.ps1 --completion baseline.json --timeout 900
+```
+
+Prerequisites: the owner's local WinBoat VM on RDP port 47300, xfreerdp3, xvfb-run, and Python PyYAML.
+The wrapper reads WinBoat's existing credentials without printing them, passes them through stdin,
+uses NTLM for this local connection, and redirects only the test artifact folder. It disconnects only
+its own RDP client; it does not log off the Windows account. Completion filenames must be unused;
+archive prior results before rerunning. The bundle hash and harness source hashes are saved.
+
+The guest copies the bundle to an owned temporary NTFS folder before measuring. The Windows host
+refuses to run if the account already has a Reloaded profile. Each sample creates a marked profile
+and deletes only that owned profile afterward; the driver also verifies absence before and after.
+Guest test memory is bounded by WinBoat's existing 4G allocation. It leaves existing VM data alone.
+The 512-probe mapping diagnostic records handle counts before polling, after polling and after
+finalization; its forced collections are diagnostic-only and outside all performance samples.

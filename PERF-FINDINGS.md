@@ -1,8 +1,9 @@
 # Phase 0 assessment: performance and reliability
 
 Assessed 2026-12-08 against `458987f2` on branch `perf/phase-0-assessment`.
-Production code is unchanged. Phase 0.1 is complete; Phase 0.2 has a reproducible Linux baseline,
-but full loader, export-assembly and Launcher.Lib view-model/UI measurements remain pending.
+Production code is unchanged. Phase 0.1 is complete. Phase 0.2 now includes reproducible Linux
+shared-code and native Windows loader/export/view-model baselines. Bootstrapper/EntryPoint, real
+game assets, long initialization and rendered UI measurements remain pending.
 This report reconciles the code-reading claims in `PLAN-linux-performance.md`; it does not establish
 which issue caused the reported Femc or self-update incidents.
 
@@ -141,13 +142,13 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Files:** source/Reloaded.Mod.Loader.IO/Structs/PathTuple.cs:36, source/Reloaded.Mod.Loader.IO/Utility/Collections.cs:17, source/Reloaded.Mod.Launcher.Lib/Models/ViewModel/ApplicationViewModel.cs:159, source/Reloaded.Mod.Launcher.Lib/Models/ViewModel/Application/ConfigureModsViewModel.cs:115.
 **Fix:** Reconcile by stable path/ID, update existing values and coalesce notifications/rebuilds while retaining change notification for edited fields.
 **Startup:** Launcher startup refreshes and ongoing watcher/update activity. Measured 100/400/1000 events at 50/200/500 metadata mods, versus zero for unchanged empty-PluginData fixtures.
-**Caveat:** Pure reconciliation takes only a few milliseconds here. The harness has no application view-model subscribers, so the UI rebuild cost is not included. Remove/search costs can become quadratic; the initial set differences themselves are hashed.
+**Caveat:** The Linux shared-code reconciliation case has no view-model subscribers. The Windows Launcher.Lib refresh case includes a rescan and real subscribers: at 500 metadata mods it measured 1000 rebuilds, 1545 ms and 933 MB allocated; WPF rendering is still excluded. Remove/search costs can become quadratic; the initial set differences themselves are hashed.
 
 #### F08. Config services scan synchronously on the UI dispatcher
 **Impact:** Setup schedules three service constructors at Send priority; dependency checks force further refreshes and background refreshes synchronously Send collection changes to the UI.
 **Files:** source/Reloaded.Mod.Launcher.Lib/Setup.cs:31, source/Reloaded.Mod.Launcher.Lib/Setup.cs:264, source/Reloaded.Mod.Loader.IO/Services/ConfigServiceBase.cs:93, source/Reloaded.Mod.Loader.IO/Services/ConfigServiceBase.cs:114, source/Reloaded.Mod.Loader.IO/Services/ModConfigService.cs:40.
 **Fix:** Separate background discovery/parsing from one UI publication; share the snapshot with dependency checks.
-**Startup:** Launcher. Three real IO config services take 147 ms for 500 clean mods and 432 ms for the larger metadata/tree fixture on Linux.
+**Startup:** Launcher. Three real IO config services take 147 ms for 500 clean mods and 432 ms for the larger metadata/tree fixture on Linux. Windows config-service plus application/configuration view-model construction measured 190 ms at 500 metadata mods with an inline test context.
 **Caveat:** Merely moving the existing constructors to Task.Run is insufficient: synchronization-context ownership, dictionaries and watcher callbacks need an explicit threading contract.
 
 #### F09. Runtime dependency discovery traverses excluded mod asset trees
@@ -162,14 +163,14 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Fix:** Use cancellable asynchronous operations with bounded timeouts and async dialog initialization; let actual requests determine connectivity.
 **Startup:** Launcher update/dependency work and conditional package-import/dialog paths. No offline/network timings collected; do not claim a demonstrated deadlock.
 
-### Medium
-
 #### F11. Export mods load twice and repeatedly scan types
 **Impact:** The export path unloads its initial ALC and loads again; both calls obtain all types, while exports also use whole-assembly scans and linear type lookup.
 **Files:** source/Reloaded.Mod.Loader/Mods/PluginManager.cs:234, source/Reloaded.Mod.Loader/Mods/PluginManager.cs:246, source/Reloaded.Mod.Loader/Mods/PluginManager.cs:274, source/Reloaded.Mod.Loader/Mods/LoaderAPI.cs:90.
 **Fix:** Investigate a single-load export design or cached type metadata, preserving type identity and unload semantics; cache discovered interface types rather than mutable instances.
-**Startup:** Managed export mods, plus MakeInterfaces calls. Source-confirmed; actual export DLL timing pending.
+**Startup:** Managed export mods, plus MakeInterfaces calls. Windows measured 400 plain assembly-load events and 201 export assembly-load events for 500 mods (100 export mods). The cached mixed startup median was 3.229 seconds; fresh metadata was 3.868 seconds. These are combined IL test-host startup costs, not isolated export overhead or shipping R2R timings.
 **Caveat:** Collectibility is selected from HasExports/CanUnload. Its ReadyToRun effect is unverified here; do not change the policy on that assumption.
+
+### Medium
 
 #### F12. Watchers start before configuration and lack a service disposal contract
 **Impact:** Seven recursive watchers per service yield 21 for the three services, begin receiving events before handlers/properties are configured, and have no explicit service teardown.
@@ -203,7 +204,7 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Impact:** Each successful Exists probe leaves its opened mapping for eventual finalization; process tracking repeatedly enumerates processes, and launch retains the CreateProcess process/thread handles.
 **Files:** source/Reloaded.Mod.Loader.IPC/ReloadedMappedFile.cs:42, source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationInstanceTracker.cs:53, source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationInstanceTracker.cs:98, source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationLauncher.cs:49, source/Reloaded.Mod.Loader/EntryPoint.cs:158.
 **Fix:** Dispose temporary probes/processes/PE parsers, define retained-process ownership, and close native handles on every launch outcome using appropriate safe ownership.
-**Startup:** Launch and launcher polling. No Windows handle-count run yet.
+**Startup:** Launch and launcher polling. Windows measured 261 handles before 512 successful Exists probes and 773 afterward, with no Gen 0 collection; forced finalization returned the count to 261.
 **Caveat:** MemoryMappedFile and BasicPeParser have finalization paths: this is nondeterministic retention, not proof that handles can never be reclaimed. Fold readiness-probe ownership into Phase 1.1.
 
 #### F17. Three core config writers bypass existing generated serialization metadata
@@ -248,7 +249,7 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Startup:** Launcher render/startup and loader hosting.
 **Caveat:** No first-paint trace, DPI screenshot, JIT count or supported-framework migration assessment was performed. Do not infer “100 assemblies JIT” or guaranteed faster opaque windows from the source alone.
 
-## Baseline measurements
+## Linux shared-code baseline
 
 Raw five-sample results: [tools/performance/baseline-linux.json](tools/performance/baseline-linux.json).
 Build/run commands and scenario definitions: [tools/performance/README.md](tools/performance/README.md).
@@ -324,6 +325,77 @@ The dependency result shows allocation growth worth fixing, but these small synt
 cannot explain seconds of real managed/native mod startup without measuring the actual mod workload.
 Pure SortMods is much cheaper than GetDependencies here; prioritize graph reuse over sorting micro-tuning.
 
+## Native Windows baseline after reboot
+
+Docker recovered after reboot, and WinBoat was reachable through its authenticated RDP RemoteApp
+interface. No firewall or Docker configuration was changed. The VM ran Windows 11 Pro build 26200,
+2 virtual CPU cores and 4 GB RAM, with fixtures on its local NTFS disk. The binaries were copied
+from the narrow RDP test share to a temporary NTFS folder before measurement.
+
+Raw results: [tools/performance/baseline-windows-winboat.json](tools/performance/baseline-windows-winboat.json).
+All **66 cases passed**, with five measured fresh-process samples plus one discarded process each:
+45 shared-code cases on self-contained **.NET 10.0.15**, and 21 loader/view-model cases on
+self-contained **.NET 9.0.23 Desktop**. This differs from the Linux runtime patch, CPU allocation,
+filesystem and host; cross-platform differences are not optimization gains.
+
+The Windows host calls actual `new Loader().LoadForCurrentProcess()`, verifies that every managed
+fixture's Start ran, and counts plain/export assembly-load events. Mixed fixtures use 20% export mods.
+Cached/fresh refers to CanUnload/HasExports metadata; filesystem caches are warm. Each fresh sample
+resets that metadata outside timing. No-op fixtures exercise loader machinery, not real game assets.
+Application DLLs are Release IL builds: the shipping loader's ReadyToRun publish was not reproduced,
+and bootstrapper/EntryPoint hooks and its final GC are excluded. These are test-host baselines,
+not shipping startup predictions or evidence about collectible-ALC ReadyToRun behavior.
+
+Launcher tests construct the real config services, ApplicationViewModel and ConfigureModsViewModel.
+They use an inline synchronization context on the console main MTA thread and a stub process watcher;
+initial process enumeration still runs. They include synchronous library work and real list subscribers,
+but exclude WPF layout, dispatcher queuing, CanExecute evaluation by controls, first paint and GPU cost.
+Timer/watcher/log cleanup is outside the measured interval, and each sample exits its process.
+
+| Mods | Profile | Windows host case | Median ms | Min–max ms | Allocated MB |
+|---:|---|---|---:|---:|---:|
+| 50 | metadata | loader-assets | 40.796 | 39.970–43.671 | 1.898 |
+| 50 | metadata | loader-mixed-cached | 324.851 | 317.844–354.151 | 3.164 |
+| 50 | metadata | loader-mixed-fresh | 368.677 | 364.431–406.659 | 4.064 |
+| 50 | metadata | launcher-init | 53.428 | 50.203–54.385 | 4.457 |
+| 50 | metadata | launcher-refresh | 27.610 | 26.627–31.956 | 10.576 |
+| 50 | malformed | loader-assets | 2122.180 | 2120.903–2130.951 | 1.989 |
+| 50 | large | loader-assets | 49.047 | 48.674–356.542 | 2.177 |
+| 200 | metadata | loader-assets | 67.552 | 62.829–115.404 | 12.616 |
+| 200 | metadata | loader-mixed-cached | 1169.315 | 1128.906–1208.350 | 17.801 |
+| 200 | metadata | loader-mixed-fresh | 1400.545 | 1387.007–1488.173 | 20.695 |
+| 200 | metadata | launcher-init | 79.790 | 78.686–85.559 | 8.930 |
+| 200 | metadata | launcher-refresh | 302.327 | 283.708–347.120 | 155.288 |
+| 200 | malformed | loader-assets | 2148.191 | 2137.713–2153.351 | 12.823 |
+| 200 | large | loader-assets | 70.026 | 66.604–81.564 | 13.010 |
+| 500 | metadata | loader-assets | 118.648 | 111.591–120.963 | 57.660 |
+| 500 | metadata | loader-mixed-cached | 3229.237 | 3091.587–3246.870 | 70.463 |
+| 500 | metadata | loader-mixed-fresh | 3867.857 | 3770.811–5401.186 | 77.367 |
+| 500 | metadata | launcher-init | 190.490 | 128.485–201.975 | 17.839 |
+| 500 | metadata | launcher-refresh | 1545.161 | 1478.158–1588.741 | 933.278 |
+| 500 | malformed | loader-assets | 2198.781 | 2179.379–2208.171 | 57.705 |
+| 500 | large | loader-assets | 130.912 | 125.547–146.608 | 57.898 |
+
+The 500-mod metadata refresh produced **1000 collection notifications and 1000 view-model rebuilds**,
+with a 1545 ms median and 933 MB managed allocation. The shared-code refresh at the same size took
+3.473 ms on .NET 10 and had no subscribers; these scenarios also differ in rescan/setup and runtime,
+so their time difference cannot be assigned exclusively to subscribers. The rebuild count is direct evidence.
+
+At 500 mixed mods the loader observed **400 plain and 201 export assembly-load events**: two loads
+per export mod plus the shared export assembly. That confirms the repeated-load path, but does not
+establish the speedup of a future single-load design or explain real Femc asset loading time.
+
+The mapping diagnostic measured **261 → 773 → 261 handles** across 512 successful Exists calls
+and subsequent forced finalization. No Gen 0 collection occurred during the probe. This confirms
+nondeterministic retention, not permanently unreclaimable handles. Its forced GCs are diagnostic-only.
+The empty null-callback runtime-installation probe also reproduced NullReferenceException on Windows.
+
+The test account had no existing Reloaded profile. The harness refused existing profiles, created
+only a marked temporary profile per sample and removed it afterward. The driver verified profile
+absence after the suite. A separate post-run cleanup inventory confirmed zero owned scratch directories, zero harness
+processes, no Reloaded profile and no installed system .NET runtime; it is retained in the raw results. Harness source hashes match the executed bundle; the raw
+results identify the production-source parent commit and instrumentation hashes separately.
+
 ## Revised Phase 1 order
 
 Keep a separate branch per item. This is a provisional severity/frequency order, with Windows timings still pending.
@@ -334,11 +406,11 @@ Keep a separate branch per item. This is a provisional severity/frequency order,
 | 2 | New narrow updater reliability item (F04) | Reproduced null callback crash; test empty/success/failure/cancel with controlled installers and downloads before broad Phase 3 work. |
 | 3 | 1.4 bounded IO and fail-fast JSON | Measured multi-second stalls; test missing/denied/sharing/malformed/cancel and preserve atomic writes. |
 | 4 | 1.7 config snapshots, refresh batching and UI ownership | Measured metadata event storms plus synchronous UI source path; count scans, notifications and view-model rebuilds. |
-| 5 | 1.5 dependency graph reuse | Measured 45.5 MB at N=500; preserve dependency ordering, cycles, missing IDs and duplicate-ID behavior. |
-| 6 | 1.2 one loader discovery snapshot | Two source-confirmed reads; assert one parse per file in the real loader path. |
-| 7 | 1.7 runtime-file pruning + watcher configuration | Measured proxy traversal allocation; preserve all runtime locations and verify watcher event behavior on Windows/Wine. |
-| 8 | 1.7 async connectivity/dialogs and lazy resources | Source-confirmed blocking boundaries; collect offline and first-paint traces. |
-| 9 | 1.3 export/ALC/type discovery | Build a real export-mod fixture first; preserve shared type identity and unload behavior. Promote if Windows measurements dominate. |
+| 5 | 1.3 export/ALC/type discovery | Real managed fixtures now exercise this path; repeated export assembly loads are observed. Profile/match the shipping R2R build before redesigning type sharing. |
+| 6 | 1.5 dependency graph reuse | Measured 45.5 MB at N=500; preserve dependency ordering, cycles, missing IDs and duplicate-ID behavior. |
+| 7 | 1.2 one loader discovery snapshot | Two source-confirmed reads; assert one parse per file in the real EntryPoint path. |
+| 8 | 1.7 runtime-file pruning + watcher configuration | Measured proxy traversal allocation on both platforms; preserve runtime locations and verify watcher event behavior on Windows/Wine. |
+| 9 | 1.7 async connectivity/dialogs and lazy resources | Source-confirmed blocking boundaries; collect offline and first-paint traces. |
 | 10 | 1.6 / remaining 1.7 / 1.9 | Conditional Steam/logging/GC/images/serialization/process costs; fix according to traces. |
 | 11 | 1.8 DPI/rendering | Independent usability work after Windows/Wine screenshots and matched render measurements. |
 
@@ -353,40 +425,36 @@ remain separate design projects; their time estimates and rollback behavior have
 ## Validation and resume state
 
 Passed:
-- Release x64 build of the harness and its IO/interfaces/installer dependencies: 0 warnings, 0 errors.
-- Smoke validation of all eight ordinary scenarios.
-- 45 baseline cases × five measured samples, plus one discarded process per case.
-- Returned counts, dependency order and clean/metadata notification behavior checked; raw samples retained.
-- Lexical scan and manual review corrections above.
+- Linux Release x64 harness build and original 45 cases × five measured samples.
+- Native Windows self-contained test publishes, with existing NU1603/unsupported-TFM warnings and no errors on the corrected build.
+- Corrected Windows smoke: all 13 cases, actual mod Start validation and list rebuild counts.
+- Windows full suite: all 66 cases × five measured samples, plus one discarded process per case.
+- Windows mapped-handle and null-callback installer probes; no downloads or runtime installers ran.
+- Executed harness source hashes verified against the saved results; production source remains unchanged.
+- Post-run guest cleanup verified: no test processes, owned scratch directories, Reloaded profile or system .NET installation.
 
-Failed/environment-limited:
-- A sandboxed systemd scope attempt could not access the user bus; the approved outside-sandbox rerun succeeded.
-- WinBoat Docker inventory failed because the daemon was unavailable. systemctl reported docker.service/socket failed;
-  journal showed iptables/nftables NAT PREROUTING rule creation failure and start-limit-hit.
-  Its configured VM disk exists (4 GiB RAM / 2 vCPUs), but Windows testing did not run.
+Failed checks, corrected or superseded:
+- Before reboot, Docker failed NAT rule initialization. After reboot, Docker/WinBoat inventory and authenticated Windows execution succeeded.
+- Initial new test-host compilation missed System.IO imports and an IoC alias; corrected before successful builds.
+- First Windows smoke failed because the test host duplicated IoC's LoaderConfig registration. The harness was corrected; the next smoke and full suite passed.
+- The prior sandbox-only systemd bus check needed approved outside-sandbox execution.
 
-Not run / remaining Phase 0.2:
-- Real LoadForCurrentProcess/EntryPoint and export-mod DLL timing, including a >30-second mod workload.
-- Launcher.Lib application/configuration view-model construction and refresh with subscribers.
-- Windows/Wine first paint, offline startup, native handle counts, actual update/rollback or DRM testing.
-- Existing Windows test suite; its TestEnvironmoent rewrites Paths.LoaderConfigPath, so it must run in an isolated
-  Windows account/profile or disposable Wine prefix rather than against the owner's live configuration.
+Not run / remaining measurements:
+- Bootstrapper/EntryPoint, create-suspended/injection behavior, DRM/ASI paths, and a real >30-second game/mod workload.
+- Matched shipping-loader ReadyToRun timings and actual mod asset work.
+- Windows/Wine first paint, offline startup, UI/DPI screenshots, configurator CanExecute and real update/rollback.
+- Existing general Windows test suite: its TestEnvironmoent rewrites Paths.LoaderConfigPath and must use an isolated profile.
 
-Resume after the proposed host reboot:
-1. Check `docker ps -a` and WinBoat health; do not assume reboot repaired Docker.
-2. Run the existing shared-code harness in Windows as an additional platform baseline, recording guest CPU/RAM/runtime.
-3. Add real plain/export fixture DLLs and an isolated loader host; use a disposable profile for loader config writes.
-4. Exercise Launcher.Lib view models without UI, then instrument first paint separately.
-5. Finish those baselines before performance fixes; Phase 1.1 remains the plan's correctness exception.
-
-A Windows Desktop runtime 10.0.15 also exists in the default Wine prefix. It has not been used for this assessment.
-Use a disposable prefix if taking that route. Do not mix its runtime with net9 Windows results without labeling it.
+Next: use a separate branch for Phase 1.1's ready/failure/cancel/exit contract and mapping ownership.
+Its correctness exception allows it before the remaining performance traces. Keep progress/status
+changes compatible with the C++ bootstrapper and test delayed DRM initialization explicitly.
+The default Wine prefix was not used or changed.
 
 | Severity | Count | Top issue |
 |---|---:|---|
 | Critical | 2 | Unsuccessful initialization resumes the game; unbounded file retries |
-| High | 8 | Reproduced runtime-installer crash, JSON stalls and repeated startup work |
-| Medium | 11 | Conditional source findings; F21 remains an external-matcher follow-up candidate |
+| High | 9 | Reproduced installer crash, refresh rebuild storm and repeated loader/startup work |
+| Medium | 10 | Conditional source findings; F21 remains an external-matcher follow-up candidate |
 | Low | 1 | Deployment/rendering hypotheses |
 
 These are AI-assisted findings, not a deterministic proof of complete coverage. Source-confirmed risks,

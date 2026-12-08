@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net7.0</TargetFramework>
+    <AssemblyName>PerfFixture.Exports</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <DefineConstants>$(DefineConstants);PERF_EXPORTS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../Reloaded.Mod.Interfaces/Reloaded.Mod.Interfaces.csproj" />
+    <Compile Include="../Mod.cs" Link="Mod.cs" />
+  </ItemGroup>
+</Project>

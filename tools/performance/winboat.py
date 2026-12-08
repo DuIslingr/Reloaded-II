@@ -1,0 +1,68 @@
+#!/usr/bin/env python3
+"""Launch one local test script through WinBoat's authenticated RDP RemoteApp support."""
+import argparse
+import base64
+import json
+import os
+import pathlib
+import subprocess
+import time
+import yaml
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--share", type=pathlib.Path, required=True)
+parser.add_argument("--script", required=True, help="PowerShell filename inside the shared test folder")
+parser.add_argument("--completion", default="completed.json")
+parser.add_argument("--timeout", type=int, default=300)
+args = parser.parse_args()
+share = args.share.resolve()
+if pathlib.Path(args.script).name != args.script or not (share / args.script).is_file():
+    parser.error("Script must be a filename in the test share")
+if pathlib.Path(args.completion).name != args.completion or (share / args.completion).exists():
+    parser.error("Completion must be a new filename in the test share")
+settings = yaml.safe_load((pathlib.Path.home() / ".winboat/docker-compose.yml").read_text())
+service = next(v for v in settings["services"].values() if v.get("container_name") == "WinBoat")
+env = service["environment"]
+script = "& '\\\\tsclient\\reloaded-perf\\" + args.script.replace("'", "''") + "'"
+encoded = base64.b64encode(script.encode("utf-16-le")).decode()
+rdp_args = [
+    "/v:127.0.0.1:47300", "/u:" + str(env["USERNAME"]), "/p:" + str(env["PASSWORD"]),
+    "/cert:ignore", "/auth-pkg-list:ntlm", "/drive:reloaded-perf," + str(share), "/log-level:FATAL", "-clipboard",
+    "/app:program:C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe,cmd:"
+    + "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + encoded,
+]
+# Credentials go through stdin, not the process command line or a stored argument file.
+with (share / (args.script + ".rdp.log")).open("w") as log:
+    process = subprocess.Popen(["xvfb-run", "-a", "xfreerdp3", "/args-from:stdin"],
+                               stdin=subprocess.PIPE, stdout=log, stderr=log, text=True,
+                               start_new_session=True)
+    process.stdin.write("\n".join(rdp_args) + "\n")
+    process.stdin.close()
+    deadline = time.monotonic() + args.timeout
+    try:
+        completed = None
+        while completed is None:
+            try:
+                completed = json.loads((share / args.completion).read_text(encoding="utf-8-sig"))
+                break
+            except (OSError, ValueError):
+                pass  # RDP drive writes may create the file before all its content arrives.
+            if process.poll() is not None:
+                raise RuntimeError(f"RDP exited before completion (code {process.returncode}); see local RDP log")
+            if time.monotonic() > deadline:
+                raise TimeoutError("Windows script did not write its completion file")
+            time.sleep(1)
+        summary = {k: v for k, v in completed.items() if k != "rows"}
+        if "rows" in completed:
+            summary["caseCount"] = len(completed["rows"])
+        print(json.dumps(summary, indent=2), flush=True)
+    finally:
+        # Disconnect only this client's process group. Never log off a Windows user/session.
+        if process.poll() is None:
+            import signal
+            os.killpg(process.pid, signal.SIGTERM)
+        try:
+            process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait()
