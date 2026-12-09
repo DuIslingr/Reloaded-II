@@ -1,0 +1,474 @@
+{
+  "changeCommit": "30d82f4b",
+  "scope": "F07 equality portion: compare persisted PluginData JSON by value; preserve runtime-object equality. Atomic edited-snapshot batching and thread ownership remain separate work.",
+  "sourceHashes": {
+    "source/Reloaded.Mod.Loader.IO/Config/ModConfig.cs": "134b285b2735f4523803449f377cf17697043edf88f6b6be64cd4bf69b93a90c",
+    "source/Reloaded.Mod.Loader.IO/Config/ApplicationConfig.cs": "6857a001b2dc8e79b314af31cf0be8a3b173dad1ed8c55d2ab506fd12027af89",
+    "source/Reloaded.Mod.Loader.IO/Config/ModUserConfig.cs": "2813946ed80e2f9673e4bb1ff17c50c2e34da05ad0125b5dfa6144bb371a6022",
+    "source/Reloaded.Mod.Loader.IO/Utility/PluginDataEquality.cs": "16183fde693770719b082854f78629a8f42611324e428d02ae90eba77cb0b8ce",
+    "source/Reloaded.Mod.Loader.IO.Tests/ConfigMetadataEqualityTests.cs": "e49b4a2de35f00d002e3a95ac9b8b912e4c434eba91c084a5c20893acb988edd"
+  },
+  "linux": {
+    "runtime": ".NET10.0.14; net9 test host with explicit major roll-forward",
+    "net7": {
+      "total": 56,
+      "executed": 52,
+      "passed": 52,
+      "failed": 0
+    },
+    "net5": {
+      "total": 56,
+      "executed": 52,
+      "passed": 52,
+      "failed": 0
+    },
+    "windowsOnlyTheorySkipsPerVariant": 4,
+    "baselineSamples": 225,
+    "refreshRows": [
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 104,
+        "medianMs": 1.6807,
+        "minMs": 1.6689,
+        "maxMs": 1.7641,
+        "medianAllocatedBytes": 59520
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 104,
+        "medianMs": 2.4017,
+        "minMs": 2.3643,
+        "maxMs": 2.5069,
+        "medianAllocatedBytes": 137920
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 404,
+        "medianMs": 2.0567,
+        "minMs": 2.0229,
+        "maxMs": 2.0898,
+        "medianAllocatedBytes": 235200
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 404,
+        "medianMs": 3.1841,
+        "minMs": 3.1524,
+        "maxMs": 3.2651,
+        "medianAllocatedBytes": 548800
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 1004,
+        "medianMs": 2.8379,
+        "minMs": 2.748,
+        "maxMs": 3.0188,
+        "medianAllocatedBytes": 580320
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 1004,
+        "medianMs": 5.2459,
+        "minMs": 5.0066,
+        "maxMs": 5.4627,
+        "medianAllocatedBytes": 1364320
+      }
+    ],
+    "allRefreshEvents": 0
+  },
+  "windows": {
+    "runtime": "private .NET9.0.23 x64, WinBoat2vCPU/4GiB",
+    "net7": {
+      "total": 60,
+      "executed": 60,
+      "passed": 60,
+      "failed": 0
+    },
+    "net5": {
+      "total": 60,
+      "executed": 60,
+      "passed": 60,
+      "failed": 0
+    },
+    "completion": {
+      "success": true,
+      "manifest": {
+        "sha256": "2b6ec44ce386d451c12b974863379f6cdbaca83a5eaa60e9e0b3bfb69440bcee",
+        "privateRuntime": "9.0.23",
+        "testPlatform": "17.11.1",
+        "variants": {
+          "tests-net7": {
+            "ioTarget": ".NETCoreApp,Version=v7.0",
+            "ioSha256": "71ed8b0d0d5c54bba5b780160152e7fbce14f863c0cc0db6596c3e29b4e8b5cc",
+            "testsSha256": "46a2a7b0d9fe9f66f59cd3a6207119e16e7f99e7ea900fe145ee73ae59c63ed6"
+          },
+          "tests-net5": {
+            "ioTarget": ".NETCoreApp,Version=v5.0",
+            "ioSha256": "7a8284ba085c7b3ca057c33b416ae8300a57564f0a962774550dbc9f5f4ff67f",
+            "testsSha256": "558b1fd6648c76d497066f12015164449fbc78ba1364c5f4ed8bacb5adab0dd4"
+          }
+        }
+      },
+      "variants": [
+        {
+          "variant": "tests-net7",
+          "exitCode": 0
+        },
+        {
+          "variant": "tests-net5",
+          "exitCode": 0
+        }
+      ],
+      "leftoverOwnedProcesses": 0,
+      "leftoverTestDirectories": 0,
+      "scratchAbsentAfter": true
+    },
+    "refreshRows": [
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "launcher-refresh",
+        "medianMs": 13.3827,
+        "minMs": 10.5068,
+        "maxMs": 14.6718,
+        "medianAllocatedBytes": 1065320,
+        "samples": [
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 14.6718,
+            "allocatedBytes": 1065320,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 50,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 14.2569,
+            "allocatedBytes": 1065320,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 50,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 13.3827,
+            "allocatedBytes": 1065320,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 50,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 10.5068,
+            "allocatedBytes": 1065320,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 50,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 11.195,
+            "allocatedBytes": 1065320,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 50,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          }
+        ]
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "launcher-refresh",
+        "medianMs": 24.2225,
+        "minMs": 23.9857,
+        "maxMs": 39.1861,
+        "medianAllocatedBytes": 4252696,
+        "samples": [
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 39.1861,
+            "allocatedBytes": 4252696,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 200,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 24.2225,
+            "allocatedBytes": 4252696,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 200,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 24.2134,
+            "allocatedBytes": 4252696,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 200,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 25.8459,
+            "allocatedBytes": 4252696,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 200,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 23.9857,
+            "allocatedBytes": 4252696,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 200,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          }
+        ]
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "launcher-refresh",
+        "medianMs": 54.6296,
+        "minMs": 52.5646,
+        "maxMs": 71.2774,
+        "medianAllocatedBytes": 10612376,
+        "samples": [
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 71.2774,
+            "allocatedBytes": 10612376,
+            "gen0": 1,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 500,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 54.6296,
+            "allocatedBytes": 10612376,
+            "gen0": 1,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 500,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 52.8143,
+            "allocatedBytes": 10612376,
+            "gen0": 1,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 500,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 65.0652,
+            "allocatedBytes": 10612376,
+            "gen0": 1,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 500,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          },
+          {
+            "scenario": "launcher-refresh",
+            "elapsedMs": 52.5646,
+            "allocatedBytes": 10612376,
+            "gen0": 1,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 500,
+            "notifications": 0,
+            "rebuilds": 0,
+            "plainAssemblyLoads": 0,
+            "exportAssemblyLoads": 0,
+            "runtime": ".NET 9.0.23",
+            "os": "Microsoft Windows 10.0.26200",
+            "architecture": "X64",
+            "loaderVersion": "1.31.0.0"
+          }
+        ]
+      }
+    ],
+    "mappingProbe": {
+      "probes": 512,
+      "handlesBefore": 261,
+      "handlesAfter": 261,
+      "handlesAfterFinalizers": 261,
+      "gen0During": 0,
+      "runtime": ".NET 9.0.23"
+    },
+    "profileAbsentAfter": true,
+    "binarySha256": "265432fc531d8fb2befabd31a40f524163cc7f6066690fe321439d96348962de"
+  },
+  "originalWindowsRefresh": [
+    {
+      "mods": 50,
+      "profile": "metadata",
+      "case": "launcher-refresh",
+      "medianMs": 27.6103,
+      "minMs": 26.627,
+      "maxMs": 31.956,
+      "medianAllocatedBytes": 10576048
+    },
+    {
+      "mods": 200,
+      "profile": "metadata",
+      "case": "launcher-refresh",
+      "medianMs": 302.3274,
+      "minMs": 283.7083,
+      "maxMs": 347.1198,
+      "medianAllocatedBytes": 155287600
+    },
+    {
+      "mods": 500,
+      "profile": "metadata",
+      "case": "launcher-refresh",
+      "medianMs": 1545.1612,
+      "minMs": 1478.1577,
+      "maxMs": 1588.7409,
+      "medianAllocatedBytes": 933277832
+    }
+  ],
+  "correctedHarnessFailure": "Overlapping RemoteApp clients remapped redirected drives and interrupted the attempted full matrix / unit runs. These are not full-suite passes. Owned-only recovery found no remaining profile/processes/scratch; final unit suites and focused 3x5 benchmark ran serially under exclusive VM lease.",
+  "limits": [
+    "No WPF rendering measurement. Unrelated original combined watcher/loopback failures remain unresolved.",
+    "Shared Linux equality comparison is more expensive, about5ms/1.36MB at500metadata mods; benefit is removal of real subscriber rebuilds.",
+    "JSON object order ignored, array order preserved, numeric token spelling exact; ambiguous duplicate object keys treated conservatively as changed. Arbitrary runtime objects retain object.Equals."
+  ]
+}

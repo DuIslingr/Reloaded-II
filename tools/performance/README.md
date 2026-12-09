@@ -474,3 +474,32 @@ Its missing-open probe now records expected `FileNotFoundException` normally;
 the pre-fix DLL still exceeds the driver's two-second bound. The original baselines
 remain untouched. After the fix, malformed scans no longer pay the six backoff waits;
 the baseline is not a full game-startup or filesystem-throughput benchmark.
+
+## Phase 1.7 metadata equality
+
+`30d82f4b` fixes unchanged parsed PluginData comparing unequal. JSON object keys are
+ordinal and order-independent, arrays remain ordered, and numeric tokens are compared
+without rounding arbitrary-precision values. Ambiguous duplicate object keys are treated
+conservatively as changed. Arbitrary runtime objects retain `object.Equals`; equality
+does not invoke their serializers/getters. Other config properties and JSON schemas are
+unchanged. Tests verify content changes, hashing and retained collection instances.
+
+[baseline-metadata-equality.json](baseline-metadata-equality.json) records final suites
+for both IO targets (Linux 52 passed plus four Windows-only theory skips each; Windows
+60/60 each), 225 Linux measurements and 15 final native launcher-refresh samples. The
+zero-event expectations in both baseline drivers now apply to metadata too. Changes
+to actual config content still raise events; batching those changes is separate work.
+
+An attempted full Windows matrix and an overlapping unit run were interrupted by a
+second RemoteApp connection remapping the redirected drive. They are not counted as
+passing full runs. Recovery checked owned scratch archive hashes and confirmed absent
+profiles/processes/scratch. Final suites and focused benchmarks were rerun serially.
+`winboat.py` now holds an exclusive per-VM host lease for the entire RDP run. Never
+start another Windows client while a manual/older client is still doing test work.
+
+`prepare-bounded-io-tests.py --share <artifact-folder>` reuses the isolated IO runner
+for later changes; stage `tests-net7` and `tests-net5` as in the preceding section.
+Set the options completion filename before connecting, and pass that same name to
+`winboat.py`. The Windows macro runner also accepts `windowsCases` in options JSON;
+`["launcher-refresh"]`, metadata-only profiles and `includePortable=false` reproduce
+the focused rescan-plus-real-subscriber comparison. No WPF rendering is measured.
