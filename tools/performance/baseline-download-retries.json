@@ -1,0 +1,31 @@
+{
+  "scope": "F18 streamed web download retries",
+  "nativeGroups": {
+    "download-retries": {
+      "total": 5,
+      "passed": 5,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 81,
+      "passed": 81,
+      "failed": 0
+    }
+  },
+  "buildTargets": [
+    "net5.0",
+    "net7.0"
+  ],
+  "behavior": [
+    "Every retry recreates/truncates its temporary archive. A4096-byte interrupted body followed by3bytes or an empty body leaves exactly the successful bytes.",
+    "Input and output streams close after success and failures; outputs can immediately be opened exclusively.",
+    "Caller cancellation reaches the Polly retry delay, stops a30-second injected backoff within2seconds, and prevents another request.",
+    "Pre-cancelled operations do not request or create output.",
+    "Production four-retry exponential2/4/8/16-second schedule retained. Tests substitute zero-delay or30-second observable policies; the delay schedule itself is not a timing benchmark."
+  ],
+  "limits": [
+    "Injected HTTP handlers and temporary files only; no external requests, archive extraction, installation or rendered progress interaction.",
+    "Native suite uses the net7.0 assembly on private .NET9.0.23; net5.0 compilation verified separately.",
+    "Portable discovery/graph baseline unchanged and not repeated for this download-only reliability change. No performance improvement claimed."
+  ]
+}

@@ -254,6 +254,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Startup:** Download/update-only. Source-confirmed risk; fault-injected download reproduction pending.
 **Caveat:** This code already streams with GetStreamAsync; a recommendation to add ResponseHeadersRead to GetAsync would not address this site.
 
+**Resolution:** Each attempt now recreates the temporary file, disposes the HTTP body stream, and passes cancellation through the Polly retry delay. The four-retry exponential policy is unchanged. Five injected native HTTP cases pass, covering a long failed body followed by a shorter or empty success, repeated failures with closed streams, backoff cancellation and pre-cancellation; the existing combined group passes 81/81. Both shipping targets build. No external requests, installations or performance speedup claimed. See [evidence](tools/performance/baseline-download-retries.json).
+
 #### F19. Generic dispatcher result polling has no completion signal
 **Impact:** A null-returning reference callback never finishes; value-type defaults can pass the null test before the posted callback executes.
 **Files:** source/Reloaded.Mod.Launcher.Lib/Utility/ActionWrappers.cs:47.
