@@ -2,10 +2,12 @@
 """Launch one local test script through WinBoat's authenticated RDP RemoteApp support."""
 import argparse
 import base64
+import fcntl
 import json
 import os
 import pathlib
 import subprocess
+import tempfile
 import time
 import yaml
 
@@ -23,6 +25,10 @@ if pathlib.Path(args.script).name != args.script or not (share / args.script).is
     parser.error("Script must be a filename in the test share")
 if pathlib.Path(args.completion).name != args.completion or (share / args.completion).exists():
     parser.error("Completion must be a new filename in the test share")
+# WinBoat reuses one Windows session; a second RDP connection can remap the first
+# runner's redirected drive. Hold the VM lease until this client disconnects.
+vm_lease = (pathlib.Path(tempfile.gettempdir()) / f"reloaded-winboat-{os.getuid()}.lock").open("a")
+fcntl.flock(vm_lease, fcntl.LOCK_EX)
 settings = yaml.safe_load((pathlib.Path.home() / ".winboat/docker-compose.yml").read_text())
 service = next(v for v in settings["services"].values() if v.get("container_name") == "WinBoat")
 env = service["environment"]

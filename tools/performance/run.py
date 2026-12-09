@@ -60,7 +60,7 @@ with tempfile.TemporaryDirectory(prefix="reloaded-phase0-", dir=args.fixture_par
                 if any(s["resultCount"] != expected for s in samples):
                     raise AssertionError((n, profile, case, expected, samples))
                 if case == "refresh":
-                    expected_notifications = 0 if profile == "clean" else 2*n
+                    expected_notifications = 0
                     if any(s["notifications"] != expected_notifications for s in samples):
                         raise AssertionError(("Unexpected refresh behavior; reassess equality", samples))
                 ms = [s["elapsedMs"] for s in samples]

@@ -51,11 +51,11 @@ function Measure-Case([string]$Exe, [string]$Fixture, [string]$Case, [int]$N, [s
     foreach ($sample in $samples) {
         if ($sample.resultCount -ne $expected) { throw "Invalid count in $Case : $($sample.resultCount) vs $expected" }
         if ($Case -eq 'refresh') {
-            $events = if ($ProfileName -eq 'clean') { 0 } else { 2*$N }
+            $events = 0
             if ($sample.notifications -ne $events) { throw "Unexpected refresh events" }
         }
-        if ($Case -eq 'launcher-refresh' -and ($sample.notifications -ne 2*$N -or $sample.rebuilds -ne 2*$N)) {
-            throw "Expected one view-model rebuild per metadata collection event"
+        if ($Case -eq 'launcher-refresh' -and ($sample.notifications -ne 0 -or $sample.rebuilds -ne 0)) {
+            throw "Unchanged metadata refresh triggered collection events or view-model rebuilds"
         }
     }
     $times = @($samples | ForEach-Object { $_.elapsedMs } | Sort-Object)
@@ -102,7 +102,8 @@ try {
                 foreach ($case in $cases) { Measure-Case $portable $fixture $case $n $profileName $false }
             }
             if ($options.includeWindows -and $profileName -eq 'metadata') {
-                foreach ($case in @('loader-assets','loader-mixed-cached','loader-mixed-fresh','launcher-init','launcher-refresh')) {
+                $windowsCases = if ($options.windowsCases) { @($options.windowsCases) } else { @('loader-assets','loader-mixed-cached','loader-mixed-fresh','launcher-init','launcher-refresh') }
+                foreach ($case in $windowsCases) {
                     Measure-Case $windows $fixture $case $n $profileName $true
                 }
             }

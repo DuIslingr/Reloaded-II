@@ -9,9 +9,10 @@ import zipfile
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--completion', default='windows-tests-01.json')
+parser.add_argument('--share', type=pathlib.Path, help='Artifact folder containing tests-net7 and tests-net5')
 args = parser.parse_args()
 root = pathlib.Path(__file__).resolve().parents[2]
-out = root / 'artifacts/performance/bounded-io'
+out = args.share.resolve() if args.share else root / 'artifacts/performance/bounded-io'
 previous = root / 'artifacts/performance/windows-remaining'
 sha = lambda path: hashlib.sha256(path.read_bytes()).hexdigest()
 trees = {label: out / label for label in ['tests-net7', 'tests-net5']}
@@ -35,6 +36,6 @@ with zipfile.ZipFile(out / 'io-tests.zip.pending', 'w', zipfile.ZIP_DEFLATED, co
 manifest = {'sha256': sha(out / 'io-tests.zip'), 'privateRuntime': '9.0.23',
             'testPlatform': '17.11.1', 'variants': variants}
 (out / 'io-tests-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
-(out / 'io-tests-options.json').write_text(json.dumps(vars(args)) + '\n')
+(out / 'io-tests-options.json').write_text(json.dumps({'completion': args.completion}) + '\n')
 shutil.copy2(root / 'tools/performance/run-windows-bounded-io.ps1', out / 'run-windows-bounded-io.ps1')
 print(f'Prepared {(out / "io-tests.zip").stat().st_size / 1e6:.1f} MB')
