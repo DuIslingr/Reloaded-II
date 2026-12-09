@@ -283,6 +283,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Startup:** No; publishing large mods only.
 **Caveat:** Matcher implementation is external and was not inspected. This is a bounded follow-up candidate, not a measured compilation count or confirmed startup bottleneck. Runtime patterns cannot be replaced with GeneratedRegex.
 
+**F21 preview resolution:** The actual exclusion-preview model now compiles its regex arrays once per scan. Ten fresh native processes validate the same225excluded relative paths out of252owned files, including include overrides and nested paths. Five-process medians fall from344.9 to4.43ms and7.60MB to350KB allocation. Existing combined cases pass81/81, WPF builds and all225portable baseline samples pass. This measures the real preview helper, excluding fixture setup and dialog rendering; it does not measure archive publishing or uploads. All patterns now validate before matching. See [evidence](tools/performance/baseline-publish-preview.json).
+
 ### Low
 
 #### F22. Publish/rendering/runtime choices remain hypotheses

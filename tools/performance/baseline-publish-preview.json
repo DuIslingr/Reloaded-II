@@ -1,0 +1,96 @@
+{
+  "scope": "F21 publishing exclusion preview; real model helper, owned files only",
+  "measurements": {
+    "before": {
+      "medianMs": 344.9468,
+      "medianAllocatedBytes": 7599120,
+      "samples": [
+        {
+          "elapsedMs": 344.9468,
+          "allocatedBytes": 7594456,
+          "files": 252,
+          "ignored": 225
+        },
+        {
+          "elapsedMs": 327.9601,
+          "allocatedBytes": 7599120,
+          "files": 252,
+          "ignored": 225
+        },
+        {
+          "elapsedMs": 356.9064,
+          "allocatedBytes": 7599120,
+          "files": 252,
+          "ignored": 225
+        },
+        {
+          "elapsedMs": 336.6884,
+          "allocatedBytes": 7599120,
+          "files": 252,
+          "ignored": 225
+        },
+        {
+          "elapsedMs": 352.3638,
+          "allocatedBytes": 7599120,
+          "files": 252,
+          "ignored": 225
+        }
+      ]
+    },
+    "after": {
+      "medianMs": 4.4281,
+      "medianAllocatedBytes": 350296,
+      "samples": [
+        {
+          "elapsedMs": 6.0475,
+          "allocatedBytes": 350136,
+          "files": 252,
+          "ignored": 225
+        },
+        {
+          "elapsedMs": 4.4258,
+          "allocatedBytes": 350296,
+          "files": 252,
+          "ignored": 225
+        },
+        {
+          "elapsedMs": 4.3205,
+          "allocatedBytes": 350296,
+          "files": 252,
+          "ignored": 225
+        },
+        {
+          "elapsedMs": 4.4281,
+          "allocatedBytes": 350296,
+          "files": 252,
+          "ignored": 225
+        },
+        {
+          "elapsedMs": 4.6825,
+          "allocatedBytes": 350296,
+          "files": 252,
+          "ignored": 225
+        }
+      ]
+    }
+  },
+  "nativeRegressionPassed": 81,
+  "portableBaselineSamples": 225,
+  "method": "Same252-file fixture and output-set assertions; one actual preview helper invocation per fresh Windows test-host process, five processes per variant. Includes directory enumeration, matching, regex JIT/initialization; excludes fixture setup and messagebox rendering. No forcedGC.",
+  "behavior": [
+    "Compile each ignore/include regex once per preview invocation instead of deferring constructors through repeated file matching.",
+    "All250owned temporary/archive files plus ModConfig.json/readme evaluated; include overrides and nested paths produce the same225excluded relative paths before and after."
+  ],
+  "limits": [
+    "Only the exclusion preview changed; no archive build, actual publishing, external upload or rendered UI timing was tested.",
+    "All patterns now compile before file matching, including invalid later patterns previously skipped by short-circuit matching.",
+    "Native timing is on private.NET9.0.23; not a Wine or whole-application startup speedup."
+  ],
+  "correctedChecks": [
+    "Initial fixture compilation assigned arrays to List<string> properties. Corrected before the successful baseline build; the prematurely prepared stale bundle was replaced and never executed."
+  ],
+  "cleanup": {
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  }
+}
