@@ -14,6 +14,18 @@ public class BatchObservableCollection<T> : ObservableCollection<T>
     /// <inheritdoc />
     public BatchObservableCollection(List<T> list) : base(list) { }
 
+    /// <summary>Publishes a complete snapshot with one Reset notification.</summary>
+    public void ReplaceAll(IEnumerable<T> values)
+    {
+        var next = values.ToArray();
+        CheckReentrancy();
+        Items.Clear();
+        foreach (var item in next) Items.Add(item);
+        OnPropertyChanged(new PropertyChangedEventArgs(nameof(Count)));
+        OnPropertyChanged(new PropertyChangedEventArgs("Item[]"));
+        OnCollectionChanged(new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+    }
+
     /// <summary>
     /// Adds and removes multiple collection items, notifying.
     /// </summary>

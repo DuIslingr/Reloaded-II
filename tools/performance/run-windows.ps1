@@ -54,6 +54,9 @@ function Measure-Case([string]$Exe, [string]$Fixture, [string]$Case, [int]$N, [s
             $events = 0
             if ($sample.notifications -ne $events) { throw "Unexpected refresh events" }
         }
+        if ($Case -eq 'launcher-refresh-edited' -and ($sample.notifications -ne 1 -or $sample.rebuilds -ne 1)) {
+            throw "Edited config snapshot did not publish/rebuild exactly once"
+        }
         if ($Case -eq 'launcher-refresh' -and ($sample.notifications -ne 0 -or $sample.rebuilds -ne 0)) {
             throw "Unchanged metadata refresh triggered collection events or view-model rebuilds"
         }

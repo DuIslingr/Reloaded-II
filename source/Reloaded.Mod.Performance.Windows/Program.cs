@@ -77,14 +77,15 @@ File.WriteAllText(Path.Combine(Paths.ConfigFolder, ".reloaded-perf-owned"), root
 Reloaded.Mod.Loader.Loader? loader = null;
 ApplicationViewModel? applicationModel = null;
 ConfigureModsViewModel? modListModel = null;
+ApplicationConfigService? apps = null;
+ModConfigService? mods = null;
+ModUserConfigService? users = null;
 try
 {
     IConfig<LoaderConfig>.ToPath(config, Paths.LoaderConfigPath);
     var context = new InlineContext();
     SynchronizationContext.SetSynchronizationContext(context);
     Actions.SynchronizationContext = context;
-    ModConfigService? mods = null;
-    ModUserConfigService? users = null;
     PathTuple<ApplicationConfig>? appTuple = null;
     var rebuilds = 0;
     var notifications = 0;
@@ -93,14 +94,16 @@ try
         // IoC's static constructor reads the owned profile and registers LoaderConfig itself.
         _ = LauncherIoC.GetConstant<LoaderConfig>();
         LauncherIoC.BindToConstant<IProcessWatcher>(new NoProcessWatcher());
-        if (scenario == "launcher-refresh")
+        if (scenario.StartsWith("launcher-refresh", StringComparison.Ordinal))
         {
-            var apps = new ApplicationConfigService(config, context);
+            apps = new ApplicationConfigService(config, context);
             mods = new ModConfigService(config, context);
             users = new ModUserConfigService(config, mods, context);
             appTuple = apps.Items.Single();
             applicationModel = new ApplicationViewModel(appTuple, mods, users, config);
             modListModel = new ConfigureModsViewModel(applicationModel, users);
+            if (scenario == "launcher-refresh-edited")
+                foreach (var tuple in mods.GetSnapshot()) tuple.Config.ModName += " (stale snapshot)";
             mods.Items.CollectionChanged += (_, _) => notifications++;
             applicationModel.OnGetModsForThisApp += () => rebuilds++;
         }
@@ -128,7 +131,7 @@ try
     }
     else if (scenario == "launcher-init")
     {
-        var apps = new ApplicationConfigService(config, context);
+        apps = new ApplicationConfigService(config, context);
         mods = new ModConfigService(config, context);
         users = new ModUserConfigService(config, mods, context);
         appTuple = apps.Items.Single();
@@ -136,7 +139,7 @@ try
         modListModel = new ConfigureModsViewModel(applicationModel, users);
         count = modListModel.AllMods!.Count;
     }
-    else if (scenario == "launcher-refresh")
+    else if (scenario.StartsWith("launcher-refresh", StringComparison.Ordinal))
     {
         mods!.ForceRefresh();
         count = modListModel!.AllMods!.Count;
@@ -167,6 +170,9 @@ finally
     applicationModel?.Dispose();
     loader?.Logger.Shutdown();
     loader?.Dispose();
+    users?.Dispose();
+    mods?.Dispose();
+    apps?.Dispose();
     // Delete only the profile created by this process, never an existing user profile.
     var marker = Path.Combine(Paths.ConfigFolder, ".reloaded-perf-owned");
     if (File.Exists(marker) && File.ReadAllText(marker) == root)
