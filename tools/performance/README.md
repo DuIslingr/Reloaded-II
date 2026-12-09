@@ -540,3 +540,8 @@ The metadata-only upstream review branch is `codex/upstream-config-metadata-equa
 at `7f7e2fd9`, based directly on upstream master, with 17 independently passing tests.
 It excludes assessment files and unrelated fork fixes. Integrated fork `master` is
 not intended to be submitted as one upstream PR.
+
+
+## Bulk config persistence
+
+Build the portable host, then run `python3 tools/performance/measure-config-writes.py --output <artifact-path>` inside the required memory-capped scope. It writes owned metadata fixtures with 50/200/500 mods, measures actual atomic ModConfig/AppConfig/LoaderConfig persistence in five fresh processes per size, validates counts and removes the fixtures. Compare the same harness before and after; runtime plugin metadata compatibility remains required.

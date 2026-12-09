@@ -31,7 +31,7 @@ List<PathTuple<ModConfig>>? mods = null;
 ObservableCollection<PathTuple<ModConfig>>? old = null;
 ModConfig[]? configs = null;
 int notifications = 0;
-if (scenario is "dependencies" or "sort" or "app-list" or "refresh")
+if (scenario is "dependencies" or "sort" or "app-list" or "refresh" or "config-write")
     mods = ModConfig.GetAllMods(modsPath);
 if (scenario is "dependencies" or "sort")
     configs = mods!.Select(m => m.Config).ToArray();
@@ -50,6 +50,13 @@ var watch = Stopwatch.StartNew();
 int resultCount;
 switch (scenario)
 {
+    case "config-write":
+        // Bulk configuration persistence after discovery, including atomic temporary-file replacement.
+        foreach (var mod in mods!) IConfig<ModConfig>.ToPath(mod.Config, mod.Path);
+        IConfig<ApplicationConfig>.ToPath(app, Path.Combine(root, "Apps", "synthetic", "AppConfig.json"));
+        IConfig<LoaderConfig>.ToPath(config, Path.Combine(root, "ReloadedII.json"));
+        resultCount = mods!.Count + 2;
+        break;
     case "discovery":
         resultCount = ModConfig.GetAllMods(modsPath).Count;
         break;
