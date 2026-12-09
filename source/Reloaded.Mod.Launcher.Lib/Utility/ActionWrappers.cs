@@ -46,25 +46,18 @@ public static class ActionWrappers
     /// </summary>
     public static async Task<T> ExecuteWithApplicationDispatcherAsync<T>(Func<T> function)
     {
-        T? result = default;
-        Exception? exception = null;
-
+        var completion = new TaskCompletionSource<T>(TaskCreationOptions.RunContinuationsAsynchronously);
         Actions.SynchronizationContext.Post(_ =>
         {
-            try { result = function(); }
-            catch (Exception? ex) { exception = ex; }
+            try { completion.TrySetResult(function()); }
+            catch (Exception error) { completion.TrySetException(error); }
         }, null);
-        
-        // Wait until result is acquired.
-        while (result == null && exception == null)
-            await Task.Delay(16);
-
-        // Throw exception if task faulted.
-        if (exception != null)
-            throw exception;
-        
-        return result!;
+        return await completion.Task.ConfigureAwait(false);
     }
+
+    /// <summary>Posts an action and returns a task which completes after the action, including its errors.</summary>
+    public static Task ExecuteWithApplicationDispatcherTaskAsync(Action action) =>
+        ExecuteWithApplicationDispatcherAsync(() => { action(); return true; });
 
     /// <param name="condition">Stops sleeping if this condition returns true.</param>
     /// <param name="timeout">The timeout in milliseconds.</param>

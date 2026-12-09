@@ -240,6 +240,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Fix:** Complete a TaskCompletionSource<T> from the posted callback, including null results, exceptions and cancellation.
 **Startup:** Conditional helper callers. Static analysis only; no claim that this causes the observed launcher startup delay.
 
+**Resolution:** Replaced result polling with a completion source that waits for the posted callback, handles default/null results and propagates the original callback/posting error. Existing signatures remain available; a distinctly named awaitable action adapter supports startup publication. Native Windows tests passed 8/8 with owned profile/cache cleanup. This is a correctness fix, without a startup speed claim. See [evidence](tools/performance/baseline-dispatcher-completion.json).
+
 #### F20. Eager codec initialization and unconditional settings/registry writes
 **Impact:** Setup constructs JxlImageConverter before pack operations and re-registers protocols/associations and rewrites loader settings each start.
 **Files:** source/Reloaded.Mod.Launcher.Lib/Setup.cs:32, source/Reloaded.Mod.Launcher.Lib/Setup.cs:215, source/Reloaded.Mod.Launcher.Lib/Setup.cs:254, source/Reloaded.Mod.Launcher.Lib/Setup.cs:284.

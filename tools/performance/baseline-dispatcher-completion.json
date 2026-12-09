@@ -1,0 +1,24 @@
+{
+  "scope": "F19 dispatcher task completion correctness; no speed claim",
+  "nativeWindows": {
+    "runtime": "private.NET9.0.23 x64",
+    "passed": 8,
+    "failed": 0,
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  },
+  "sourceHashes": {
+    "source/Reloaded.Mod.Launcher.Lib/Utility/ActionWrappers.cs": "6b6b545f88353929079413ff9511fc5201c5f34faebafaee20933a01e1ebb11b",
+    "source/Reloaded.Mod.Loader.Tests/Utility/DispatcherCompletionTests.cs": "94d140e8f982d82e0bdd228ea2182312ef10bcb546c918ef5a965614283e5e56"
+  },
+  "cases": [
+    "default/nondefault value result waits for callback",
+    "null reference result completes",
+    "nullable null completes",
+    "false completes",
+    "callback exception identity",
+    "posting failure",
+    "awaitable action and its failure"
+  ],
+  "compatibility": "Existing generic signature and void fire-and-forget action overload retained; distinct Task-returning action adapter added."
+}
