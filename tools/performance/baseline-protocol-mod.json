@@ -1,0 +1,32 @@
+{
+  "scope": "Active async mod protocol command awaits download/dependency work and initializes catalogs off the dispatcher; synchronous compatibility entry remains",
+  "nativeWindows": [
+    {
+      "name": "protocol-mod",
+      "passed": 6,
+      "total": 6
+    },
+    {
+      "name": "startup-regression",
+      "passed": 55,
+      "total": 55
+    },
+    {
+      "name": "loader-regression",
+      "passed": 81,
+      "total": 81
+    }
+  ],
+  "checks": [
+    "Dependency resolution starts only after download success and is awaited.",
+    "Progress close returns without success or dependency resolution.",
+    "External/pre-cancellation propagate; dialog failure cancels and observes worker cleanup.",
+    "Empty cancelled download does not report success.",
+    "Initial installed-ID snapshot precedes the download; only newly installed IDs are validated afterwards."
+  ],
+  "limits": [
+    "Harmless mock packages, no actual runtime installation or third-party requests.",
+    "Not an end-to-end rendered CLI import or first-paint benchmark.",
+    "Existing advisory filename/size probing remains; this change concerns active download/dependency waits."
+  ]
+}
