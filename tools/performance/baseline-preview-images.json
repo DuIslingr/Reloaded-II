@@ -1,0 +1,140 @@
+{
+  "scope": "Bounded version-aware frozen image cache and worker decoding for active mod/app/pack views; no public synchronous converter/helper signatures removed",
+  "nativeWindows": [
+    {
+      "name": "images-final",
+      "passed": 16,
+      "total": 16
+    },
+    {
+      "name": "startup-regression",
+      "passed": 65,
+      "total": 65
+    },
+    {
+      "name": "loader-regression",
+      "passed": 81,
+      "total": 81
+    }
+  ],
+  "decodeMeasurements": [
+    {
+      "bounded": false,
+      "rows": [
+        {
+          "iteration": 0,
+          "elapsedMs": 24.907,
+          "allocatedBytes": 24464,
+          "width": 4096,
+          "height": 3072,
+          "decodedPixelBytes": 50331648
+        },
+        {
+          "iteration": 1,
+          "elapsedMs": 19.139,
+          "allocatedBytes": 9592,
+          "width": 4096,
+          "height": 3072,
+          "decodedPixelBytes": 50331648
+        },
+        {
+          "iteration": 2,
+          "elapsedMs": 18.8698,
+          "allocatedBytes": 9592,
+          "width": 4096,
+          "height": 3072,
+          "decodedPixelBytes": 50331648
+        },
+        {
+          "iteration": 3,
+          "elapsedMs": 18.7497,
+          "allocatedBytes": 9592,
+          "width": 4096,
+          "height": 3072,
+          "decodedPixelBytes": 50331648
+        },
+        {
+          "iteration": 4,
+          "elapsedMs": 21.0067,
+          "allocatedBytes": 9592,
+          "width": 4096,
+          "height": 3072,
+          "decodedPixelBytes": 50331648
+        }
+      ]
+    },
+    {
+      "bounded": true,
+      "rows": [
+        {
+          "iteration": 0,
+          "elapsedMs": 26.6274,
+          "allocatedBytes": 36120,
+          "width": 512,
+          "height": 384,
+          "decodedPixelBytes": 786432
+        },
+        {
+          "iteration": 1,
+          "elapsedMs": 0.1343,
+          "allocatedBytes": 368,
+          "width": 512,
+          "height": 384,
+          "decodedPixelBytes": 786432
+        },
+        {
+          "iteration": 2,
+          "elapsedMs": 0.0504,
+          "allocatedBytes": 368,
+          "width": 512,
+          "height": 384,
+          "decodedPixelBytes": 786432
+        },
+        {
+          "iteration": 3,
+          "elapsedMs": 0.0507,
+          "allocatedBytes": 368,
+          "width": 512,
+          "height": 384,
+          "decodedPixelBytes": 786432
+        },
+        {
+          "iteration": 4,
+          "elapsedMs": 0.0499,
+          "allocatedBytes": 368,
+          "width": 512,
+          "height": 384,
+          "decodedPixelBytes": 786432
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "fullRepeatedMedianMs": 19.0044,
+    "boundedColdMs": 26.6274,
+    "cachedMedianMs": 0.05055,
+    "fullPixelBytes": 50331648,
+    "boundedPixelBytes": 786432
+  },
+  "wineFunctional": {
+    "completed": true,
+    "previewPackages": 4,
+    "archiveDownloads": 0,
+    "logicalRequests": 4,
+    "scopeElapsedSeconds": 26.811990137997782,
+    "note": "Existing owned real-install clone and prefix; warm caches; functional recheck, not a before/after speed comparison."
+  },
+  "compatibility": [
+    "Old full-size/synchronous converter and BitmapImage helper signatures retained; active compiled views use async request bindings.",
+    "Sidebar ImageSource and ordinary Image targets tested on an owned STA dispatcher.",
+    "Captioned carousel retains BitmapImage contract; bounded pack previews detach from full-size converted BMP buffers.",
+    "Unloaded/superseded requests and disposed remote preview pages cancel publication/work."
+  ],
+  "limits": [
+    "Cache budget is32MiB of estimated retained pixels/stream buffers; not a total process/RSS limit.",
+    "Cold bounded decode was slightly slower than the first full decode; improvement is smaller retained payload, reuse, and moving work off the dispatcher.",
+    "Input generation and forced cleanup were outside both timing arms; measured pixel payload is calculated, not an allocation/working-set counter.",
+    "Live Wine pass rendered package previews but did not cover every editor/configurator or first paint.",
+    "An initial compile caught the existing Octokit/System.IO FileMode name collision; corrected before successful builds/tests."
+  ]
+}
