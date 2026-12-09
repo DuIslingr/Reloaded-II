@@ -1,4 +1,8 @@
-# Phase 0 assessment: performance and reliability
+# Performance and reliability findings
+
+Current validation and focused upstream review units are recorded in [the Phase 1 index](tools/performance/PHASE1-REVIEW.md). Validated changes are merged to the fork; Wine trash, shared launcher R2R, and general identity-changing export loads retain the documented compatibility limits.
+
+## Historical Phase 0 assessment
 
 Assessed 2026-12-08 against `458987f2` on branch `perf/phase-0-assessment`.
 Production code is unchanged. Phase 0.1 is complete. Phase 0.2 now includes reproducible Linux
@@ -986,3 +990,9 @@ The release currently has two apphosts sharing one AnyCPU managed tree. Native W
 ### 1.3 remaining export fallback: preserve identities until the ALC audit
 
 Phase1 caches context-owned reflection results, looks up exported names directly, and retains the first context when every exported type already has its shared identity. The general identity-changing path still reloads: arbitrary `IExports.GetTypes/GetTypesEx` code can return app-dependent types, while a mod already bound to private API types cannot acquire the shared identities in place. The existing500-mod synthetic case still records201 export assembly loads. General single-load support therefore remains a follow-up to the explicitly later ALC/library audit; it must preserve isolation, shared API identity and unload behavior. Existing loader regressions pass, and no claim of eliminating all double loads is made.
+
+### Final Phase1 validation pass
+
+The final portable matrix completed225 samples across45 rows with the same SDK11.0.100/.NET10.0.14 as Phase0. At500mods, dependency resolution changed21.3447ms/45,527,696B→1.0103ms/224,512B; malformed discovery2038.124ms→24.3547ms; large-tree service initialization432.0737ms/113,918,632B→62.6441ms/21,571,680B. These are whole-campaign observations with filesystem/component caches not reset. Metadata refresh intentionally costs more for correct JSON equality:3.3486ms/796,176B→4.8511ms/1,364,288B. Unchanged refresh notifications stayed0. Per-item evidence supplies attribution and tradeoffs.
+
+Native Windows validation covers228 distinct passing tests plus4 Linux-only skips, with an additional successful standalone x86 Unicode recycle/restore probe. IO suites against net5/net7 each passed91 with4 platform skips; the Linux trash helper passed4. A current-source diagnostic R2R loader initialized the owned22-mod P3R/Femc workload and reported readiness/completion in4.43s; this single smoke is not a before/after, main-menu, gameplay or frame-rate result. Existing third-party mod diagnostics were left unchanged. The original backup’s5879 file size/mtime records and49 config hashes match; owned test prefixes are idle. See `tools/performance/phase1-validation.json` and `tools/performance/baseline-phase1-final.json`.
