@@ -1,0 +1,67 @@
+{
+  "scope": "F11 context-owned type discovery cache and direct export lookup",
+  "nativeMatrix": [
+    {
+      "mods": 50,
+      "case": "loader-mixed-cached",
+      "medianMs": 343.7086,
+      "medianAllocatedBytes": 3167728,
+      "plainAssemblyLoads": 40,
+      "exportAssemblyLoads": 21
+    },
+    {
+      "mods": 50,
+      "case": "loader-mixed-fresh",
+      "medianMs": 386.1348,
+      "medianAllocatedBytes": 4082480,
+      "plainAssemblyLoads": 40,
+      "exportAssemblyLoads": 21
+    },
+    {
+      "mods": 200,
+      "case": "loader-mixed-cached",
+      "medianMs": 1184.9024,
+      "medianAllocatedBytes": 17824056,
+      "plainAssemblyLoads": 160,
+      "exportAssemblyLoads": 81
+    },
+    {
+      "mods": 200,
+      "case": "loader-mixed-fresh",
+      "medianMs": 1437.5402,
+      "medianAllocatedBytes": 20779288,
+      "plainAssemblyLoads": 160,
+      "exportAssemblyLoads": 81
+    },
+    {
+      "mods": 500,
+      "case": "loader-mixed-cached",
+      "medianMs": 2960.2727,
+      "medianAllocatedBytes": 70580352,
+      "plainAssemblyLoads": 400,
+      "exportAssemblyLoads": 201
+    },
+    {
+      "mods": 500,
+      "case": "loader-mixed-fresh",
+      "medianMs": 3527.0564,
+      "medianAllocatedBytes": 77626024,
+      "plainAssemblyLoads": 400,
+      "exportAssemblyLoads": 201
+    }
+  ],
+  "linuxBaselineSamples": 225,
+  "limits": [
+    "Matrix has one entrypoint per fixture. Final first-entrypoint compatibility adjustment is separately covered by final native regression run.",
+    "Synthetic own-assembly exports retain the two-stage fallback: 201 export assembly loads at 500 mods. No general single-load or shipping R2R claim.",
+    "Prior 500-mod cached/fresh startup medians 3229/3868 ms; current2960/3527 ms are descriptive whole-startup observations, not isolated cache causality.",
+    "Type arrays live only with their owning context and are cleared on disposal; new interface instances remain per request."
+  ],
+  "finalNativeRegression": {
+    "tests": 76,
+    "passed": 76,
+    "failed": 0,
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  }
+}

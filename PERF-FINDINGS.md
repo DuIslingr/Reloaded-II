@@ -184,6 +184,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Real workload:** Five diagnostic P3R captures consistently entered `LoadModPlugin` 38 times for 22 mods: 16 mods twice. Those context-loading spans totaled 75.5–85.6 ms per capture. Repeated assembly-load events are also recorded; this does not establish which copies can safely share type identity.
 **Caveat:** Collectibility is selected from HasExports/CanUnload. Its ReadyToRun effect is unverified here; do not change the policy on that assumption.
 
+**Phase 1 progress:** Default-assembly type arrays now belong to their load context and are reused by `MakeInterfaces`, then cleared on disposal. Export normalization uses `Assembly.GetType` instead of scanning whole export assemblies. The initial context is retained only when every export already has its shared identity; otherwise the existing two-stage load remains necessary for compatibility. Export entrypoint selection remains the first concrete match, as in the old second pass. Native repeated-interface tests check fresh instances and release on provider unload. The 30-sample mixed matrix starts every fixture; at 500 mods cached/fresh medians are 2960/3527 ms versus the original 3229/3868 ms. These whole-startup measurements do not isolate cache benefits. Own-assembly export fixtures still report 201 export assembly loads: a general first-load redesign remains open, with collectibility/R2R unchanged. See [evidence and limits](tools/performance/baseline-loader-type-discovery.json).
+
 ### Medium
 
 #### F12. Watchers start before configuration and lack a service disposal contract
