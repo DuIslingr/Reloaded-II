@@ -1,6 +1,6 @@
 namespace Reloaded.Mod.Loader.Tests.Loader;
 
-public class LnlServerHost : IDisposable
+public class LnlServerHost : IAsyncLifetime
 {
     private static Random _random = new Random();
     private Mod.Loader.Loader _loader;
@@ -8,28 +8,47 @@ public class LnlServerHost : IDisposable
     private LiteNetLibServer _host;
     private LiteNetLibClient _client;
     private const int RequestTimeout = 20000;
+    private int _disposed;
 
     public LnlServerHost()
     {
-        _testEnvironment = new TestEnvironmoent();
+        try
+        {
+            _testEnvironment = new TestEnvironmoent();
 
-        _loader = new Mod.Loader.Loader(true);
-        _loader.LoadForCurrentProcess();
+            _loader = new Mod.Loader.Loader(true);
+            _loader.LoadForCurrentProcess();
 
-        _host = LiteNetLibServer.Create(_loader.Logger, _loader.Manager.LoaderApi, new Utils.Server.Configuration.Config());
-        _client = new LiteNetLibClient(IPAddress.Loopback, "", _host.Host.Manager.LocalPort);
+            _host = LiteNetLibServer.Create(_loader.Logger, _loader.Manager.LoaderApi, new Utils.Server.Configuration.Config());
+            _client = new LiteNetLibClient(IPAddress.Loopback, "", _host.Host.Manager.LocalPort, tryReconnectOnConnectionLoss: false);
+        }
+        catch { Dispose(); throw; }
+    }
+
+    public async Task InitializeAsync()
+    {
+        // Connect is asynchronous; requests must not race its handshake.
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        while (!_client.IsConnected && watch.ElapsedMilliseconds < 5000) await Task.Delay(10);
+        Assert.True(_client.IsConnected, $"Owned loopback fixture did not connect to port {_host.Host.Manager.LocalPort} within five seconds.");
     }
 
     public void Dispose()
     {
-        _testEnvironment?.Dispose();
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        _client?.Host.Dispose();
+        _host?.Dispose();
         _loader?.Dispose();
+        _testEnvironment?.Dispose();
     }
+
+    public Task DisposeAsync() { Dispose(); return Task.CompletedTask; }
 
     [Fact]
     public async Task LoadedModsCount()
     {
         var  response = await _client.GetLoadedModsAsync(RequestTimeout);
+        Assert.True(response.IsSecond, response.IsFirst ? response.First.Message + "\n" + response.First.StackTrace : "Expected loaded-mod response.");
 
         int loadedMods = _loader.Manager.GetLoadedMods().Length;
         Assert.Equal(loadedMods, response.Second.Mods.Length);
