@@ -1,0 +1,50 @@
+{
+  "item": "Plan1.7#7 shared x86/x64 launcher ReadyToRun compatibility",
+  "decision": "Retain current portable AnyCPU shared assemblies. Defer per-architecture R2R packaging to the packaging/frontend work; do not replace the shared root with win-x64 R2R.",
+  "currentPublishContract": "Publish.ps1 publishes a no-RID AnyCPU launcher root, then keeps only the separate win-x86 apphost as Reloaded-II32.exe; both apphosts use the shared managed files.",
+  "experiment": {
+    "targetFramework": "net9.0",
+    "privateX86Runtime": [
+      {
+        "name": "Microsoft.NETCore.App",
+        "version": "9.0.23"
+      }
+    ],
+    "nativeRows": [
+      {
+        "label": "x86-IL-control",
+        "exitCode": 0,
+        "stdout": "PROBE_ARCH=X86\r\nPROBE_OK=125250\r\n",
+        "stderr": ""
+      },
+      {
+        "label": "x86-x64-R2R-overlay",
+        "exitCode": -532462766,
+        "stdout": "",
+        "stderr": "Unhandled exception. System.BadImageFormatException: Could not load file or assembly '<owned-temp>\\CompatProbe.dll'. Format of the executable (.exe) or library (.dll) is invalid.\r\nFile name: '<owned-temp>\\CompatProbe.dll'\n"
+      },
+      {
+        "label": "x86-x64-R2R-disabled",
+        "exitCode": -532462766,
+        "stdout": "",
+        "stderr": "Unhandled exception. System.BadImageFormatException: Could not load file or assembly '<owned-temp>\\CompatProbe.dll'. Format of the executable (.exe) or library (.dll) is invalid.\r\nFile name: '<owned-temp>\\CompatProbe.dll'\n"
+      },
+      {
+        "label": "x64-R2R-control",
+        "exitCode": 0,
+        "stdout": "PROBE_ARCH=X64\r\nPROBE_OK=125250\r\n",
+        "stderr": ""
+      }
+    ],
+    "r2rAssemblyBytes": 20480,
+    "ilAssemblyBytes": 5120,
+    "r2rSha256": "99ffb785b126065837d0d3db8bc212268c63fb20fa84276c9c92721f1b373341"
+  },
+  "result": "Both matched architecture controls ran correctly. The x86 process rejected the x64 R2R assembly with BadImageFormatException; disabling ReadyToRun did not make this assembly loadable.",
+  "limits": [
+    "This is a compatibility counterexample, not a launcher startup benchmark.",
+    "No shipping publish flag, release architecture, runtime installation or updater layout was changed.",
+    "A future per-architecture release layout must preserve portable config, assets, launcher/protocol paths, native dependencies and update behavior."
+  ],
+  "reference": "https://learn.microsoft.com/en-us/dotnet/core/deploying/ready-to-run"
+}
