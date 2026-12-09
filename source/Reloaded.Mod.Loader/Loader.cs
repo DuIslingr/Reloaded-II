@@ -151,9 +151,9 @@ public class Loader : IDisposable
         if (allMods == null)
             allMods = ModConfig.GetAllMods(LoaderConfig.GetModConfigDirectory());
 
-        var configToPathDictionary = new Dictionary<ModConfig, string>();
+        var configToPathDictionary = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         foreach (var mod in allMods)
-            configToPathDictionary[mod.Config] = mod.Path;
+            configToPathDictionary[mod.Config.ModId] = mod.Path;
 
         // Get dependencies, sort and load in order.
         var dependenciesToLoad  = GetDependenciesForMods(modsToLoad, allMods.Select(x => x.Config), LoaderConfig.GetModConfigDirectory());
@@ -165,7 +165,7 @@ public class Loader : IDisposable
         {
             // Reloaded does not allow loading same mod multiple times.
             if (! Manager.IsModLoaded(modToLoad.ModId))
-                modPaths.Add(new PathTuple<ModConfig>(configToPathDictionary[modToLoad], modToLoad));
+                modPaths.Add(new PathTuple<ModConfig>(configToPathDictionary[modToLoad.ModId], modToLoad));
         }
 
         Manager.LoadMods(modPaths);
