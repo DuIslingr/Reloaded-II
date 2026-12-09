@@ -85,11 +85,11 @@ public static class Update
             var result = await manager.CheckForUpdatesAsync();
             if (result.CanUpdate)
             {
-                Actions.SynchronizationContext.Send(_ =>
+                await ActionWrappers.ExecuteWithApplicationDispatcherTaskAsync(() =>
                 {
                     // ReSharper disable once AccessToDisposedClosure
                     Actions.ShowModLoaderUpdateDialog(new ModLoaderUpdateDialogViewModel(manager, result.LastVersion!));
-                }, null);
+                });
             }
         }
         catch (Exception ex)
@@ -99,13 +99,13 @@ public static class Update
                                $"{Resources.ErrorError.Get()}: {ex.Message}\n" +
                                $"{ex.StackTrace}";
 
-            Actions.SynchronizationContext.Send(_ =>
+            await ActionWrappers.ExecuteWithApplicationDispatcherTaskAsync(() =>
             {
                 Actions.DisplayMessagebox.Invoke(Resources.ErrorError.Get(), errorMessage, new Actions.DisplayMessageBoxParams()
                 {
                     StartupLocation = Actions.WindowStartupLocation.CenterScreen
                 });
-            }, null);
+            });
         }
     }
 
@@ -136,23 +136,23 @@ public static class Update
                 // unbounded network I/O, freezing the launcher on startup. See issue #910.
                 var updateInfo = await updateDetails.GetUpdateInfoAsync();
 
-                Actions.SynchronizationContext.Send(_ =>
+                await ActionWrappers.ExecuteWithApplicationDispatcherTaskAsync(() =>
                 {
                     Actions.ShowModUpdateDialog.Invoke(new ModUpdateDialogViewModel(updater, updateDetails, updateInfo));
-                }, null);
+                });
 
                 return true;
             }
         }
         catch (Exception e)
         {
-            Actions.SynchronizationContext.Send(_ =>
+            await ActionWrappers.ExecuteWithApplicationDispatcherTaskAsync(() =>
             {
                 Actions.DisplayMessagebox?.Invoke(Resources.ErrorError.Get(), e.Message + "|" + e.StackTrace, new Actions.DisplayMessageBoxParams()
                 {
                     StartupLocation = Actions.WindowStartupLocation.CenterScreen
                 });
-            }, null);
+            });
 
             return false;
         }

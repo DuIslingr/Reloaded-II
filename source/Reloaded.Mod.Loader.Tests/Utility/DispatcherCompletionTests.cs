@@ -72,11 +72,12 @@ public class DispatcherCompletionTests : IDisposable
         _context.RunOne(); await Assert.ThrowsAsync<IOException>(() => task);
     }
 
-    private sealed class QueuedContext : SynchronizationContext
+    internal sealed class QueuedContext : SynchronizationContext
     {
-        private readonly Queue<Action> _queue = new();
+        private readonly System.Collections.Concurrent.ConcurrentQueue<Action> _queue = new();
+        public int Count => _queue.Count;
         public override void Post(SendOrPostCallback callback, object? state) => _queue.Enqueue(() => callback(state));
-        public void RunOne() => _queue.Dequeue()();
+        public void RunOne() { Assert.True(_queue.TryDequeue(out var action)); action(); }
     }
     private sealed class ThrowingContext : SynchronizationContext
     { public override void Post(SendOrPostCallback callback, object? state) => throw new InvalidOperationException("owned posting failure"); }

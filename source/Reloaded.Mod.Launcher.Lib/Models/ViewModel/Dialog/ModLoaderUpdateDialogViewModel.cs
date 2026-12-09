@@ -28,7 +28,7 @@ public class ModLoaderUpdateDialogViewModel : ObservableObject
     /// <summary>
     /// Contains the release changelog.
     /// </summary>
-    public string ReleaseText { get; set; } = Resources.UpdateLoaderChangelogUnavailable.Get();
+    public string ReleaseText { get; set; } = Resources.UpdateLoaderChangelogUnavailable?.Get() ?? "";
 
     /// <summary>
     /// URL to the individual release.
@@ -51,18 +51,59 @@ public class ModLoaderUpdateDialogViewModel : ObservableObject
 
         CurrentVersion = Version.GetReleaseVersion()!.ToNormalizedString();
         NewVersion = _targetVersion.ToString();
+    }
 
-        // Try fetch Release info.
+    private static readonly Lazy<GitHubClient> ReleaseClient = new(() =>
+    {
+        var client = new GitHubClient(new ProductHeaderValue("Reloaded-II"));
+        client.SetRequestTimeout(TimeSpan.FromSeconds(10));
+        return client;
+    });
+
+    /// <summary>Loads optional changelog data after the dialog is displayed; closing can cancel publication.</summary>
+    public Task LoadReleaseInfoAsync(CancellationToken token = default) =>
+        LoadReleaseInfoAsync(FetchReleaseInfoAsync, TimeSpan.FromSeconds(10), token);
+
+    private async Task<ReleaseInfo?> FetchReleaseInfoAsync(CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        var releases = await ReleaseClient.Value.Repository.Release.GetAll(Constants.GitRepositoryAccount, Constants.GitRepositoryName).ConfigureAwait(false);
+        var release = releases.FirstOrDefault(x => x.TagName.Contains(_targetVersion.ToString()));
+        return release == null ? null : new ReleaseInfo(release.HtmlUrl, release.Body);
+    }
+
+    internal async Task LoadReleaseInfoAsync(Func<CancellationToken, Task<ReleaseInfo?>> fetch, TimeSpan budget, CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(budget);
+        var cancellation = timeout.Token;
+        // Observe late failures even when an underlying API cannot cancel its request.
+        var request = Task.Run(async () =>
+        {
+            try { return await fetch(cancellation).ConfigureAwait(false); }
+            catch (Exception) { return null; }
+        });
         try
         {
-            var client = new GitHubClient(new ProductHeaderValue("Reloaded-II"));
-            var releases = client.Repository.Release.GetAll(Constants.GitRepositoryAccount, Constants.GitRepositoryName);
-            var release = releases.Result.First(x => x.TagName.Contains(targetVersion.ToString()));
-            ReleaseUrl = release.HtmlUrl;
-            ReleaseText = release.Body;
+            var info = await request.WaitAsync(cancellation).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            if (info == null) return;
+            await ActionWrappers.ExecuteWithApplicationDispatcherTaskAsync(() =>
+            {
+                if (cancellation.IsCancellationRequested) return;
+                ReleaseUrl = info.Value.Url;
+                ReleaseText = info.Value.Text ?? ReleaseText;
+            }).WaitAsync(cancellation).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
         }
-        catch (Exception) { /* Ignored */ }
+        catch (OperationCanceledException) when (!token.IsCancellationRequested) { }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception) { /* Optional release notes retain the fallback text. */ }
+        finally { timeout.Cancel(); }
     }
+
+    internal readonly record struct ReleaseInfo(string? Url, string? Text);
 
     /// <summary>
     /// Performs an update of the mod loader.

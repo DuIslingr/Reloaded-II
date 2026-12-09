@@ -1,3 +1,4 @@
+using System.Threading;
 using WindowViewModel = Reloaded.WPF.Theme.Default.WindowViewModel;
 
 namespace Reloaded.Mod.Launcher.Pages.Dialogs;
@@ -7,6 +8,8 @@ namespace Reloaded.Mod.Launcher.Pages.Dialogs;
 /// </summary>
 public partial class ModLoaderUpdateDialog : ReloadedWindow
 {
+    private readonly CancellationTokenSource _releaseInfoCancellation = new();
+    private bool _releaseInfoStarted;
     public new ModLoaderUpdateDialogViewModel ViewModel { get; set; }
         
     public ModLoaderUpdateDialog(ModLoaderUpdateDialogViewModel viewmodel)
@@ -16,6 +19,21 @@ public partial class ModLoaderUpdateDialog : ReloadedWindow
         var model = (WindowViewModel) this.DataContext;
         model.MinimizeButtonVisibility = Visibility.Collapsed;
         model.MaximizeButtonVisibility = Visibility.Collapsed;
+        Loaded += LoadReleaseInfo;
+        Closed += (_, _) =>
+        {
+            _releaseInfoStarted = true;
+            _releaseInfoCancellation.Cancel();
+            _releaseInfoCancellation.Dispose();
+        };
+    }
+
+    private async void LoadReleaseInfo(object sender, RoutedEventArgs e)
+    {
+        if (_releaseInfoStarted) return;
+        _releaseInfoStarted = true;
+        try { await ViewModel.LoadReleaseInfoAsync(_releaseInfoCancellation.Token); }
+        catch (OperationCanceledException) { }
     }
 
     private void ViewChangelogClick(object sender, RoutedEventArgs e) => ViewModel.ViewChangelog();
