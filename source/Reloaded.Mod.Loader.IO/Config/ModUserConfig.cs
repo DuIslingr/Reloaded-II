@@ -62,7 +62,7 @@ public class ModUserConfig : ObservableObject, IConfig<ModUserConfig>, IModUserC
     public static JsonTypeInfo<ModUserConfig> GetJsonTypeInfo(out bool supportsSerialize)
     {
         supportsSerialize = true;
-        return ModUserConfigContext.Default.ModUserConfig;
+        return ModUserConfigContext.SerializationInfo;
     }
     
     public JsonTypeInfo<ModUserConfig> GetJsonTypeInfoNet5(out bool supportsSerialize) => GetJsonTypeInfo(out supportsSerialize);

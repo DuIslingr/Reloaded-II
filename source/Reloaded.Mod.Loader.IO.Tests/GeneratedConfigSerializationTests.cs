@@ -15,6 +15,7 @@ public class GeneratedConfigSerializationTests : IDisposable
     [InlineData(0)]
     [InlineData(1)]
     [InlineData(2)]
+    [InlineData(3)]
     public async Task GeneratedWritesPreserveReflectionBytesAndRoundTrip(int kind)
     {
         var metadata = new Dictionary<string, object>
@@ -31,6 +32,7 @@ public class GeneratedConfigSerializationTests : IDisposable
             ModUserConfigDirectory = Path.Combine(_root, "Users"), PluginConfigDirectory = Path.Combine(_root, "Plugins"),
             MiscConfigDirectory = Path.Combine(_root, "Misc"), UsePortableMode = true
         });
+        if (kind == 3) await Check(new ModUserConfig { ModId = "owned", PluginData = metadata, AllowPrereleases = true });
     }
 
     private async Task Check<T>(T config) where T : IConfig<T>, new()

@@ -37,9 +37,16 @@ internal partial class ModConfigContext : JsonSerializerContext
 [JsonSerializable(typeof(ModSet))]
 internal partial class ModSetContext : JsonSerializerContext { }
 
-[JsonSourceGenerationOptions(WriteIndented = true)]
+[JsonSourceGenerationOptions(WriteIndented = true, GenerationMode = JsonSourceGenerationMode.Metadata)]
 [JsonSerializable(typeof(ModUserConfig))]
-internal partial class ModUserConfigContext : JsonSerializerContext { }
+internal partial class ModUserConfigContext : JsonSerializerContext
+{
+    internal static JsonTypeInfo<ModUserConfig> SerializationInfo => SerializationCache.Info;
+    private static class SerializationCache
+    {
+        internal static readonly JsonTypeInfo<ModUserConfig> Info = ConfigSerialization.Create<ModUserConfig>(Default);
+    }
+}
 
 internal static class ConfigSerialization
 {
