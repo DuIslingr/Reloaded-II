@@ -22,12 +22,14 @@ public class NuGetPackageProvider : IDownloadablePackageProvider
     /// <inheritdoc />
     public async Task<IEnumerable<IDownloadablePackage>> SearchAsync(string text, int skip = 0, int take = 50, SearchOptions? options = null, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         var searchResults = (await GetSearchResults(text, skip, take, token)).ToArray();
+        token.ThrowIfCancellationRequested();
         var result = new List<IDownloadablePackage>();
         var tasks = new Task<WebDownloadablePackage>[searchResults.Length];
 
         for (var x = 0; x < searchResults.Length; x++)
-            tasks[x] = WebDownloadablePackage.FromNuGetAsync(searchResults[x], _repository, true, true, _getExtraDataAsync);
+            tasks[x] = WebDownloadablePackage.FromNuGetAsync(searchResults[x], _repository, true, true, _getExtraDataAsync, token);
 
         await Task.WhenAll(tasks);
         foreach (var task in tasks)
@@ -79,7 +81,9 @@ public class NuGetPackageProvider : IDownloadablePackageProvider
         bool hasMoreItems;
         do
         {
-            var result = await _repository.Search(_appId!, false, currentSkip, maxTake, default);
+            token.ThrowIfCancellationRequested();
+            var result = await _repository.Search(_appId!, false, currentSkip, maxTake, token);
+            token.ThrowIfCancellationRequested();
 
             // Add items
             var itemsBefore = allResults.Count;
