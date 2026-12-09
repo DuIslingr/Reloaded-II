@@ -18,6 +18,7 @@ public class IndexedNuGetPackageProvider : IDownloadablePackageProvider
     private bool _initializedApi;
     private IndexPackageProvider _indexPackageProvider;
     private NuGetPackageProvider _fallback;
+    private readonly Task _initialization;
 
     /// <summary/>
     public IndexedNuGetPackageProvider(INugetRepository nugetRepository, string? appId = null)
@@ -26,7 +27,7 @@ public class IndexedNuGetPackageProvider : IDownloadablePackageProvider
         FriendlyName = nugetRepository.FriendlyName;
         _fallback = new NuGetPackageProvider(nugetRepository, appId);
 
-        _ = InitializeApiAsync(appId);
+        _initialization = InitializeApiAsync(appId);
     }
 
     private async Task InitializeApiAsync(string? appId)
@@ -52,6 +53,17 @@ public class IndexedNuGetPackageProvider : IDownloadablePackageProvider
     /// <inheritdoc />
     public async Task<IEnumerable<IDownloadablePackage>> SearchAsync(string text, int skip = 0, int take = 50, SearchOptions? options = null, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
+        // The first search must let the preferred index finish before selecting the
+        // fallback. Waiting is cancellable without cancelling the shared initialization.
+        if (!_initialization.IsCompleted)
+        {
+            var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (token.Register(() => cancelled.TrySetCanceled(token)))
+                await (await Task.WhenAny(_initialization, cancelled.Task).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+        await _initialization.ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
         if (!_initializedApi)
             return await _fallback.SearchAsync(text, skip, take, options, token);
 
