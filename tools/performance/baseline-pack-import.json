@@ -1,0 +1,28 @@
+{
+  "scope": "F10 asynchronous command-line pack import",
+  "nativeGroups": {
+    "pack-startup": {
+      "total": 41,
+      "passed": 41,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 79,
+      "passed": 79,
+      "failed": 0
+    }
+  },
+  "portableSamples": 225,
+  "behavior": [
+    "WPF startup awaits a new async command handler for pack URLs; the legacy synchronous entrypoint remains available.",
+    "Existing download dialog provides progress and close-to-cancel; raw download never installs mods.",
+    "Response headers and body stream to a CreateNew private temporary file with an81920-byte copy buffer and a five-minute cancellation budget.",
+    "Declared length checked; transfer errors/cancellation observed before cleanup; preview holds seekable file open and releases it afterward."
+  ],
+  "limits": [
+    "Tests use injected HTTP handlers/owned files; no external download or mod installation.",
+    "Scheduling/network/OS cancellation is cooperative; this is not a hard preemption guarantee for arbitrary IO.",
+    "Rendered protocol-launch/dialog interaction not exercised in this unit run.",
+    "Other legacy synchronous command branches and self-update callbacks retain their existing contracts."
+  ]
+}
