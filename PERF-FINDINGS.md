@@ -137,6 +137,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Startup:** Normal loader initialization. The harness measures the two shared discovery calls, not EntryPoint.
 **Caveat:** This is not unconditional traversal of asset trees: GetAllMods requests recurseOnFound:false and stops below a discovered mod. Unrecognized folder trees are still visited.
 
+**Resolution (1.2):** Hook lookup and application loading share an initialization-scoped catalog. Parsed config instances are reused; public output lists retain independently editable membership. The catalog is released after success/failure and disposal, while later runtime operations scan afresh. Native tests count one malformed-file diagnostic across two lookups and startup, verify the same valid config reaches the loaded mod, and check runtime installation/failure invalidation. The portable 225-sample matrix is rerun as regression coverage; its deliberate `double-discovery` case still measures two independent public IO calls, so it does not measure this loader-level cache or justify a startup speed claim.
+
 #### F06. Dependency resolution rebuilds the graph for every enabled mod
 **Impact:** Dictionary/node construction repeats, edge lists reserve all-mod capacity, and SortMods repeatedly scans for an unvisited root.
 **Files:** source/Reloaded.Mod.Loader.IO/Config/ModConfig.cs:325, source/Reloaded.Mod.Loader.IO/Config/ModConfig.cs:345, source/Reloaded.Mod.Loader.IO/Config/ModConfig.cs:371, source/Reloaded.Mod.Loader.IO/Config/ModConfig.cs:437.

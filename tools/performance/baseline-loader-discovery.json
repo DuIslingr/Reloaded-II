@@ -1,0 +1,23 @@
+{
+  "scope": "F05 initialization-scoped discovery",
+  "sourceHashes": {
+    "source/Reloaded.Mod.Loader/Loader.cs": "82593dbf761fe935c42ea8bbe3348bd897ef3965585063d05773d10860f02e56",
+    "source/Reloaded.Mod.Loader.Tests/Loader/InitializationDiscoveryTests.cs": "089b646521c6cb01b54886a02810e7ca2129e8745b05c9440c0673a57b80423b"
+  },
+  "nativeRegression": {
+    "passed": 79,
+    "failed": 0,
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  },
+  "behavior": [
+    "One malformed-file diagnostic across two pre-init lookups and full application load.",
+    "A valid parsed config is reused by the loaded mod; callers can clear an output list without altering cached membership.",
+    "New runtime mods are discovered after initialization; a failed initialization drops its snapshot."
+  ],
+  "portableBaselineSamples": 225,
+  "limits": [
+    "Portable double-discovery remains a deliberate two-call IO baseline; it does not exercise the loader snapshot.",
+    "No startup latency improvement claimed; application lookup was already one scan per LoadForCurrentProcess call."
+  ]
+}
