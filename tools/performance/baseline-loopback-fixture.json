@@ -1,0 +1,36 @@
+{
+  "scope": "Known loopback regression fixture readiness and deterministic host cleanup",
+  "nativeGroups": {
+    "combined-local-1": {
+      "total": 79,
+      "passed": 79,
+      "failed": 0
+    },
+    "combined-local-2": {
+      "total": 79,
+      "passed": 79,
+      "failed": 0
+    },
+    "combined-local-3": {
+      "total": 79,
+      "passed": 79,
+      "failed": 0
+    },
+    "connectivity-startup": {
+      "total": 22,
+      "passed": 22,
+      "failed": 0
+    }
+  },
+  "behavior": [
+    "Await connection handshake before requests; request timeout unchanged20s.",
+    "Dispose client host and server before loader/profile restore; disable fixture reconnect on shutdown.",
+    "Fail with protocol error details if loaded-mod response is not returned."
+  ],
+  "limits": [
+    "Previous combined suite failures remain historical evidence.",
+    "Three complete corrected-fixture passes do not prove all messaging library races fixed; production protocol/library code unchanged."
+  ],
+  "profileAbsentAfter": true,
+  "localCacheAbsentAfter": true
+}

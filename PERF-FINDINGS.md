@@ -710,6 +710,8 @@ dictionary on a watcher thread; its three tests passed separately. Watcher code
 is unchanged. Preserve those failures for the later watcher/test-lifetime work;
 isolated passes do not establish a clean combined run.
 
+**Later fixture correction:** The same `LoadedModsCount` 20-second timeout recurred during connectivity validation. The loopback fixture now awaits the asynchronous connection before sending, keeps the request timeout unchanged, and disposes both hosts before the loader and profile. Three complete corrected-fixture runs pass 79/79 each, followed by 22/22 connectivity/startup cases, with profile/cache cleanup. This supports the fixture correction; historical failures remain recorded and no production messaging-library race fix is claimed. See [evidence](tools/performance/baseline-loopback-fixture.json).
+
 The Linux baseline rerun completed **45 cases × five samples = 225 measurements**.
 Some other host/VM work overlapped, so these are a functional rerun rather than a
 controlled speed comparison. The fixed loader also completed the owned P3R/Femc
