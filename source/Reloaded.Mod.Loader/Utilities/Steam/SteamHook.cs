@@ -16,11 +16,13 @@ public class SteamHook
     private IHook<RestartAppIfNecessary> _restartAppIfNecessaryHook;  // Newer games
     private IHook<IsSteamRunning> _isSteamRunningHook;                // Older games
     private string _applicationFolder;
+    private readonly SteamAppIdLookup _appIdLookup;
 
     /* Setup */
     public SteamHook(IReloadedHooks hooks, Logger logger, string applicationFolder)
     {
         _applicationFolder = applicationFolder;
+        _appIdLookup = new SteamAppIdLookup(applicationFolder, Environment.GetEnvironmentVariable("SteamAppId"));
         var steamApiPath = Environment.Is64BitProcess ? Path.GetFullPath(SteamAPI64) : Path.GetFullPath(SteamAPI32);
         if (!File.Exists(steamApiPath) && !TryFindUnrealSteamApi(out steamApiPath))
             return;
@@ -66,14 +68,11 @@ public class SteamHook
     {
         try
         {
-            var manager = new SteamAppsManager();
-            foreach (var app in manager.SteamApps)
+            var appId = _appIdLookup.Find();
+            if (appId.HasValue)
             {
-                if (!_applicationFolder.Contains(app.InstallDir))
-                    continue;
-
-                logger.SteamWriteLineAsync($"Found Steam Library Entry with Id {app.AppID}. Dropping {SteamAppId.FileName}.", logger.ColorSuccess);
-                SteamAppId.WriteToDirectory(_applicationFolder, app.AppID);
+                logger.SteamWriteLineAsync($"Found Steam Library Entry with Id {appId.Value}. Dropping {SteamAppId.FileName}.", logger.ColorSuccess);
+                SteamAppId.WriteToDirectory(_applicationFolder, appId.Value);
                 return;
             }
 
@@ -96,15 +95,8 @@ public class SteamHook
         //Check if API passes 0 for appid and obtain the ID from SteamAppsManager.
         if (appid == 0)
         {
-            var manager = new SteamAppsManager();
-            foreach (var app in manager.SteamApps)
-            {
-                if (!_applicationFolder.Contains(app.InstallDir))
-                    continue;
-
-                appid = (uint)app.AppID;
-                break; // We found a valid app ID, so exit the loop.
-            }
+            var resolved = _appIdLookup.Find();
+            if (resolved.HasValue) appid = (uint)resolved.Value;
         }
 
         // Write the Steam AppID to a local file when correct ID is obtained, and proceed with the original function call.
