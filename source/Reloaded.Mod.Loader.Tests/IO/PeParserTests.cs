@@ -3,6 +3,30 @@ namespace Reloaded.Mod.Loader.Tests.IO;
 public class PeParserTests
 {
     [Fact]
+    public void DisposalLeavesCallerProvidedStreamOpen()
+    {
+        using var stream = new MemoryStream(File.ReadAllBytes("HelloWorld64.exe"));
+        var parser = new BasicPeParser(stream, false);
+        parser.Dispose(); parser.Dispose();
+        Assert.True(stream.CanRead); stream.Position = 0;
+        Assert.Equal((byte)'M', stream.ReadByte());
+    }
+
+    [Fact]
+    public void DisposalReleasesExecutableBeforeGarbageCollection()
+    {
+        var path = Path.Combine(Path.GetTempPath(), "reloaded-pe-" + Guid.NewGuid().ToString("N") + ".exe");
+        File.Copy("HelloWorld64.exe", path);
+        try
+        {
+            using (var parser = new BasicPeParser(path)) Assert.NotEmpty(parser.GetImportDescriptorNames());
+            using var exclusive = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+            Assert.True(exclusive.Length > 0);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void CanParsePEFile_32()
     {
         using var parser = new BasicPeParser("HelloWorld32.exe");

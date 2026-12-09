@@ -13,6 +13,8 @@ public class BasicPeParser : IDisposable
     private IMAGE_SECTION_HEADER[] _imageSectionHeaders;
     private IMAGE_IMPORT_DESCRIPTOR[] _importDescriptors;
     private bool _isMapped;
+    private Stream? _ownedStream;
+    private int _disposed;
 
     /// <summary>
     /// Determines if the file header is 32bit or not.
@@ -50,18 +52,21 @@ public class BasicPeParser : IDisposable
     public BasicPeParser(string filePath)
     {
         _isMapped = false;
-        FromStream(new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read));
+        _ownedStream = new FileStream(filePath, FileMode.Open, FileAccess.Read, FileShare.Read);
+        try { FromStream(_ownedStream); }
+        catch { Dispose(); throw; }
     }
 
     /// <summary>
     /// Basic parser for a PE header. Not 100% specification complete, just parses what is needed for Reloaded's use case.
     /// </summary>
-    /// <param name="stream">Stream which starts at the beginning of the file, the DOS header.</param>
+    /// <param name="stream">Borrowed stream which starts at the DOS header. The caller retains ownership.</param>
     /// <param name="isMapped">True if the PE is mapped (has been loaded) into memory.</param>
     public BasicPeParser(Stream stream, bool isMapped)
     {
         _isMapped = isMapped;
-        FromStream(stream);
+        try { FromStream(stream); }
+        catch { Dispose(); throw; }
     }
 
     ~BasicPeParser()
@@ -71,8 +76,13 @@ public class BasicPeParser : IDisposable
 
     public void Dispose()
     {
-        Stream?.Dispose();
-        GC.SuppressFinalize(this);
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
+        try { Stream?.Dispose(); }
+        finally
+        {
+            _ownedStream?.Dispose();
+            GC.SuppressFinalize(this);
+        }
     }
 
     private void FromStream(Stream stream)

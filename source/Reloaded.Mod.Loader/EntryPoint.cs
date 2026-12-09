@@ -169,7 +169,7 @@ public static class EntryPoint
         {
             try
             {
-                var basicPeParser = new BasicPeParser(Environment.CurrentProcessLocation.Value);
+                using var basicPeParser = new BasicPeParser(Environment.CurrentProcessLocation.Value);
                 drmTypes = CheckDrmAndNotify(basicPeParser, _loader.Logger, out requiresDelayStart);
             }
             catch (Exception e)
