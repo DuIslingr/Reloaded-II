@@ -33,6 +33,8 @@ env.update({'STEAM_COMPAT_DATA_PATH': str(compat), 'STEAM_COMPAT_CLIENT_INSTALL_
             'SteamAppId': '2161700', 'SteamGameId': '2161700', 'PROTON_LOG': '0',
             'DOTNET_ROOT': r'C:\Program Files\dotnet', 'DOTNET_ROOT_X64': r'C:\Program Files\dotnet',
             'WINEDLLOVERRIDES': 'dsound=b',
+            # Diagnostic process only: hash query text immediately in our listener; never persist it.
+            'DOTNET_SYSTEM_NET_HTTP_DISABLEURIREDACTION': '1',
             'RELOADED_CLIENT_PROFILE': 'Z:' + str(output / 'client.jsonl').replace('/', '\\')})
 for key in ['COREHOST_TRACE', 'COREHOST_TRACEFILE', 'DOTNET_STARTUP_HOOKS']:
     env.pop(key, None)

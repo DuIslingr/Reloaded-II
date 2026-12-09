@@ -50,13 +50,15 @@ internal static class ClientProfileAutomation
             foreach (var game in new[] { 16951, 18557 })
             {
                 ClientResourceProfile.Mark("browse-game-" + game);
-                var provider = catalog.PackageProviders.OfType<IndexedGameBananaPackageProvider>().Single(p => p.GameId == game);
+                var name = game == 16951 ? "Persona 5 Royal" : "Persona 3 Reload";
+                var provider = catalog.PackageProviders.OfType<Reloaded.Mod.Loader.Update.Providers.AggregatePackageProvider>()
+                    .Single(p => p.FriendlyName.Equals(name, StringComparison.OrdinalIgnoreCase));
                 catalog.CurrentPackageProvider = provider; // Same change notification as the source selector.
                 await Wait(() => ClientResourceProfile.ActiveSearches == 0);
                 ClientResourceProfile.Write(new { kind = "catalog", game, count = catalog.SearchResult.Count });
                 await Task.Delay(2000); // Render real cards/thumbnails.
                 var mods = Lib.IoC.Get<Reloaded.Mod.Loader.IO.Services.ModConfigService>();
-                var candidates = catalog.SearchResult.Where(p => p.FileSize is > 0 and < 8_000_000 && !mods.ItemsById.ContainsKey(p.Id))
+                var candidates = catalog.SearchResult.Where(p => !string.IsNullOrEmpty(p.Id) && p.FileSize is > 0 and < 8_000_000 && !mods.ItemsById.ContainsKey(p.Id))
                     .OrderBy(p => p.FileSize).Take(2).ToArray();
                 foreach (var package in candidates)
                 {
@@ -97,7 +99,7 @@ internal static class ClientProfileAutomation
         catch (Exception error)
         {
             catalog?.CurrentSearchTokenSource.Cancel();
-            ClientResourceProfile.Write(new { kind = "failure", type = error.GetType().FullName });
+            ClientResourceProfile.Write(new { kind = "failure", type = error.GetType().FullName, stack = error.StackTrace });
             Application.Current.Shutdown(1);
         }
     }

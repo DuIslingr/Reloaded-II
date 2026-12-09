@@ -38,6 +38,8 @@ public sealed class ClientResourceProfile : EventListener
     public static void Mark(string stage) => Write(new { kind = "stage", stage });
     private void Enable(EventSource source)
     {
+        // HTTP activity IDs flow through async work only with the TPL activity-flow keyword enabled.
+        if (source.Name == "System.Threading.Tasks.TplEventSource") EnableEvents(source, EventLevel.Informational, (EventKeywords)0x80);
         if (source.Name == "System.Net.Http") EnableEvents(source, EventLevel.Informational, EventKeywords.All);
     }
     protected override void OnEventSourceCreated(EventSource source) { if (Ready) Enable(source); }
@@ -49,8 +51,11 @@ public sealed class ClientResourceProfile : EventListener
             if (e.EventId == 1)
             {
                 var host = e.Payload![1]?.ToString() ?? "";
-                var path = (e.Payload[3]?.ToString() ?? "").Split('?')[0];
-                var key = host + path;
+                var target = e.Payload[3]?.ToString() ?? "";
+                var path = target.Split('?')[0];
+                // Distinguish legitimate different searches without storing query contents.
+                var queryHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(target)));
+                var key = host + path + ":" + queryHash;
                 Requests[e.ActivityId] = key;
                 var active = Interlocked.Increment(ref Active);
                 var count = Interlocked.Increment(ref Count);
@@ -58,7 +63,7 @@ public sealed class ClientResourceProfile : EventListener
                 lock (Gate) { Repeats.TryGetValue(key, out repeat); Repeats[key] = ++repeat; }
                 // Stop normal client work when the observation budget is exceeded; no load generation.
                 if (count > 150 || repeat > 4) StopRequested = true;
-                Write(new { kind = "http-start", activity = e.ActivityId, host, path, active, count, repeat });
+                Write(new { kind = "http-start", activity = e.ActivityId, host, path, queryHash, active, count, repeat });
             }
             else if (e.EventId == 2)
             {
