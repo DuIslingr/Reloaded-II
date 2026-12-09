@@ -11,11 +11,19 @@ public class ConfigureModCommand : WithCanExecuteChanged, ICommand
     private readonly PathTuple<ModConfig>? _modTuple;
     private readonly PathTuple<ModUserConfig>? _modUserConfigTuple;
     private readonly PathTuple<ApplicationConfig> _applicationTuple;
-    private bool? _canExecute = null;
+    private readonly Func<bool> _inspect;
+    private Task<bool>? _availability;
+    private int _canExecute;
+    private readonly object _availabilityLock = new();
 
     /// <inheritdoc />
     public ConfigureModCommand(PathTuple<ModConfig>? modTuple, PathTuple<ModUserConfig>? userConfig, PathTuple<ApplicationConfig> applicationTuple)
+        : this(modTuple, userConfig, applicationTuple, null) { }
+
+    internal ConfigureModCommand(PathTuple<ModConfig>? modTuple, PathTuple<ModUserConfig>? userConfig,
+        PathTuple<ApplicationConfig> applicationTuple, Func<bool>? inspect)
     {
+        _inspect = inspect ?? InspectAvailability;
         _modTuple = modTuple;
         _modUserConfigTuple = userConfig;
         _applicationTuple = applicationTuple;
@@ -36,39 +44,47 @@ public class ConfigureModCommand : WithCanExecuteChanged, ICommand
     public void Execute(object? parameter)
     {
         Execute_Internal();
-        GC.Collect(GC.MaxGeneration, GCCollectionMode.Forced, true, true);
     }
 
-    // Disallowed inlining to ensure nothing from library can be kept alive by stack references etc.
     /// <inheritdoc />
-    [MethodImpl(MethodImplOptions.NoInlining)]
     public bool CanExecute(object? parameter)
     {
-        if (_modTuple == null) 
+        if (_modTuple == null)
             return false;
+        _ = Availability;
+        return Volatile.Read(ref _canExecute) == 1;
+    }
 
-        if (_canExecute.HasValue)
-            return _canExecute.Value;
-
-        try
+    internal Task<bool> Availability
+    {
+        get
         {
-            _canExecute = TryGetConfiguratorDisposing();
-            return _canExecute.Value;
-        }
-        catch (Exception)
-        {
-            _canExecute = false;
-            return _canExecute.Value;
+            lock (_availabilityLock)
+                return _availability ??= InspectAndNotifyAsync();
         }
     }
 
-    // Disallowed inlining to ensure nothing from library can be kept alive by stack references etc.
-    [MethodImpl(MethodImplOptions.NoInlining)]
-    private bool TryGetConfiguratorDisposing()
+    private async Task<bool> InspectAndNotifyAsync()
     {
-        var result = TryGetConfigurator(out var configurator, out var loader);
-        loader?.Dispose();
+        var result = await ConfiguratorAvailability.InspectAsync(_inspect).ConfigureAwait(false);
+        Volatile.Write(ref _canExecute, result ? 1 : -1);
+        RaiseCanExecute(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
         return result;
+    }
+
+    private bool InspectAvailability()
+    {
+        if (_modTuple == null)
+            return false;
+        var directory = Path.GetFullPath(Path.GetDirectoryName(_modTuple.Path)!);
+        if (Native.ModConfigSchema.ExistsInFolder(directory))
+        {
+            // Availability must not create folders, migrate settings, or instantiate mod code.
+            Native.ModConfigSchema.Load(directory);
+            return true;
+        }
+
+        return ConfiguratorAvailability.HasManagedConfigurator(_modTuple.Config.GetManagedDllPath(_modTuple.Path));
     }
 
     // Disallowed inlining to ensure nothing from library can be kept alive by stack references etc.
@@ -137,7 +153,8 @@ public class ConfigureModCommand : WithCanExecuteChanged, ICommand
 
         var assembly = loader.LoadDefaultAssembly();
         var types = assembly.GetTypes();
-        var entryPoint = types.FirstOrDefault(t => typeof(IConfiguratorV1).IsAssignableFrom(t) && !t.IsAbstract);
+        var entryPoint = types.FirstOrDefault(t => typeof(IConfiguratorV1).IsAssignableFrom(t) && !t.IsAbstract &&
+            !t.ContainsGenericParameters && t.GetConstructor(Type.EmptyTypes) != null);
 
         if (entryPoint == null)
             return false;
@@ -200,12 +217,25 @@ public class ConfigureModCommand : WithCanExecuteChanged, ICommand
         // Important Note: We are keeping everything to the stack.
         // Want our best to ensure that no types leak out anywhere making unloadability hard.
         // Also, we must also keep loader used to load the configurator in stack, for obvious reasons.
-        if (!TryGetConfigurator(out var configurator, out _)) 
-            return;
+        PluginLoader? loader = null;
+        var customWindow = false;
+        try
+        {
+            if (!TryGetConfigurator(out var configurator, out loader))
+                return;
 
-        if (configurator!.TryRunCustomConfiguration()) 
-            return;
+            customWindow = configurator!.TryRunCustomConfiguration();
+            if (customWindow)
+                return;
 
-        Actions.ConfigureModDialog.Invoke(new ConfigureModDialogViewModel(configurator.GetConfigurations()));
+            Actions.ConfigureModDialog.Invoke(new ConfigureModDialogViewModel(configurator.GetConfigurations()));
+        }
+        finally
+        {
+            // Custom configurators may open modeless windows and resolve dependencies later.
+            // Their lifetime contract remains unchanged; the built-in modal dialog is now released.
+            if (!customWindow)
+                loader?.Dispose();
+        }
     }
 }
