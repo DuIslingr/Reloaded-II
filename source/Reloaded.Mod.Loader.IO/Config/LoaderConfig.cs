@@ -339,8 +339,8 @@ public class LoaderConfig : ObservableObject, IConfig<LoaderConfig>
     // Reflection-less JSON
     public static JsonTypeInfo<LoaderConfig> GetJsonTypeInfo(out bool supportsSerialize)
     {
-        supportsSerialize = false;
-        return LoaderConfigContext.Default.LoaderConfig;
+        supportsSerialize = true;
+        return LoaderConfigContext.SerializationInfo;
     }
     
     public JsonTypeInfo<LoaderConfig> GetJsonTypeInfoNet5(out bool supportsSerialize) => GetJsonTypeInfo(out supportsSerialize);

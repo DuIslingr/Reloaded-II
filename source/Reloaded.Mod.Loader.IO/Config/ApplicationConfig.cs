@@ -209,8 +209,8 @@ public class ApplicationConfig : ObservableObject, IApplicationConfig, IConfig<A
     // Reflection-less JSON
     public static JsonTypeInfo<ApplicationConfig> GetJsonTypeInfo(out bool supportsSerialize)
     {
-        supportsSerialize = false;
-        return ApplicationConfigContext.Default.ApplicationConfig;
+        supportsSerialize = true;
+        return ApplicationConfigContext.SerializationInfo;
     }
     
     public JsonTypeInfo<ApplicationConfig> GetJsonTypeInfoNet5(out bool supportsSerialize) => GetJsonTypeInfo(out supportsSerialize);

@@ -476,8 +476,8 @@ public class ModConfig : ObservableObject, IConfig<ModConfig>, IModConfig
     // Reflection-less JSON
     public static JsonTypeInfo<ModConfig> GetJsonTypeInfo(out bool supportsSerialize)
     {
-        supportsSerialize = false;   
-        return ModConfigContext.Default.ModConfig;
+        supportsSerialize = true;
+        return ModConfigContext.SerializationInfo;
     }
     
     public JsonTypeInfo<ModConfig> GetJsonTypeInfoNet5(out bool supportsSerialize) => GetJsonTypeInfo(out supportsSerialize);
