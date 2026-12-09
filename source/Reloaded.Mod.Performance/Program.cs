@@ -88,16 +88,8 @@ switch (scenario)
         GC.KeepAlive(users);
         break;
     case "runtime-enumeration":
-        // Isolate the exact discovery/filter prefix from DependencyInstaller.GetMissingDependencies.
-        // Runtime registry inspection, downloads and installation are intentionally excluded.
-        var excluded = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Apps", "Mods", "Plugins", "User", "Theme", "Assets" };
-        var allFiles = Directory.GetFiles(root, "*.*", SearchOption.AllDirectories).Where(file =>
-        {
-            var normalized = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-            var relative = file.Substring(normalized.Length + 1);
-            return !excluded.Contains(relative.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0]);
-        }).ToArray();
-        resultCount = allFiles.Where(x => x.EndsWith(".runtimeconfig.json")).ToArray().Length;
+        // Exercise production discovery without runtime registry lookup or downloads/installations.
+        resultCount = Reloaded.Mod.Installer.DependencyInstaller.DependencyInstaller.EnumerateRuntimeConfigs(root).ToArray().Length;
         break;
     case "runtime-install-null":
         try

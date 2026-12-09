@@ -174,6 +174,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Fix:** Prune excluded roots before traversal, enumerate runtimeconfig files directly and preserve support for every supported runtime-bearing location.
 **Startup:** Awaited launcher dependency check. The copied enumeration/filter prefix allocates 16.1 MB on the 500-mod larger fixture. Registry/runtime resolution and network time are excluded.
 
+**Resolution:** Discovery now enumerates matching runtime config names and prunes the same six top-level exclusions before descending. Launcher-root files and all other nested layouts remain supported, including Loader/x86, Loader/x64 and updater folders. The benchmark calls this production helper directly. At 500 mods in the larger fixture, the immediate comparison is 13.05 ms / 16,107,424 bytes before and 1.44 ms / 26,136 bytes after (five samples each); all 225 portable baseline samples pass. Filesystem suffix/exclusion and missing-root tests are included with the harmless installer regression suite. No registry resolution, real runtime installation or fix for upstream #226's shared-mod download loop is claimed. See [evidence](tools/performance/baseline-runtime-discovery.json).
+
 #### F10. Networking occurs behind synchronous UI/type-initialization boundaries
 **Impact:** Update's field initializer tries up to seven synchronous URLs; the update dialog constructor blocks on release retrieval; package import synchronously waits for a download.
 **Files:** source/Reloaded.Mod.Launcher.Lib/Update.cs:54, source/Reloaded.Mod.Launcher.Lib/Update.cs:350, source/Reloaded.Mod.Launcher.Lib/Models/ViewModel/Dialog/ModLoaderUpdateDialogViewModel.cs:60, source/Reloaded.Mod.Launcher.Lib/Startup.cs:167.

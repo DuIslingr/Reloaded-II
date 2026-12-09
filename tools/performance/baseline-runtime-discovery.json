@@ -1,0 +1,75 @@
+{
+  "scope": "F09 prune runtime file enumeration before excluded asset trees",
+  "portableSamples": 225,
+  "linuxComparison": [
+    {
+      "mods": 50,
+      "profile": "clean",
+      "beforeMedianMs": 1.8903,
+      "afterMedianMs": 1.443,
+      "beforeAllocatedBytes": 124904,
+      "afterAllocatedBytes": 26112
+    },
+    {
+      "mods": 50,
+      "profile": "large",
+      "beforeMedianMs": 3.7943,
+      "afterMedianMs": 1.4395,
+      "beforeAllocatedBytes": 3163808,
+      "afterAllocatedBytes": 26112
+    },
+    {
+      "mods": 200,
+      "profile": "clean",
+      "beforeMedianMs": 2.5801,
+      "afterMedianMs": 1.4032,
+      "beforeAllocatedBytes": 455848,
+      "afterAllocatedBytes": 26136
+    },
+    {
+      "mods": 200,
+      "profile": "large",
+      "beforeMedianMs": 6.375,
+      "afterMedianMs": 1.4461,
+      "beforeAllocatedBytes": 7485072,
+      "afterAllocatedBytes": 26136
+    },
+    {
+      "mods": 500,
+      "profile": "clean",
+      "beforeMedianMs": 3.6959,
+      "afterMedianMs": 1.4692,
+      "beforeAllocatedBytes": 1103656,
+      "afterAllocatedBytes": 26136
+    },
+    {
+      "mods": 500,
+      "profile": "large",
+      "beforeMedianMs": 13.0473,
+      "afterMedianMs": 1.44,
+      "beforeAllocatedBytes": 16107424,
+      "afterAllocatedBytes": 26136
+    }
+  ],
+  "linuxTests": {
+    "passed": 37,
+    "failed": 0
+  },
+  "method": "Five fresh-process samples/case; generated fixture caches warm, first measured call includes JIT. Before copied the old production discovery prefix; after calls the current production helper directly.",
+  "compatibility": [
+    "Existing six top-level exclusions remain case-insensitive.",
+    "Root launcher config, Loader architecture subfolders and all other nonexcluded nested layouts are included.",
+    "Exact lowercase runtimeconfig suffix and missing-root errors are preserved."
+  ],
+  "limits": [
+    "Registry/runtime resolution and downloads/installation are excluded from timing.",
+    "Upstream226 concerns shared mod download looping, not proof of runtime file enumeration failure."
+  ],
+  "nativeTests": {
+    "passed": 37,
+    "failed": 0,
+    "leftoverOwnedProcesses": 0,
+    "leftoverWorkerDirectories": 0,
+    "scratchAbsentAfter": true
+  }
+}
