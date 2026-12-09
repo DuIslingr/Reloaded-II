@@ -193,9 +193,14 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
     /// <param name="getReadme">If true, tries to pull readme from the server.</param>
     /// <param name="getReleaseNotes">If true, tries to pull release notes from the server.</param>
     /// <param name="getExtraDataAsync">Gets the publish time, size, release notes and readme without blocking.</param>
-    public static async Task<WebDownloadablePackage> FromNuGetAsync(IPackageSearchMetadata pkg,
+    public static Task<WebDownloadablePackage> FromNuGetAsync(IPackageSearchMetadata pkg,
         INugetRepository repository, bool getReadme = false, bool getReleaseNotes = false, bool getExtraDataAsync = false)
+        => FromNuGetAsync(pkg, repository, getReadme, getReleaseNotes, getExtraDataAsync, CancellationToken.None);
+
+    internal static async Task<WebDownloadablePackage> FromNuGetAsync(IPackageSearchMetadata pkg,
+        INugetRepository repository, bool getReadme, bool getReleaseNotes, bool getExtraDataAsync, CancellationToken token)
     {
+        token.ThrowIfCancellationRequested();
         var result = new WebDownloadablePackage()
         {
             Name = !string.IsNullOrEmpty(pkg.Title) ? pkg.Title : pkg.Identity.Id,
@@ -211,11 +216,14 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         };
 
         var resolver = GetNuGetUpdateResolver(pkg, repository);
-        result._url = new Uri((await resolver.GetDownloadUrlAsync(pkg.Identity.Version, new ReleaseMetadataVerificationInfo(), CancellationToken.None))!);
+        result._url = new Uri((await WithNuGetMetadataLimitAsync(
+            async () => await resolver.GetDownloadUrlAsync(pkg.Identity.Version, new ReleaseMetadataVerificationInfo(), token).ConfigureAwait(false), token))!);
         
-        var extraDataTask = InitNuGetAsyncData(result, pkg, repository, resolver, getReadme, getReleaseNotes);
+        var extraDataTask = InitNuGetAsyncData(result, pkg, repository, resolver, getReadme, getReleaseNotes, token);
         if (!getExtraDataAsync)
             await extraDataTask;
+        else
+            _ = ObserveOptionalNuGetMetadataAsync(extraDataTask);
 
         if (pkg.IconUrl != null)
             result.Images = new[] { new DownloadableImage() { Uri = pkg.IconUrl } };
@@ -225,39 +233,70 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
 
     [SuppressMessage("ReSharper", "AsyncVoidLambda")]
     private static async Task InitNuGetAsyncData(WebDownloadablePackage package, IPackageSearchMetadata pkg,
-        INugetRepository repository, NuGetUpdateResolver updateResolver, bool getReadme, bool getReleaseNotes)
+        INugetRepository repository, NuGetUpdateResolver updateResolver, bool getReadme, bool getReleaseNotes, CancellationToken token)
     {
         bool canGetReadme = getReadme && pkg.ReadmeUrl != null;
 
         var tasks = new Task[2 + Convert.ToInt32(canGetReadme) + Convert.ToInt32(getReleaseNotes)];
         int currentTask = 0;
 
-        tasks[currentTask++] = Task.Run(async () => package.Published = await InitNuGetPublishedAsync(pkg, repository));
-        tasks[currentTask++] = Task.Run(async () => package.FileSize = await InitNuGetFileSizeAsync(updateResolver, pkg));
+        tasks[currentTask++] = Task.Run(SetPublishedAsync, token);
+        tasks[currentTask++] = Task.Run(SetSizeAsync, token);
         if (canGetReadme)
-            tasks[currentTask++] = Task.Run(async () => package.MarkdownReadme = await SharedHttpClient.CachedAndCompressed.GetStringAsync(pkg.ReadmeUrl));
+            tasks[currentTask++] = Task.Run(SetReadmeAsync, token);
 
         if (getReleaseNotes)
-            tasks[currentTask++] = Task.Run(async () => package.Changelog = await InitNuGetReleaseNotes(pkg, repository));
+            tasks[currentTask++] = Task.Run(SetChangelogAsync, token);
 
-        await Task.WhenAll(tasks);
+        await Task.WhenAll(tasks).ConfigureAwait(false);
+
+        async Task SetPublishedAsync() => package.Published = await WithNuGetMetadataLimitAsync(
+            () => InitNuGetPublishedAsync(pkg, repository, token).AsTask(), token).ConfigureAwait(false);
+        async Task SetSizeAsync() => package.FileSize = await WithNuGetMetadataLimitAsync(
+            () => InitNuGetFileSizeAsync(updateResolver, pkg, token), token).ConfigureAwait(false);
+        async Task SetReadmeAsync() => package.MarkdownReadme = await WithNuGetMetadataLimitAsync(
+            () => SharedHttpClient.CachedAndCompressed.GetStringAsync(pkg.ReadmeUrl, token), token).ConfigureAwait(false);
+        async Task SetChangelogAsync() => package.Changelog = await WithNuGetMetadataLimitAsync(
+            () => InitNuGetReleaseNotes(pkg, repository, token), token).ConfigureAwait(false);
+    }
+
+    // Shared by all fallback providers, including metadata that continues after results are displayed.
+    private static readonly SemaphoreSlim NuGetMetadataRequests = new(4);
+
+    private static async Task<T> WithNuGetMetadataLimitAsync<T>(Func<Task<T>> operation, CancellationToken token)
+    {
+        await NuGetMetadataRequests.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            var result = await operation().ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            return result;
+        }
+        finally { NuGetMetadataRequests.Release(); }
+    }
+
+    private static async Task ObserveOptionalNuGetMetadataAsync(Task metadata)
+    {
+        try { await metadata.ConfigureAwait(false); }
+        catch (Exception) { /* Optional display metadata must not become an unobserved background exception. */ }
     }
     
     private static async Task<string?> InitNuGetReleaseNotes(IPackageSearchMetadata packageSearchMetadata,
-        INugetRepository repository)
+        INugetRepository repository, CancellationToken token)
     {
-        var reader = await repository.DownloadNuspecReaderAsync(packageSearchMetadata.Identity);
+        var reader = await repository.DownloadNuspecReaderAsync(packageSearchMetadata.Identity, token);
         return reader?.GetReleaseNotes();
     }
 
-    private static async Task<long> InitNuGetFileSizeAsync(NuGetUpdateResolver resolver, IPackageSearchMetadata res)
+    private static async Task<long> InitNuGetFileSizeAsync(NuGetUpdateResolver resolver, IPackageSearchMetadata res, CancellationToken token)
     {
-        return await resolver.GetDownloadFileSizeAsync(res.Identity.Version, new ReleaseMetadataVerificationInfo(), CancellationToken.None);
+        return await resolver.GetDownloadFileSizeAsync(res.Identity.Version, new ReleaseMetadataVerificationInfo(), token);
     }
 
-    private static async ValueTask<DateTime?> InitNuGetPublishedAsync(IPackageSearchMetadata pkg, INugetRepository repository)
+    private static async ValueTask<DateTime?> InitNuGetPublishedAsync(IPackageSearchMetadata pkg, INugetRepository repository, CancellationToken token)
     {
-        var details = await repository.GetPackageDetails(pkg.Identity);
+        var details = await repository.GetPackageDetails(pkg.Identity, token);
         if (details != null)
             return details.Published.GetValueOrDefault().UtcDateTime;
 

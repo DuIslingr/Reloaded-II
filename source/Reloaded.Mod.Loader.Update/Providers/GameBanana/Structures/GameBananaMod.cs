@@ -85,8 +85,27 @@ public class GameBananaMod
     /// <param name="category">Declares the category of items to search. Categories can be found as constants of this class.</param>
     public static async Task<List<GameBananaMod>> GetByNameAsync(string? searchText, int gameId, int page, int take, string category = CategoryMod)
     {
+        try { return await RequestByNameAsync(searchText, gameId, page, take, category, CancellationToken.None).ConfigureAwait(false); }
+        catch { return new List<GameBananaMod>(); } // Preserve the existing public helper's advisory-error contract.
+    }
+
+    private static readonly SemaphoreSlim ApiRequests = new(4);
+
+    internal static async Task<List<GameBananaMod>> GetByNameAllCategoriesAsync(string? searchText, int gameId, int page, int take, CancellationToken token, Action? cancelOnError = null)
+    {
+        token.ThrowIfCancellationRequested();
+        var requests = new[] { CategoryWip, CategorySound, CategoryMod }
+            .Select(category => RequestByNameAsync(searchText, gameId, page, take, category, token, cancelOnError));
+        var results = await Task.WhenAll(requests).ConfigureAwait(false);
+        return results.SelectMany(result => result).ToList();
+    }
+
+    private static async Task<List<GameBananaMod>> RequestByNameAsync(string? searchText, int gameId, int page, int take, string category, CancellationToken token, Action? cancelOnError = null)
+    {
+        await ApiRequests.WaitAsync(token).ConfigureAwait(false);
         try
         {
+            token.ThrowIfCancellationRequested(); // A slot can be granted while cancellation callbacks are still draining.
             // Note: Page is 1 indexed.
             string urlString;
 
@@ -101,18 +120,14 @@ public class GameBananaMod
                 urlString = GetByGameUrl(gameId, page, take, category);
             }
 
-            string response = await SharedHttpClient.UncachedAndCompressed.GetStringAsync(urlString);
+            string response = await SharedHttpClient.UncachedAndCompressed.GetStringAsync(urlString, token).ConfigureAwait(false);
             return JsonSerializer.Deserialize<List<GameBananaMod>>(response, new JsonSerializerOptions()
             {
                 Converters = { GameBananaCredit.GameBananaCreditJsonConverter.Instance }
-            })!;
+            }) ?? new List<GameBananaMod>();
         }
-        catch
-        {
-            // This is exceptional enough that storing an empty collection permanently is not necessary.
-            // Also list is mutable.
-            return new List<GameBananaMod>();
-        }
+        catch { cancelOnError?.Invoke(); throw; }
+        finally { ApiRequests.Release(); }
     }
 
     // Category also supports sound.

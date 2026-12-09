@@ -12,6 +12,7 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
     /// </summary>
     public const string SourceName = "GameBanana";
     private const int MaxItemsPerApiRequest = 50;
+    private static readonly SemaphoreSlim MetadataRequests = new(4);
 
     /// <summary>
     /// ID of the individual game.
@@ -29,10 +30,15 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
     /// <inheritdoc />
     public async Task<IEnumerable<IDownloadablePackage>> SearchAsync(string text, int skip = 0, int take = 50, SearchOptions? options = null, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
+        if (skip < 0) throw new ArgumentOutOfRangeException(nameof(skip));
+        if (take <= 0) throw new ArgumentOutOfRangeException(nameof(take));
+        using var requests = CancellationTokenSource.CreateLinkedTokenSource(token);
+        var requestToken = requests.Token;
         int page       = (skip / take) + 1;
         var gbApiItems = take > MaxItemsPerApiRequest ? 
-            await GetMoreThenMaxAsync(text, take, page) :
-            await GameBananaMod.GetByNameAllCategoriesAsync(text, GameId, page, take);
+            await GetMoreThenMaxAsync(text, take, skip, requestToken, requests.Cancel) :
+            await GameBananaMod.GetByNameAllCategoriesAsync(text, GameId, page, take, requestToken, requests.Cancel);
         
         var results    = new ConcurrentBag<IDownloadablePackage>();
         if (gbApiItems.Count <= 0)
@@ -40,17 +46,18 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
 
         var getExtraDataTasks = new Task[gbApiItems.Count];
         for (var x = 0; x < gbApiItems.Count; x++)
-            getExtraDataTasks[x] = AddResultsForApiResult(gbApiItems[x], results);
+            getExtraDataTasks[x] = AddResultsForApiResult(gbApiItems[x], results, requestToken, requests.Cancel);
 
         await Task.WhenAll(getExtraDataTasks);
         return results;
     }
 
-    private async Task<List<GameBananaMod>> GetMoreThenMaxAsync(string text, int take, int page)
+    private async Task<List<GameBananaMod>> GetMoreThenMaxAsync(string text, int take, int skip, CancellationToken token, Action cancelOnError)
     {
-        var asyncPulls = new Task<List<GameBananaMod>>[(take / MaxItemsPerApiRequest) + 1];
+        var page = (skip / MaxItemsPerApiRequest) + 1;
+        var asyncPulls = new Task<List<GameBananaMod>>[((take - 1) / MaxItemsPerApiRequest) + 1];
         for (int x = 0; x < asyncPulls.Length; x++)
-            asyncPulls[x] = GameBananaMod.GetByNameAllCategoriesAsync(text, GameId, page + x, MaxItemsPerApiRequest);
+            asyncPulls[x] = GameBananaMod.GetByNameAllCategoriesAsync(text, GameId, page + x, MaxItemsPerApiRequest, token, cancelOnError);
 
         await Task.WhenAll(asyncPulls);
 
@@ -63,10 +70,17 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
         return result;
     }
 
-    private async Task AddResultsForApiResult(GameBananaMod gbApiItem, ConcurrentBag<IDownloadablePackage> results)
+    private async Task AddResultsForApiResult(GameBananaMod gbApiItem, ConcurrentBag<IDownloadablePackage> results, CancellationToken token, Action cancelOnError)
     {
-        if (!(await TryAddResultsFromReleaseMetadataAsync(gbApiItem, results)))
-            AddResultsFromRawFiles(gbApiItem, results);
+        await MetadataRequests.WaitAsync(token).ConfigureAwait(false);
+        try
+        {
+            token.ThrowIfCancellationRequested();
+            if (!(await TryAddResultsFromReleaseMetadataAsync(gbApiItem, results, token)))
+                AddResultsFromRawFiles(gbApiItem, results);
+        }
+        catch { cancelOnError(); throw; }
+        finally { MetadataRequests.Release(); }
     }
 
     private static void AddResultsFromRawFiles(GameBananaMod gbApiItem, ConcurrentBag<IDownloadablePackage> results)
@@ -139,7 +153,7 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
         return false;
     }
 
-    private async Task<bool> TryAddResultsFromReleaseMetadataAsync(GameBananaMod gbApiItem, ConcurrentBag<IDownloadablePackage> results)
+    private async Task<bool> TryAddResultsFromReleaseMetadataAsync(GameBananaMod gbApiItem, ConcurrentBag<IDownloadablePackage> results, CancellationToken token)
     {
         const string metadataExtension = ".json";
         const int maxFileSize = 512 * 1024; // 512KB. To prevent abuse of large JSON files.
@@ -154,15 +168,16 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
                 continue;
 
             // Try download metadata file.
-            numAddedItems += await TryAddResultFromReleaseMetadataFile(results, file, gbApiItem);
+            token.ThrowIfCancellationRequested();
+            numAddedItems += await TryAddResultFromReleaseMetadataFile(results, file, gbApiItem, token);
         }
 
         return numAddedItems > 0;
     }
 
-    private async Task<int> TryAddResultFromReleaseMetadataFile(ConcurrentBag<IDownloadablePackage> results, GameBananaModFile file, GameBananaMod item)
+    private async Task<int> TryAddResultFromReleaseMetadataFile(ConcurrentBag<IDownloadablePackage> results, GameBananaModFile file, GameBananaMod item, CancellationToken token)
     {
-        var metadata = await Caches.GameBananaFiles.GetOrDownloadFileFromUrlBrotli(new Uri(file.DownloadUrl!), file.Id, Caches.ReleaseMetadataExpiration, true);
+        var metadata = await Caches.GameBananaFiles.GetOrDownloadFileFromUrlBrotli(new Uri(file.DownloadUrl!), file.Id, Caches.ReleaseMetadataExpiration, true, token);
         try
         {
             // Get metadata & filter potentially invalid file.

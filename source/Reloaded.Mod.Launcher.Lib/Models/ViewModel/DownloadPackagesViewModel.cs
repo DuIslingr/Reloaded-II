@@ -117,7 +117,7 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
         SearchResult.CollectionChanged += SetCanGoToNextPageOnSearchResultsChanged;
         
         // Perform Initial Search.
-        _paginationHelper.ItemsPerPage = 500;
+        _paginationHelper.ItemsPerPage = 50;
         SortingModes = new ObservableCollection<SearchSortingMode>(SearchSortingMode.GetAll());
 #pragma warning disable CS4014
         GetSearchResults();
@@ -136,15 +136,19 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
         CurrentSearchTokenSource?.Cancel();
         CurrentSearchTokenSource = new CancellationTokenSource(TimeSpan.FromSeconds(30));
         var localTokenSource = CurrentSearchTokenSource;
-        var searchTuples = await CurrentPackageProvider.SearchAsync(SearchQuery, _paginationHelper.Skip, _paginationHelper.Take, new SearchOptions()
+        try
         {
-            Sort = SortingMode.SortingMode,
-            SortDescending = SortingMode.IsDescending
-        }, localTokenSource.Token);
+            var searchTuples = await CurrentPackageProvider.SearchAsync(SearchQuery, _paginationHelper.Skip, _paginationHelper.Take, new SearchOptions()
+            {
+                Sort = SortingMode.SortingMode,
+                SortDescending = SortingMode.IsDescending
+            }, localTokenSource.Token);
 
-        // Ideally we would use ModifyObservableCollection but this is not possible when the results are sorted; as our view wouldn't reorder them.
-        if (!localTokenSource.IsCancellationRequested)
-            SearchResult = new BatchObservableCollection<IDownloadablePackage>(searchTuples);
+            // Ideally we would use ModifyObservableCollection but this is not possible when the results are sorted; as our view wouldn't reorder them.
+            if (!localTokenSource.IsCancellationRequested)
+                SearchResult = new BatchObservableCollection<IDownloadablePackage>(searchTuples);
+        }
+        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }
     }
 
     /// <summary>

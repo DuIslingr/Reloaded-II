@@ -13,6 +13,25 @@ using Reloaded.Mod.Launcher.Lib.Static;
 using Reloaded.Mod.Launcher.Lib.Utility.Interfaces;
 using LauncherIoC = Reloaded.Mod.Launcher.Lib.IoC;
 
+if (OperatingSystem.IsWindows() && args.Length is 2 or 3 && args[0] == "preview-install")
+{
+    var output = args.Length == 3 ? args[2] : null;
+    if (output != null) File.WriteAllText(output + ".entered", "Entered preview mode");
+    try { RealInstallPreview.Run(args[1], output); }
+    catch (Exception error)
+    {
+        if (output != null) File.WriteAllText(output + ".error", error.ToString());
+        else Console.Error.WriteLine(error);
+        Environment.ExitCode = 1;
+    }
+    return;
+}
+
+RunBaseline(args);
+
+[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+static void RunBaseline(string[] args)
+{
 if (!OperatingSystem.IsWindows() || args.Length != 3)
     throw new ArgumentException("Windows only: prepare|measure ROOT CASE");
 var root = Path.GetFullPath(args[1]);
@@ -177,6 +196,7 @@ finally
     var marker = Path.Combine(Paths.ConfigFolder, ".reloaded-perf-owned");
     if (File.Exists(marker) && File.ReadAllText(marker) == root)
         Directory.Delete(Paths.ConfigFolder, recursive: true);
+}
 }
 
 sealed class InlineContext : SynchronizationContext

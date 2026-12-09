@@ -1,0 +1,299 @@
+{
+  "scope": "GameBanana client request volume, pagination and cancellation; offline reproduction before live downloads",
+  "nativeGroups": {
+    "gamebanana-final-1": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "gamebanana-final-2": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "gamebanana-final-3": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "gamebanana-final-4": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "gamebanana-final-5": {
+      "total": 6,
+      "passed": 6,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 81,
+      "passed": 81,
+      "failed": 0
+    },
+    "startup-regression": {
+      "total": 55,
+      "passed": 55,
+      "failed": 0
+    }
+  },
+  "mockedRequestRows": [
+    {
+      "take": 50,
+      "skip": 0,
+      "requests": 3,
+      "peakConcurrency": 3,
+      "pagesRequested": [
+        1
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 500,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 0,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 500,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 0,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "take": 50,
+      "skip": 0,
+      "requests": 3,
+      "peakConcurrency": 3,
+      "pagesRequested": [
+        1
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 0,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "take": 50,
+      "skip": 0,
+      "requests": 3,
+      "peakConcurrency": 3,
+      "pagesRequested": [
+        1
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 500,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 0,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 500,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    },
+    {
+      "take": 50,
+      "skip": 0,
+      "requests": 3,
+      "peakConcurrency": 3,
+      "pagesRequested": [
+        1
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 0,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10
+      ]
+    },
+    {
+      "take": 50,
+      "skip": 0,
+      "requests": 3,
+      "peakConcurrency": 3,
+      "pagesRequested": [
+        1
+      ]
+    },
+    {
+      "take": 500,
+      "skip": 500,
+      "requests": 30,
+      "peakConcurrency": 4,
+      "pagesRequested": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20
+      ]
+    }
+  ],
+  "before": {
+    "take500Requests": 33,
+    "peakConcurrentRequests": 33,
+    "nextPage500BackendRange": [
+      2,
+      12
+    ],
+    "preCancellationIgnored": true,
+    "nativeCases": "1passed/3failed; source behavior captured with fake HTTP, not live GameBanana load"
+  },
+  "behavior": [
+    "Client page size500->50; the standard fallback page asks three categories in three API calls rather than11pages/33calls. Indexed/cache route remains preferred.",
+    "Large page requests use ceiling count and backend50-record page indexing;500skip500requests pages11..20 rather than2..12.",
+    "API requests and release metadata each have process-wide four-slot gates. Search cancellation reaches HTTP, gate waits and metadata cache downloads.",
+    "Linked error cancellation aborts queued work; provider search propagates429 while the existing public advisory helper signatures/empty-on-error behavior are retained.",
+    "Cancelled client searches complete quietly; original field/publicmethod signatures preserved."
+  ],
+  "portableBaselineSamples": 225,
+  "buildTargets": [
+    "net5.0",
+    "net7.0",
+    "WPFlauncher"
+  ],
+  "limits": [
+    "All request-volume tests use a fake handler and empty responses. No live server was stressed or rate limit inferred.",
+    "This is not a demonstrated cause or complete fix for upstream879/788/759. Those reports were checked for context.",
+    "Three categories remain separate API calls; this patch does not redesign cross-category ordering or arbitrary non-page-aligned skip semantics.",
+    "API and metadata have separate limits; total networking across providers/CDNs can exceed four, so live observation is still required."
+  ],
+  "correctedChecks": [
+    "First new rate-limit test exposed a semaphore cancellation handoff:5handlerentries instead of atmost4. Added post-acquire cancellation checks; all6cases pass in5freshprocesses. Initial failedTRX retained."
+  ]
+}

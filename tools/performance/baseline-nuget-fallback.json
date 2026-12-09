@@ -1,0 +1,97 @@
+{
+  "scope": "Bound fallback NuGet metadata operations across all providers while preserving optional background display enrichment and the existing public five-argument helper",
+  "controlledLoopbackWorkload": {
+    "providers": 3,
+    "packageResults": 36,
+    "metadataOperations": 145,
+    "wireRequests": 73,
+    "beforePeak": 144,
+    "afterPeak": 4,
+    "beforeTests": "1pass5fail of6; final8case after suite adds empty-result and post-return cancellation checks",
+    "afterPortablePassed": 8,
+    "thirdPartyRequests": 0
+  },
+  "nativeWindowsGroups": [
+    {
+      "name": "fallback-complete-1",
+      "total": 8,
+      "passed": 8
+    },
+    {
+      "name": "fallback-complete-2",
+      "total": 8,
+      "passed": 8
+    },
+    {
+      "name": "fallback-complete-3",
+      "total": 8,
+      "passed": 8
+    },
+    {
+      "name": "requests",
+      "total": 16,
+      "passed": 16
+    },
+    {
+      "name": "combined-local",
+      "total": 81,
+      "passed": 81
+    }
+  ],
+  "nativeMeasurements": [
+    {
+      "background": false,
+      "packages": 36,
+      "peakOperations": 4,
+      "started": 145,
+      "wireRequests": 73
+    },
+    {
+      "background": true,
+      "packages": 36,
+      "peakOperations": 4,
+      "started": 145,
+      "wireRequests": 73
+    },
+    {
+      "background": false,
+      "packages": 36,
+      "peakOperations": 4,
+      "started": 145,
+      "wireRequests": 73
+    },
+    {
+      "background": true,
+      "packages": 36,
+      "peakOperations": 4,
+      "started": 145,
+      "wireRequests": 73
+    },
+    {
+      "background": false,
+      "packages": 36,
+      "peakOperations": 4,
+      "started": 145,
+      "wireRequests": 73
+    },
+    {
+      "background": true,
+      "packages": 36,
+      "peakOperations": 4,
+      "started": 145,
+      "wireRequests": 73
+    }
+  ],
+  "changes": [
+    "One process-wide four-operation limiter covers URL resolution, published dates, archive size, readmes and nuspec/changelog reads.",
+    "Cancellation reaches queued and active metadata, including background work after results are returned, and app-filtered paging.",
+    "Optional metadata faults are observed; existing worker scheduling and public helper signature remain."
+  ],
+  "limits": [
+    "This bounds metadata operations, not every HTTP request made inside third-party resolver implementations or concurrent search queries.",
+    "Total requests are intentionally unchanged for a completed workload; lower concurrency trades burstiness for completion time.",
+    "No claim of whole-client CPU/memory or network-throughput improvement.",
+    "Initial compile attempts exposed a ValueTask delegate mismatch and an unsupported NuspecReader disposal declaration; corrected before successful builds/tests."
+  ],
+  "artifacts": "artifacts/performance/phase1-nuget-fallback"
+}
