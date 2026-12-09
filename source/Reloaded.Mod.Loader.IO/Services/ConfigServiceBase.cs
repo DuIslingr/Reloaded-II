@@ -1,5 +1,3 @@
-using static Reloaded.Mod.Loader.IO.Utility.FileSystemWatcherFactory;
-
 namespace Reloaded.Mod.Loader.IO.Services;
 
 /// <summary>Discovers configs off-context and publishes complete snapshots on the owning context.</summary>
@@ -21,6 +19,16 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
     private SynchronizationContext _context = SynchronizationContext.Current;
     private Func<List<PathTuple<TConfigType>>> _getAllConfigs;
     private bool _disposed;
+    private readonly HashSet<string> _pendingPaths = new(PathComparer);
+    private Timer _changeTimer;
+    private bool _refreshPending;
+    private bool _processingChanges;
+    private const int ChangeQuietPeriodMs = 75;
+    private const int MaxChangeDelayMs = 500;
+    private long _firstPendingTick;
+    private long _readSequence;
+    private long _lastFullPublication;
+    private readonly Dictionary<string, long> _pathPublications = new(PathComparer);
 
     /// <summary>Initializes discovery and monitoring. The supplied context owns all collection/index mutations.</summary>
     public void Initialize(string configDirectory, string itemFileName, Func<List<PathTuple<TConfigType>>> getAllConfigs, SynchronizationContext context = null, bool useBigBuffers = false)
@@ -32,13 +40,11 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
         _getAllConfigs = getAllConfigs;
         try
         {
-            _watchers.Add(Create(ConfigDirectory, null, OnRename, FileSystemWatcherEvents.Renamed, true, "*.json", useBigBuffers));
-            _watchers.Add(Create(ConfigDirectory, OnCreateFolder, null, FileSystemWatcherEvents.Created, true, "*.*", useBigBuffers));
-            _watchers.Add(Create(ConfigDirectory, OnCreateFile, null, FileSystemWatcherEvents.Created, true, "*.json", useBigBuffers));
-            _watchers.Add(Create(ConfigDirectory, OnUpdateFile, null, FileSystemWatcherEvents.Changed, true, "*.json", useBigBuffers));
-            _watchers.Add(Create(ConfigDirectory, OnDeleteFile, null, FileSystemWatcherEvents.Deleted, true, useBigBuffers: useBigBuffers));
-            _watchers.Add(Create(ConfigDirectory, OnDeleteDirectory, null, FileSystemWatcherEvents.Deleted, true, "*.*", useBigBuffers));
-            _watchers.Add(Create(ConfigDirectory, null, OnRenameDirectory, FileSystemWatcherEvents.Renamed, true, "*.*", useBigBuffers));
+            _changeTimer = new Timer(ProcessPendingChanges, null, Timeout.Infinite, Timeout.Infinite);
+            _watchers.Add(FileSystemWatcherFactory.CreateForConfigs(ConfigDirectory, ItemFileName, false,
+                OnFileChange, OnFileRename, OnWatcherError, useBigBuffers));
+            _watchers.Add(FileSystemWatcherFactory.CreateForConfigs(ConfigDirectory, ItemFileName, true,
+                OnDirectoryChange, OnDirectoryRename, OnWatcherError, useBigBuffers));
             RefreshCore();
         }
         catch { Dispose(); throw; }
@@ -51,8 +57,27 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
 
     private void RefreshCore()
     {
+        var sequence = Interlocked.Increment(ref _readSequence);
         var next = _getAllConfigs();
-        OnOwner(() => ApplySnapshot(next), wait: true);
+        OnOwner(() => PublishFullSnapshot(next, sequence), wait: true);
+    }
+
+    // A slow, older read must not roll back a newer snapshot or a newer file update/deletion.
+    private void PublishFullSnapshot(IEnumerable<PathTuple<TConfigType>> incoming, long sequence)
+    {
+        if (sequence < _lastFullPublication) { QueueRefresh(); return; }
+        var next = new Dictionary<string, PathTuple<TConfigType>>(PathComparer);
+        foreach (var item in incoming) next[item.Path] = item;
+        foreach (var published in _pathPublications)
+        {
+            if (published.Value <= sequence) continue;
+            if (ItemsByPath.TryGetValue(published.Key, out var current)) next[published.Key] = current;
+            else next.Remove(published.Key);
+        }
+        _lastFullPublication = sequence;
+        foreach (var key in _pathPublications.Where(x => x.Value <= sequence).Select(x => x.Key).ToArray())
+            _pathPublications.Remove(key);
+        ApplySnapshot(next.Values);
     }
 
     /// <summary>Gets a stable array for background consumers. Public collections/indexes remain owner-context APIs.</summary>
@@ -115,59 +140,121 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
 
     protected virtual void AddItem(PathTuple<TConfigType> itemTuple)
     {
+        _pathPublications[itemTuple.Path] = Interlocked.Increment(ref _readSequence);
         var next = Items.Where(x => !string.Equals(x.Path, itemTuple.Path, PathComparison)).ToList();
         // ApplySnapshot preserves the current order of existing paths.
         next.Add(itemTuple);
         ApplySnapshot(next);
     }
 
-    private void OnRename(object sender, RenamedEventArgs e)
+    private void OnFileChange(object sender, FileSystemEventArgs e) => QueueFile(e.FullPath);
+    private void OnFileRename(object sender, RenamedEventArgs e)
     {
-        CreateFileHandler(e.FullPath);
-        OnOwner(() => RemoveWhere(x => string.Equals(x.Path, e.OldFullPath, PathComparison)));
+        QueueFile(e.OldFullPath);
+        QueueFile(e.FullPath);
+    }
+    private void OnDirectoryChange(object sender, FileSystemEventArgs e) => QueueRefresh();
+    private void OnDirectoryRename(object sender, RenamedEventArgs e) => QueueRefresh();
+    private void OnWatcherError(object sender, ErrorEventArgs e)
+    {
+        lock (_stateGate) { if (_disposed) return; }
+        ConfigReadDiagnostics.Report(ConfigDirectory, e.GetException());
+        QueueRefresh(); // Recover catalog membership after a lost/overflowed event stream.
     }
 
-    private void OnRenameDirectory(object sender, RenamedEventArgs e)
+    private void QueueFile(string path)
     {
-        if (!Directory.Exists(e.FullPath) || Directory.Exists(e.OldFullPath)) return;
-        OnDeleteDirectory(sender, new FileSystemEventArgs(WatcherChangeTypes.Deleted, e.OldFullPath, null));
-        OnCreateFolder(sender, new FileSystemEventArgs(WatcherChangeTypes.Created, e.FullPath, null));
+        if (!IsFileInItemFolder(path) || !Path.GetFileName(path).Equals(ItemFileName, StringComparison.OrdinalIgnoreCase)) return;
+        lock (_stateGate)
+        {
+            if (_disposed) return;
+            _pendingPaths.Add(path);
+            ScheduleChanges();
+        }
+    }
+    private void QueueRefresh()
+    {
+        lock (_stateGate)
+        {
+            if (_disposed) return;
+            _refreshPending = true;
+            ScheduleChanges();
+        }
     }
 
-    private void OnCreateFolder(object sender, FileSystemEventArgs e)
+    // Quiet bursts collapse to one read; continuous traffic cannot postpone work forever.
+    private void ScheduleChanges()
     {
-        if (!Directory.Exists(e.FullPath)) return;
+        var now = Environment.TickCount64;
+        if (_firstPendingTick == 0) _firstPendingTick = now;
+        var delay = (int)Math.Max(0, Math.Min(ChangeQuietPeriodMs, MaxChangeDelayMs - (now - _firstPendingTick)));
+        _changeTimer.Change(delay, Timeout.Infinite);
+    }
+
+    private void ProcessPendingChanges(object state)
+    {
+        string[] paths;
+        bool refresh;
+        lock (_stateGate)
+        {
+            if (_disposed) return;
+            if (_processingChanges) { _changeTimer.Change(ChangeQuietPeriodMs, Timeout.Infinite); return; }
+            _processingChanges = true;
+            paths = _pendingPaths.ToArray();
+            _pendingPaths.Clear();
+            _firstPendingTick = 0;
+            refresh = _refreshPending;
+            _refreshPending = false;
+        }
         try
         {
-            var configs = ConfigReader<TConfigType>.ReadConfigurations(Path.TrimEndingDirectorySeparator(e.FullPath), ItemFileName, maxDepth: int.MaxValue, recurseOnFound: false);
-            OnOwner(() => { foreach (var item in configs) AddItem(item); });
+            var sequence = Interlocked.Increment(ref _readSequence);
+            if (refresh)
+            {
+                var next = _getAllConfigs();
+                OnOwner(() => PublishFullSnapshot(next, sequence));
+            }
+            else if (paths.Length > 0)
+            {
+                var updates = new Dictionary<string, PathTuple<TConfigType>>(PathComparer);
+                foreach (var path in paths)
+                {
+                    try { updates[path] = new PathTuple<TConfigType>(path, IConfig<TConfigType>.FromPath(path)); }
+                    catch (FileNotFoundException) { updates[path] = null; }
+                    catch (DirectoryNotFoundException) { updates[path] = null; }
+                    catch (Exception error) when (error is JsonException || error is IOException || error is UnauthorizedAccessException)
+                    { ConfigReadDiagnostics.Report(path, error); }
+                }
+                OnOwner(() =>
+                {
+                    if (sequence < _lastFullPublication) { QueueRefresh(); return; }
+                    var next = new Dictionary<string, PathTuple<TConfigType>>(PathComparer);
+                    foreach (var item in Items) next[item.Path] = item;
+                    foreach (var update in updates)
+                    {
+                        if (_pathPublications.TryGetValue(update.Key, out var newer) && newer > sequence)
+                        { QueueRefresh(); continue; }
+                        _pathPublications[update.Key] = sequence;
+                        if (update.Value == null) next.Remove(update.Key);
+                        else next[update.Key] = update.Value;
+                    }
+                    ApplySnapshot(next.Values);
+                    // Bound retained deletion/version records during long watcher-only sessions.
+                    if (_pathPublications.Count > 4096) QueueRefresh();
+                });
+            }
         }
-        catch (IOException error) { ConfigReadDiagnostics.Report(e.FullPath, error); }
-        catch (UnauthorizedAccessException error) { ConfigReadDiagnostics.Report(e.FullPath, error); }
-    }
-
-    private void OnDeleteDirectory(object sender, FileSystemEventArgs e)
-    {
-        var deleted = Path.TrimEndingDirectorySeparator(e.FullPath);
-        var prefix = deleted + Path.DirectorySeparatorChar;
-        OnOwner(() => RemoveWhere(x =>
+        catch (IOException error) { ConfigReadDiagnostics.Report(ConfigDirectory, error); }
+        catch (UnauthorizedAccessException error) { ConfigReadDiagnostics.Report(ConfigDirectory, error); }
+        finally
         {
-            var folder = Path.GetDirectoryName(x.Path);
-            return string.Equals(folder, deleted, PathComparison) || folder.StartsWith(prefix, PathComparison);
-        }));
-    }
-
-    private void OnDeleteFile(object sender, FileSystemEventArgs e) =>
-        OnOwner(() => RemoveWhere(x => string.Equals(x.Path, e.FullPath, PathComparison)));
-
-    private void RemoveWhere(Func<PathTuple<TConfigType>, bool> predicate) => ApplySnapshot(Items.Where(x => !predicate(x)).ToArray());
-    private void OnCreateFile(object sender, FileSystemEventArgs e) => CreateFileHandler(e.FullPath);
-    private void OnUpdateFile(object sender, FileSystemEventArgs e) => CreateFileHandler(e.FullPath);
-    private void CreateFileHandler(string fullPath)
-    {
-        if (!IsFileInItemFolder(fullPath) || !Path.GetFileName(fullPath).Equals(ItemFileName, StringComparison.OrdinalIgnoreCase)) return;
-        if (ConfigReader<TConfigType>.TryReadConfiguration(fullPath, out var config))
-            OnOwner(() => AddItem(new PathTuple<TConfigType>(fullPath, config)));
+            lock (_stateGate)
+            {
+                _processingChanges = false;
+                if (!_disposed && (_refreshPending || _pendingPaths.Count > 0))
+                    ScheduleChanges();
+            }
+        }
     }
 
     private bool IsFileInItemFolder(string filePath)
@@ -187,7 +274,11 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
             _disposed = true;
             watchers = _watchers.ToArray();
             _watchers.Clear();
+            _pendingPaths.Clear();
+            _pathPublications.Clear();
+            _refreshPending = false;
         }
+        _changeTimer?.Dispose();
         foreach (var watcher in watchers) watcher.Dispose();
     }
 }

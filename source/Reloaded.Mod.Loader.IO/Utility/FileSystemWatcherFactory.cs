@@ -19,7 +19,6 @@ public static class FileSystemWatcherFactory
     public static FileSystemWatcher Create(string configDirectory, FileSystemEventHandler action, RenamedEventHandler renamedEventHandler, FileSystemWatcherEvents events, bool enableSubdirectories = true, string filter = "*.json", bool useBigBuffers = true)
     {
         var watcher = new FileSystemWatcher(configDirectory);
-        watcher.EnableRaisingEvents = true;
         watcher.IncludeSubdirectories = enableSubdirectories;
         watcher.Filter = filter;
         watcher.NotifyFilter = 0;
@@ -51,7 +50,31 @@ public static class FileSystemWatcherFactory
             watcher.NotifyFilter |= NotifyFilters.DirectoryName | NotifyFilters.FileName;
         }
 
-        return watcher;
+        return StartConfiguredWatcher(watcher);
+    }
+
+    internal static FileSystemWatcher CreateForConfigs(string directory, string fileName, bool directories,
+        FileSystemEventHandler changed, RenamedEventHandler renamed, ErrorEventHandler error, bool useBigBuffers)
+    {
+        var watcher = new FileSystemWatcher(directory)
+        {
+            IncludeSubdirectories = true,
+            Filter = directories ? "*" : fileName,
+            NotifyFilter = directories ? NotifyFilters.DirectoryName : NotifyFilters.FileName | NotifyFilters.LastWrite
+        };
+        if (useBigBuffers) watcher.InternalBufferSize = 65536;
+        watcher.Created += changed;
+        watcher.Changed += changed;
+        watcher.Deleted += changed;
+        watcher.Renamed += renamed;
+        watcher.Error += error;
+        return StartConfiguredWatcher(watcher);
+    }
+
+    private static FileSystemWatcher StartConfiguredWatcher(FileSystemWatcher watcher)
+    {
+        try { watcher.EnableRaisingEvents = true; return watcher; }
+        catch { watcher.Dispose(); throw; }
     }
 
     [Flags]
