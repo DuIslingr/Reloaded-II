@@ -890,5 +890,17 @@
     "Wire-host mapping unavailable because header activities are nested; only total wire attempts are authoritative.",
     "run01 stopped on duplicate index calls; run02/03 stopped on observer query-redaction false positives; run04 stopped on operation budget; run06 premature stale launch excluded with no completed downloads. Diagnostic build04 failed with a Trace name collision, corrected in build05."
   ],
-  "telemetryReference": "https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/9.0/query-redaction-events"
+  "telemetryReference": "https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/9.0/query-redaction-events",
+  "largerRunScopedIo": {
+    "observedProcessCounters": {
+      "rchar": 760075783,
+      "wchar": 474035247,
+      "syscr": 3460581,
+      "syscw": 2559499,
+      "read_bytes": 1182969856,
+      "write_bytes": 90333184
+    },
+    "scope": "Whole owned Proton scope including runtime startup, caches, registry and package operations; not only the client or archives.",
+    "limits": "Sampled per-process final observations; short-lived processes between polls can be missed. rchar/wchar include cached IO and pipes; read_bytes/write_bytes are storage accounting, not network bytes. User scope io.stat was unavailable."
+  }
 }
