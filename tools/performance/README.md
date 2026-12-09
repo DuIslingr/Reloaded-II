@@ -503,3 +503,40 @@ Set the options completion filename before connecting, and pass that same name t
 `winboat.py`. The Windows macro runner also accepts `windowsCases` in options JSON;
 `["launcher-refresh"]`, metadata-only profiles and `includePortable=false` reproduce
 the focused rescan-plus-real-subscriber comparison. No WPF rendering is measured.
+
+## Phase 1.7 config snapshots and IO coordination
+
+`d6d728b7` closes config input files before user deserialization/sanitization and
+coordinates byte reads with atomic commits using bounded per-path leases. Async reads
+buffer bytes for that purpose. Lease waits are capped at one second, cancellation
+propagates, and idle entries are removed after holders/waiters release. Different
+files can proceed independently. The existing native sharing retry budget is separate;
+individual hung OS calls still cannot be interrupted. This avoids the reproduced
+Windows [MoveFile overwrite/open-destination behavior](https://github.com/dotnet/runtime/issues/114230)
+without deleting the original file before replacement or retrying all access errors.
+
+`1168e621` applies catalog membership and path/folder/ID indexes together on the owning
+synchronization context. Retained equal tuples keep their identity/order; edited
+snapshots use one Reset in the default BatchObservableCollection. The public property
+types remain compatible; a caller-supplied plain ObservableCollection keeps legacy
+reconciliation. Public collections/indexes are owner-context APIs. `GetSnapshot()`
+copies stable membership under the state lock for background consumers; config objects
+remain mutable. A service is initialized once and implements IDisposable; stop it before
+disposing its owner context. Posted callbacks become no-ops on disposal. Constructors
+publish missing user configs in the explicitly supplied root before returning.
+
+[baseline-config-snapshots.json](baseline-config-snapshots.json) records 63 portable
+Linux cases plus four Windows-only skipped theories per target, 71/71 native Windows
+cases per target, 225 Linux measurements, and 30 native refresh samples. The edited
+case deliberately makes the in-memory fixture stale before timing the disk refresh;
+it verifies one complete publication and one real subscriber rebuild without file
+watcher traffic from setup writes. `windowsCases` can select both `launcher-refresh`
+and `launcher-refresh-edited`. All native cases used owned scratch/profile data.
+Existing loader/IO, updater and combined groups passed 71/71, 3/3 and 74/74 this run;
+their earlier failures remain part of the historical evidence. No rendered WPF
+selection or first-paint claim follows from these tests.
+
+The metadata-only upstream review branch is `codex/upstream-config-metadata-equality`
+at `7f7e2fd9`, based directly on upstream master, with 17 independently passing tests.
+It excludes assessment files and unrelated fork fixes. Integrated fork `master` is
+not intended to be submitted as one upstream PR.

@@ -1,0 +1,180 @@
+{
+  "commits": [
+    "d6d728b7",
+    "1168e621"
+  ],
+  "scope": "Owner-context config snapshots, complete indexes, one Reset for edited refreshes, watcher lifetime, coordinated config byte reads/commits. Background startup publication and duplicate dependency refresh removal remain separate work.",
+  "sourceHashes": {
+    "source/Reloaded.Mod.Loader.IO/Config/IConfig.cs": "af5659cf34db348128264ee6de8bf9ddb11d29ff7854d91e89032300a22c1384",
+    "source/Reloaded.Mod.Loader.IO/Utility/ConfigFileAccess.cs": "9ae77dc52902f73d945d81385b5f600a12bd08d66b5f909061148434a93c259a",
+    "source/Reloaded.Mod.Loader.IO/Services/ConfigServiceBase.cs": "ee8ed5b6dbc65601d2fbea82e50a2d0af5753a4964d1fdbdea5a626011da1715",
+    "source/Reloaded.Mod.Loader.IO/Services/ModConfigService.cs": "072b9fcd8affeb9eb0cc8d2f3807da97ecfe1a22718fe029b10fe9b6a1ddb936",
+    "source/Reloaded.Mod.Loader.IO/Services/ModUserConfigService.cs": "18a451c5ce4fb8dcc9ba36e7c4be7556f05d7f8539282f5f3f7c5a7b363e0c92",
+    "source/Reloaded.Mod.Loader.IO/Utility/BatchObservableCollection.cs": "4e5962b88225d42efb34d1a8b47f79643d5beb5a0705647a6bcdc1ee2c4541d1",
+    "source/Reloaded.Mod.Loader.IO.Tests/ConfigSnapshotTests.cs": "2d891cf482b5c5860dec533bbd9e4fcd94142b8adc5587325fdd4f76aef31ada",
+    "source/Reloaded.Mod.Loader.Tests/SETUP/TestEnvironmoent.cs": "2c51e11eb0b68c72eacafd7d9e2e3c459535f1930babce7e5ac06a706498529e",
+    "source/Reloaded.Mod.Performance.Windows/Program.cs": "77ddb6014b3a395857432f1a1f08d91d1e3609d8dbe67e041f29d1eb68cda5fc"
+  },
+  "linux": {
+    "runtime": ".NET10.0.14 with major roll-forward for net9 test host",
+    "net7": {
+      "total": 67,
+      "executed": 63,
+      "passed": 63,
+      "failed": 0
+    },
+    "net5": {
+      "total": 67,
+      "executed": 63,
+      "passed": 63,
+      "failed": 0
+    },
+    "windowsOnlySkippedTheoriesPerTarget": 4,
+    "baselineSamples": 225
+  },
+  "windows": {
+    "runtime": "private.NET9.0.23 x64, WinBoat2vCPU/4GiB",
+    "net7": {
+      "total": 71,
+      "executed": 71,
+      "passed": 71,
+      "failed": 0
+    },
+    "net5": {
+      "total": 71,
+      "executed": 71,
+      "passed": 71,
+      "failed": 0
+    },
+    "completion": {
+      "success": true,
+      "manifest": {
+        "sha256": "c1d890dce757e10f21117c16e47e2b45df763c9ff3d498e652f26e1910b893ad",
+        "privateRuntime": "9.0.23",
+        "testPlatform": "17.11.1",
+        "variants": {
+          "tests-net7": {
+            "ioTarget": ".NETCoreApp,Version=v7.0",
+            "ioSha256": "7cd11d13e614d99719acb655ff6825c78903bfa17d35acc1bd270291b7b81721",
+            "testsSha256": "98fe2eecc1d2cd197adb6f78112c02cca27595d96b55464d951e738ac9b137a5"
+          },
+          "tests-net5": {
+            "ioTarget": ".NETCoreApp,Version=v5.0",
+            "ioSha256": "a723e16b567e7a7faff8bdb1498db9895f5a002c83645f949bd13db3baedd580",
+            "testsSha256": "43e97c1dc4347112b52f16c86083fed871951a23f1e47803da9af4d4220c4f9d"
+          }
+        }
+      },
+      "variants": [
+        {
+          "variant": "tests-net7",
+          "exitCode": 0
+        },
+        {
+          "variant": "tests-net5",
+          "exitCode": 0
+        }
+      ],
+      "leftoverOwnedProcesses": 0,
+      "leftoverTestDirectories": 0,
+      "scratchAbsentAfter": true
+    },
+    "snapshotRows": [
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "launcher-refresh",
+        "medianMs": 11.2748,
+        "minMs": 9.6922,
+        "maxMs": 13.2845,
+        "medianAllocatedBytes": 1006744
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "launcher-refresh-edited",
+        "medianMs": 5.8526,
+        "minMs": 5.3309,
+        "maxMs": 7.1852,
+        "medianAllocatedBytes": 974752
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "launcher-refresh",
+        "medianMs": 26.1123,
+        "minMs": 24.2764,
+        "maxMs": 33.9473,
+        "medianAllocatedBytes": 4023168
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "launcher-refresh-edited",
+        "medianMs": 19.7732,
+        "minMs": 19.262,
+        "maxMs": 21.1395,
+        "medianAllocatedBytes": 3890680
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "launcher-refresh",
+        "medianMs": 62.8701,
+        "minMs": 50.9891,
+        "maxMs": 80.042,
+        "medianAllocatedBytes": 10037592
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "launcher-refresh-edited",
+        "medianMs": 47.3113,
+        "minMs": 44.9661,
+        "maxMs": 56.6608,
+        "medianAllocatedBytes": 9675656
+      }
+    ],
+    "unchangedEventsAndRebuilds": 0,
+    "editedEventsAndRebuilds": 1,
+    "mappingProbe": {
+      "probes": 512,
+      "handlesBefore": 261,
+      "handlesAfter": 261,
+      "handlesAfterFinalizers": 261,
+      "gen0During": 0,
+      "runtime": ".NET 9.0.23"
+    },
+    "profileAbsentAfter": true
+  },
+  "existingWindowsRegression": {
+    "loaderIOConfig": {
+      "total": 71,
+      "executed": 71,
+      "passed": 71,
+      "failed": 0
+    },
+    "localUpdater": {
+      "total": 3,
+      "executed": 3,
+      "passed": 3,
+      "failed": 0
+    },
+    "combined": {
+      "total": 74,
+      "executed": 74,
+      "passed": 74,
+      "failed": 0
+    },
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  },
+  "correctedFailure": "Initial native Windows suites passed68/70 each. FileShare.Delete did not allow File.Move(overwrite) over an open destination (runtime#114230); sharing-only approach discarded. Final code closes input before custom parsing and uses bounded per-path read/commit coordination. Final native suites71/71 each.",
+  "limits": [
+    "Snapshot membership/index publication is coherent on the owner; mutable config objects and external filesystem contents are not transactional. Public collections/indexes are owner-context APIs; GetSnapshot provides stable array membership for background consumers.",
+    "Default BatchObservableCollection publishes one Reset; an externally replaced plain ObservableCollection retains legacy reconciliation.",
+    "Async reads buffer config bytes so the input handle closes before user deserialization. Config IO lease waits up to1s in addition to bounded native sharing retries; no preemption of a hung OS call. Entries are removed when all holders/waiters release.",
+    "One successful combined existing regression run does not prove every prior intermittent loopback failure eliminated. No recurrence of the old watcher crash in this run.",
+    "No rendered WPF selection/first-paint measurement here; those and background startup remain later work."
+  ]
+}
