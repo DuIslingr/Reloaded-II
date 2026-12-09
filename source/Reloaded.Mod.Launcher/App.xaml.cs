@@ -18,7 +18,7 @@ public partial class App : Application
     /// </summary>
     public App() => this.Startup += OnStartup;
 
-    private void OnStartup(object sender, StartupEventArgs e)
+    private async void OnStartup(object sender, StartupEventArgs e)
     {
         // Identify our HTTP traffic server-side. Set before any HTTP request is made
         // (command-line download handlers may issue requests below).
@@ -39,11 +39,16 @@ public partial class App : Application
         // Common Commandline Argument Handler
         var originalMode = Application.Current.ShutdownMode;
         Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
-        if (Lib.Startup.HandleCommandLineArgs())
+        try
         {
-            Application.Current.Shutdown(0);
-            return;
+            if (await Lib.Startup.HandleCommandLineArgsAsync())
+            {
+                Application.Current.Shutdown(0);
+                return;
+            }
         }
+        catch (OperationCanceledException) { Application.Current.Shutdown(0); return; }
+        catch (Exception error) { Lib.Static.Errors.HandleException(error); Application.Current.Shutdown(1); return; }
 
         Application.Current.ShutdownMode = originalMode;
         StartProfileOptimization();

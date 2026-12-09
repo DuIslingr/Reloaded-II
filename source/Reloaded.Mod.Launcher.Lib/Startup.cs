@@ -16,7 +16,20 @@ public static class Startup
     /// Populates Command Lin
     /// </summary>
     /// <returns>True if the process should be shut down, else false.</returns>
-    public static bool HandleCommandLineArgs()
+    public static bool HandleCommandLineArgs() => HandleCommandLineArgsCore(url =>
+    {
+        DownloadAndOpenPackAndExit(url);
+        return Task.CompletedTask;
+    }).GetAwaiter().GetResult();
+
+    /// <summary>Handles command-line actions on the UI context, awaiting cancellable pack downloads.</summary>
+    public static Task<bool> HandleCommandLineArgsAsync(CancellationToken token = default)
+    {
+        token.ThrowIfCancellationRequested();
+        return HandleCommandLineArgsCore(url => DownloadAndOpenPackAndExitAsync(url, token));
+    }
+
+    private static async Task<bool> HandleCommandLineArgsCore(Func<string, Task> downloadPack)
     {
         var result = false;
         PopulateCommandLineArgs();
@@ -50,7 +63,7 @@ public static class Startup
         if (_commandLineArguments.TryGetValue(Constants.ParameterR2PackDownload, out string? r2PackDlUrl))
         {
             InitControllerSupport();
-            DownloadAndOpenPackAndExit(r2PackDlUrl);
+            await downloadPack(r2PackDlUrl);
             result = true;
         }
 
@@ -167,6 +180,19 @@ public static class Startup
         var file = new MemoryStream(Task.Run(() => httpClient.GetByteArrayAsync(downloadUrl)).Result);
         var config = IoC.Get<LoaderConfig>();
         Actions.ShowInstallModPackDialog(new InstallModPackDialogViewModel(new ReloadedPackReader(file), config, new AggregateNugetRepository(config.NuGetFeeds)));
+    }
+
+    private static async Task DownloadAndOpenPackAndExitAsync(string downloadUrl, CancellationToken token)
+    {
+        if (downloadUrl.StartsWith($"{Constants.ReloadedPackProtocol}:", StringComparison.InvariantCultureIgnoreCase))
+            downloadUrl = downloadUrl.Substring(Constants.ReloadedPackProtocol.Length + 1);
+        using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(HttpEx.ApplicationUserAgent);
+        var config = IoC.Get<LoaderConfig>();
+        await PackImport.DownloadAndOpenAsync(new Uri(downloadUrl, UriKind.Absolute), config, client,
+            model => Actions.ShowFetchPackageDialog(model),
+            file => Actions.ShowInstallModPackDialog(new InstallModPackDialogViewModel(new ReloadedPackReader(file), config, new AggregateNugetRepository(config.NuGetFeeds))),
+            TimeSpan.FromMinutes(5), token);
     }
 
     [MethodImpl(MethodImplOptions.NoInlining)]
