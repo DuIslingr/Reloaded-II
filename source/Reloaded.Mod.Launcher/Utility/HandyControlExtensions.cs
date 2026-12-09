@@ -39,21 +39,34 @@ public static class HandyControlExtensions
     /// <param name="carousel">The carousel to add image to.</param>
     /// <param name="uri">Uri to download images from.</param>
     /// <param name="cacheService">Service used to download and/or get cached images.</param>
-    public static async Task AddImageFromUri(this Carousel carousel, Uri uri, ImageCacheService cacheService)
+    public static Task AddImageFromUri(this Carousel carousel, Uri uri, ImageCacheService cacheService)
+        => AddImageFromUri(carousel, uri, cacheService, CancellationToken.None);
+
+    /// <summary>Loads a preview while its owning page remains active.</summary>
+    public static async Task AddImageFromUri(this Carousel carousel, Uri uri, ImageCacheService cacheService, CancellationToken token)
     {
         // We're using ConfigureAwait(false) to allow other threads to pick this up.
         // Helps prevent potential stutters when converting image.
         try
         {
-            var data = await cacheService.GetOrDownloadFileFromUrl(uri, cacheService.DefaultExpiration).ConfigureAwait(false);
-            await using var memoryStream = new MemoryStream(data);
-            var image = Imaging.BitmapFromStream(memoryStream); // Costly!
-            AddImageFromBitmap(carousel, image);
+            token.ThrowIfCancellationRequested();
+            var data = await cacheService.GetOrDownloadFileFromUrl(uri, cacheService.DefaultExpiration, token: token).ConfigureAwait(false);
+            // A warm byte-cache hit can complete synchronously; explicitly keep decode off the UI.
+            var image = await Task.Run(() => PreviewImageCache.Shared.GetBytes(uri, data, 1024), token).ConfigureAwait(false);
+            await ActionWrappers.ExecuteWithApplicationDispatcherTaskAsync(() =>
+            {
+                if (!token.IsCancellationRequested) AddImageCore(carousel, image);
+            }).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
         catch (Exception)
         {
+            if (token.IsCancellationRequested) return;
             // Load default image just in case.
-            AddImageFromBitmap(carousel, Imaging.GetPlaceholderIcon());
+            await ActionWrappers.ExecuteWithApplicationDispatcherTaskAsync(() =>
+            {
+                if (!token.IsCancellationRequested) AddImageCore(carousel, Imaging.GetPlaceholderIcon());
+            }).ConfigureAwait(false);
         }
     }
 
@@ -63,16 +76,16 @@ public static class HandyControlExtensions
     /// <param name="carousel">The carousel to add image to.</param>
     /// <param name="bitmap">The image to apply to the bitmap.</param>
     public static void AddImageFromBitmap(this Carousel carousel, BitmapImage bitmap)
+        => AddImageFromBitmap(carousel, (BitmapSource)bitmap);
+
+    /// <summary>Adds an already frozen decoded preview.</summary>
+    public static void AddImageFromBitmap(this Carousel carousel, BitmapSource bitmap)
+        => ActionWrappers.ExecuteWithApplicationDispatcherAsync(() => AddImageCore(carousel, bitmap));
+
+    private static void AddImageCore(Carousel carousel, BitmapSource bitmap)
     {
-        ActionWrappers.ExecuteWithApplicationDispatcherAsync(() =>
-        {
-            var image = new Image();
-            image.Source = bitmap;
-            image.Height = carousel.Height;
-            image.Width = carousel.Width;
-            carousel.Items.Add(image);
-            carousel.UpdatePageButtons();
-        });
+        var image = new Image { Source = bitmap, Height = carousel.Height, Width = carousel.Width };
+        carousel.Items.Add(image); carousel.UpdatePageButtons();
     }
 
     /// <summary>
@@ -113,8 +126,7 @@ public static class HandyControlExtensions
         {
             var result = await Task.Run(() =>
             {
-                var imageStream = new MemoryStream(reader.GetImage(images[x].Path));
-                return Imaging.BitmapFromStreamViaPhotoSauce(imageStream);
+                return Imaging.PackPreviewBitmap(reader.GetImage(images[x].Path), 1024);
             });
 
             carousel.AddCaptionedCarouselImage(result, images[x].Caption);

@@ -5,6 +5,14 @@ namespace Reloaded.Mod.Launcher.Converters;
 public class ApplicationPathTupleToImageConverter : IMultiValueConverter
 {
     public static ApplicationPathTupleToImageConverter Instance = new ApplicationPathTupleToImageConverter();
+    public static IMultiValueConverter AsyncInstance { get; } = new RequestConverter();
+
+    private sealed class RequestConverter : IMultiValueConverter
+    {
+        public object Convert(object[] value, Type targetType, object parameter, CultureInfo culture) =>
+            value[0] is PathTuple<ApplicationConfig> config ? new PreviewImageRequest(() => Instance.GetImageForAppConfig(config)) : null!;
+        public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) => throw new NotImplementedException();
+    }
 
     /// <inheritdoc />
     public object Convert(object[] value, Type targetType, object parameter, CultureInfo culture)
@@ -33,7 +41,7 @@ public class ApplicationPathTupleToImageConverter : IMultiValueConverter
         if (!string.IsNullOrEmpty(applicationConfig.Config.AppIcon))
         {
             if (ApplicationConfig.TryGetApplicationIcon(applicationConfig.Path, applicationConfig.Config, out var applicationIcon))
-                return Misc.Imaging.BitmapFromUri(new Uri(applicationIcon, UriKind.Absolute));
+                return Misc.Imaging.BitmapFromUri(new Uri(applicationIcon, UriKind.Absolute), 512);
         }
 
         // Otherwise extract new icon from executable.
@@ -41,14 +49,13 @@ public class ApplicationPathTupleToImageConverter : IMultiValueConverter
         if (File.Exists(appLocation))
         {
             // Else make new from icon.
-            using Icon? ico = Icon.ExtractAssociatedIcon(appLocation);
-            if (ico != null)
+            return PreviewImageCache.Shared.GetFileIcon(appLocation, () =>
             {
-                // Extract to config set location.
-                BitmapSource bitmapImage = Imaging.CreateBitmapSourceFromHIcon(ico.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
-                bitmapImage.Freeze();
-                return bitmapImage;
-            }
+                using Icon? ico = Icon.ExtractAssociatedIcon(appLocation);
+                if (ico == null) return Misc.Imaging.GetPlaceholderIcon();
+                var bitmap = Imaging.CreateBitmapSourceFromHIcon(ico.Handle, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions());
+                bitmap.Freeze(); return bitmap;
+            });
         }
 
         return Misc.Imaging.GetPlaceholderIcon();

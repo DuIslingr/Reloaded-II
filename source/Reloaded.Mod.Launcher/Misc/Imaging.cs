@@ -19,6 +19,14 @@ public class Imaging
         return bitmapImage;
     }
 
+    /// <summary>Loads a bounded, cached preview while retaining the full-size compatibility overload.</summary>
+    public static BitmapSource BitmapFromUri(Uri source, int maximumEdge)
+    {
+        string path = source.OriginalString.Replace("pack://siteoforigin:,,,", Constants.ApplicationDirectory);
+        try { return PreviewImageCache.Shared.GetFile(path, maximumEdge); }
+        catch (Exception) { return GetPlaceholderIcon(); }
+    }
+
     /// <summary>
     /// Loads an image from a given stream.
     /// </summary>
@@ -37,6 +45,27 @@ public class Imaging
             stream.Position = origPosition;
         }
     }
+
+    internal static BitmapSource PackPreview(byte[] data, int edge) =>
+        PreviewImageCache.Shared.GetBytes(new Uri("urn:reloaded:pack-preview"), data, edge, () =>
+        {
+            using var converted = BmpImageConverter.Instance.Convert(data, "", out _);
+            var bounded = PreviewImageCache.Decode(converted, edge);
+            // Detach from the full-size converted BMP stream before caching the preview.
+            var stride = (bounded.PixelWidth * bounded.Format.BitsPerPixel + 7) / 8;
+            var pixels = new byte[stride * bounded.PixelHeight]; bounded.CopyPixels(pixels, stride, 0);
+            var result = BitmapSource.Create(bounded.PixelWidth, bounded.PixelHeight, bounded.DpiX, bounded.DpiY,
+                bounded.Format, bounded.Palette, pixels, stride);
+            result.Freeze(); return result;
+        });
+
+    internal static BitmapImage PackPreviewBitmap(byte[] data, int edge) =>
+        (BitmapImage)PreviewImageCache.Shared.GetBytes(new Uri("urn:reloaded:pack-preview-bitmap"), data, edge, () =>
+        {
+            var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(PackPreview(data, edge)));
+            using var stream = new MemoryStream(); encoder.Save(stream); stream.Position = 0;
+            return BitmapFromStream(stream);
+        });
 
     /// <summary>
     /// Loads an image from a given stream.
@@ -67,8 +96,12 @@ public class Imaging
         if (_placeholderIcon != null)
             return _placeholderIcon;
 
-        var img = new BitmapImage(new Uri(Paths.PLACEHOLDER_IMAGE, UriKind.RelativeOrAbsolute));
+        var img = new BitmapImage();
+        img.BeginInit();
         img.CacheOption = BitmapCacheOption.OnLoad;
+        img.UriSource = new Uri(Paths.PLACEHOLDER_IMAGE, UriKind.RelativeOrAbsolute);
+        img.EndInit();
+        img.Freeze();
         img.Freeze();
 
         _placeholderIcon = img;

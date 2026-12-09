@@ -16,6 +16,7 @@ public partial class PackagePreviewPage : ReloadedIIPage, IDisposable
     private Action _close;
     private bool _isDisposed;
     private bool _carouselLoaded;
+    private readonly CancellationTokenSource _previewCancellation = new();
 
     public PackagePreviewPage(DownloadPackagePreviewViewModel viewModel, Action close, SlideDirection entryDirection)
     {
@@ -54,6 +55,8 @@ public partial class PackagePreviewPage : ReloadedIIPage, IDisposable
             return;
 
         _isDisposed = true;
+        _previewCancellation.Cancel();
+        _previewCancellation.Dispose();
         ControllerSupport.UnsubscribePreviewCustomInputs(SubscribePreviewCustomInputs);
         PreviewCarousel?.Dispose();
     }
@@ -83,7 +86,10 @@ public partial class PackagePreviewPage : ReloadedIIPage, IDisposable
 
         var images = package.Images;
         for (int x = 0; x < images.Length; x++)
-            await carousel.AddImageFromUri(images[x].Uri, ViewModel.CacheService);
+        {
+            if (_isDisposed) return;
+            await carousel.AddImageFromUri(images[x].Uri, ViewModel.CacheService, _previewCancellation.Token);
+        }
     }
 
     /// <summary>
