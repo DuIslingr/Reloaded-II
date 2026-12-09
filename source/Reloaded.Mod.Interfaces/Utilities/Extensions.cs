@@ -20,7 +20,8 @@ public static class Extensions
 
         if (value is JsonElement element)
         {
-            result = JsonSerializer.Deserialize<T>(element.ToString());
+            // ToString is display text for strings, null and booleans, not their JSON representation.
+            result = JsonSerializer.Deserialize<T>(element.GetRawText());
             return true;
         }
 
