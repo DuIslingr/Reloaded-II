@@ -1,0 +1,30 @@
+{
+  "scope": "F10 remove type-initialization network IO; explicit bounded async advisory checks",
+  "nativeConnectivityDispatcherStartup": {
+    "total": 22,
+    "passed": 22,
+    "failed": 0
+  },
+  "existingRegression": {
+    "total": 79,
+    "passed": 78,
+    "failed": 1
+  },
+  "existingFailure": {
+    "test": "LnlServerHost.LoadedModsCount",
+    "symptom": "20-second request timeout then AnyOf.Second getter accessed while First set",
+    "history": "Same intermittent failure recorded in Phase0/readiness; fixture does not await connection or dispose either host. Separate fixture correction next."
+  },
+  "portableBaselineSamples": 225,
+  "behavior": [
+    "Advisory property remains writable and optimistic; no network probe in Update static initializer.",
+    "Optional background update task awaits a parallel three-second probe before optional checks, keeping offline startup quiet without a cached false for the whole session.",
+    "Existing synchronous check remains available; explicit callers can use the new cancellable async method.",
+    "Injected-handler tests cover HTTP status/failure, concurrent success, cancellation, pre-cancellation and deadline return despite ignored cancellation with eventual response disposal."
+  ],
+  "limits": [
+    "No external endpoints contacted by unit tests. No rendered offline first-paint timing claim.",
+    "Legacy synchronous method still blocks its explicit caller; startup does not use it.",
+    "Async release-dialog metadata, pack import and remaining Send callbacks are separate remaining F10 work."
+  ]
+}
