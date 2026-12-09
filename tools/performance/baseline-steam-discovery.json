@@ -1,0 +1,228 @@
+{
+  "scope": "Conditional single-nearby-manifest lookup validated against SteamAppId hint, exact enclosing game directory and manifest appid/installdir. Established library scan retained on miss.",
+  "windowsGroups": [
+    {
+      "name": "steam-lookup",
+      "passed": 15,
+      "total": 15
+    },
+    {
+      "name": "loader-regression",
+      "passed": 81,
+      "total": 81
+    }
+  ],
+  "controlledManifestWorkloads": [
+    {
+      "unrelated": 50,
+      "nearby": false,
+      "rows": [
+        {
+          "elapsedMs": 17.987,
+          "allocatedBytes": 567296,
+          "manifestsParsed": 51
+        },
+        {
+          "elapsedMs": 2.347,
+          "allocatedBytes": 567296,
+          "manifestsParsed": 51
+        },
+        {
+          "elapsedMs": 2.3439,
+          "allocatedBytes": 567296,
+          "manifestsParsed": 51
+        },
+        {
+          "elapsedMs": 2.1983,
+          "allocatedBytes": 567296,
+          "manifestsParsed": 51
+        },
+        {
+          "elapsedMs": 2.3324,
+          "allocatedBytes": 567296,
+          "manifestsParsed": 51
+        }
+      ],
+      "medianMs": 2.3439,
+      "medianAllocatedBytes": 567296
+    },
+    {
+      "unrelated": 50,
+      "nearby": true,
+      "rows": [
+        {
+          "elapsedMs": 0.0508,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.0309,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.031,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.0298,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.0307,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        }
+      ],
+      "medianMs": 0.0309,
+      "medianAllocatedBytes": 15848
+    },
+    {
+      "unrelated": 200,
+      "nearby": false,
+      "rows": [
+        {
+          "elapsedMs": 355.1826,
+          "allocatedBytes": 2232448,
+          "manifestsParsed": 201
+        },
+        {
+          "elapsedMs": 14.1727,
+          "allocatedBytes": 2232416,
+          "manifestsParsed": 201
+        },
+        {
+          "elapsedMs": 9.7249,
+          "allocatedBytes": 2232416,
+          "manifestsParsed": 201
+        },
+        {
+          "elapsedMs": 16.2962,
+          "allocatedBytes": 2232728,
+          "manifestsParsed": 201
+        },
+        {
+          "elapsedMs": 13.4157,
+          "allocatedBytes": 2232416,
+          "manifestsParsed": 201
+        }
+      ],
+      "medianMs": 14.1727,
+      "medianAllocatedBytes": 2232416
+    },
+    {
+      "unrelated": 200,
+      "nearby": true,
+      "rows": [
+        {
+          "elapsedMs": 0.2707,
+          "allocatedBytes": 24536,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.1024,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.1045,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.0666,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.0383,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        }
+      ],
+      "medianMs": 0.1024,
+      "medianAllocatedBytes": 15848
+    },
+    {
+      "unrelated": 500,
+      "nearby": false,
+      "rows": [
+        {
+          "elapsedMs": 532.1723,
+          "allocatedBytes": 5560752,
+          "manifestsParsed": 501
+        },
+        {
+          "elapsedMs": 25.4711,
+          "allocatedBytes": 5560752,
+          "manifestsParsed": 501
+        },
+        {
+          "elapsedMs": 26.6918,
+          "allocatedBytes": 5560536,
+          "manifestsParsed": 501
+        },
+        {
+          "elapsedMs": 27.4531,
+          "allocatedBytes": 5560752,
+          "manifestsParsed": 501
+        },
+        {
+          "elapsedMs": 23.942,
+          "allocatedBytes": 5564400,
+          "manifestsParsed": 501
+        }
+      ],
+      "medianMs": 26.6918,
+      "medianAllocatedBytes": 5560752
+    },
+    {
+      "unrelated": 500,
+      "nearby": true,
+      "rows": [
+        {
+          "elapsedMs": 0.1129,
+          "allocatedBytes": 20520,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.0487,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.033,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.0332,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        },
+        {
+          "elapsedMs": 0.0326,
+          "allocatedBytes": 15848,
+          "manifestsParsed": 1
+        }
+      ],
+      "medianMs": 0.0332,
+      "medianAllocatedBytes": 15848
+    }
+  ],
+  "compatibility": [
+    "No Steam API means the existing constructor still returns before discovery.",
+    "Hook installation and initial appid file timing retained.",
+    "Successful process identity cached across startup and zero-appid callback; missing identity can recover later.",
+    "No trust in steam_appid.txt; malformed/non-Steam environment IDs do not bypass validation."
+  ],
+  "limits": [
+    "Measurements are cached owned manifest parsing workloads, not whole game startup or Steam library registry discovery.",
+    "Baseline workload eagerly parses every fixture manifest like the current dependency.",
+    "Copies outside steamapps/common, including the owned P3R stress fixture, retain the existing fallback; no gain claimed there.",
+    "The limit on the nearby snapshot is1MB; unsupported files use the existing parser/scan."
+  ],
+  "dependencyApiSource": "https://github.com/Indieteur/Steam-Apps-Management-API/blob/master/SAMAPI/SteamApp.cs"
+}
