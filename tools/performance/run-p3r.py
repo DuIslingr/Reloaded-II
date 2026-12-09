@@ -13,10 +13,15 @@ parser.add_argument('--root', type=pathlib.Path, required=True)
 parser.add_argument('--mode', choices=['control', 'essentials', 'femc'], required=True)
 parser.add_argument('--trial', required=True)
 parser.add_argument('--builtin-dxgi', action='store_true', help='Test Wine builtin DXGI instead of the default graphics path')
+parser.add_argument('--dotnet-root', type=pathlib.Path, help='Private Windows runtime inside the owned test root; process-only.')
 args = parser.parse_args()
 root = args.root.resolve()
 if not (root / '.reloaded-p3r-owned').is_file():
     parser.error('Requires the marker in an independently staged test installation.')
+if args.dotnet_root:
+    args.dotnet_root = args.dotnet_root.resolve()
+    if not args.dotnet_root.is_relative_to(root) or not (args.dotnet_root / 'dotnet.exe').is_file():
+        parser.error('Private runtime must be staged inside the owned game root.')
 if not re.fullmatch(r'[A-Za-z0-9_-]+', args.trial):
     parser.error('Trial must be a simple, unused directory name.')
 trial = root / args.trial
@@ -57,6 +62,8 @@ env.update({'STEAM_COMPAT_DATA_PATH': str(compat),
             'DOTNET_ROOT': r'C:\Program Files\dotnet',
             'DOTNET_ROOT_X64': r'C:\Program Files\dotnet',
             'WINEDLLOVERRIDES': 'dsound=b' if args.mode == 'control' else 'dsound=n,b'})
+if args.dotnet_root:
+    env['DOTNET_ROOT'] = env['DOTNET_ROOT_X64'] = win(args.dotnet_root)
 for key in ['COREHOST_TRACE', 'COREHOST_TRACEFILE', 'DOTNET_STARTUP_HOOKS']:
     env.pop(key, None)
 if args.builtin_dxgi:
@@ -88,6 +95,7 @@ record = {'mode': args.mode, 'startedUnix': time.time(), 'startedMonotonic': tim
           'protonVersion': (proton.parent / 'version').read_text().strip(),
           'runnerSha256': hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()}
 record['diagnosticLoaderTrace'] = bool(env.get('RELOADED_PERF_LOADER_TRACE'))
+record['privateDotnetRoot'] = str(args.dotnet_root) if args.dotnet_root else None
 loader_path = config.get('LoaderPath64', '')
 if loader_path.lower().startswith('z:'):
     host_loader_path = pathlib.Path(loader_path[2:].replace('\\', '/'))

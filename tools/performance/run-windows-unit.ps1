@@ -7,6 +7,9 @@ $result=[ordered]@{success=$false;groups=@()}
 $optionsPath=Join-Path $Share 'unit-options.json'
 $options=if(Test-Path $optionsPath){Get-Content $optionsPath -Raw | ConvertFrom-Json}else{$null}
 $completion=if($options -and $options.completion){$options.completion}else{'unit-results.json'}
+$framework=if($options -and $options.framework){[string]$options.framework}else{'9.0'}
+$platform=if($options -and $options.platform){[string]$options.platform}else{'x64'}
+if($framework -notin @('9.0','10.0','11.0') -or $platform -notin @('x64','x86')){throw 'Unsupported test framework/platform'}
 $p=$null
 try {
     if((Test-Path $profile) -or (Test-Path $localProfile)){throw 'Existing Reloaded profile/cache; refusing to overwrite.'}
@@ -18,6 +21,8 @@ try {
     Expand-Archive (Join-Path $scratch 'unit.zip') (Join-Path $scratch 'bin')
     $bin=Join-Path $scratch 'bin';$tests=Join-Path $bin 'tests'
     $env:DOTNET_ROOT=Join-Path $bin 'dotnet';$env:DOTNET_ROOT_X64=$env:DOTNET_ROOT
+    $env:DOTNET_ROOT_X86=$env:DOTNET_ROOT
+    [Environment]::SetEnvironmentVariable('DOTNET_ROOT(x86)',$env:DOTNET_ROOT,'Process')
     $env:PATH=$env:DOTNET_ROOT+';'+$env:PATH
     Copy-Item (Join-Path $bin 'app-local-vc\*.dll') $tests
     foreach($folder in @($profile,$localProfile)) {
@@ -36,7 +41,7 @@ try {
     foreach($name in $groups.Keys) {
         $output=Join-Path $scratch $name;New-Item -ItemType Directory $output | Out-Null
         $s=[Diagnostics.ProcessStartInfo]::new();$s.FileName=$runner;$s.WorkingDirectory=$tests
-        $s.Arguments='"'+(Join-Path $tests 'Reloaded.Mod.Loader.Tests.dll')+'" /Platform:x64 /Framework:.NETCoreApp,Version=v9.0 /TestAdapterPath:"'+$tests+'" /TestCaseFilter:"'+$groups[$name]+'" /Logger:trx;LogFileName=tests.trx /ResultsDirectory:"'+$output+'"'
+        $s.Arguments='"'+(Join-Path $tests 'Reloaded.Mod.Loader.Tests.dll')+'" /Platform:'+$platform+' /Framework:.NETCoreApp,Version=v'+$framework+' /TestAdapterPath:"'+$tests+'" /TestCaseFilter:"'+$groups[$name]+'" /Logger:trx;LogFileName=tests.trx /ResultsDirectory:"'+$output+'"'
         $s.UseShellExecute=$false;$s.RedirectStandardOutput=$true;$s.RedirectStandardError=$true;$s.CreateNoWindow=$true
         $p=[Diagnostics.Process]::new();$p.StartInfo=$s;[void]$p.Start()
         $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()

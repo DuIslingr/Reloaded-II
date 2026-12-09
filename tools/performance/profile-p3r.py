@@ -16,6 +16,7 @@ parser.add_argument('--root', type=pathlib.Path, required=True)
 parser.add_argument('--loader-directory', type=pathlib.Path, required=True)
 parser.add_argument('--trial', required=True)
 parser.add_argument('--mode', choices=['femc', 'essentials'], default='femc')
+parser.add_argument('--dotnet-root', type=pathlib.Path, help='Private runtime inside the owned game root.')
 parser.add_argument('--observe-startup-gc', action='store_true', help='Wait for the GC probe\'s bounded30-second observation, rather than stopping at initialization.')
 args = parser.parse_args()
 root = args.root.resolve()
@@ -51,6 +52,11 @@ runner = pathlib.Path(__file__).with_name('run-p3r.py')
 command = ['systemd-run', '--user', '--scope', '--unit=' + unit,
            '-p', 'MemoryMax=8G', '-p', 'MemorySwapMax=2G',
            sys.executable, str(runner), '--root', str(root), '--mode', args.mode, '--trial', args.trial]
+if args.dotnet_root:
+    private_runtime = args.dotnet_root.resolve()
+    if not private_runtime.is_relative_to(root) or not (private_runtime / 'dotnet.exe').is_file():
+        parser.error('Private runtime must be inside the owned game root.')
+    command.extend(['--dotnet-root', str(private_runtime)])
 samples = []
 group = None
 started = time.monotonic()
