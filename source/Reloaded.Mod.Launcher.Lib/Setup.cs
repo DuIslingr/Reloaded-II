@@ -294,7 +294,7 @@ public static class Setup
     {
         var config = IoC.Get<LoaderConfig>();
         IoC.GetConstant<MainPageViewModel>();
-        IoC.BindToConstant<IModPackImageConverter>(new JxlImageConverter());
+        IoC.BindToConstant<IModPackImageConverter>(new LazyModPackImageConverter(() => new JxlImageConverter()));
 
         try
         {
