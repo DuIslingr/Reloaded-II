@@ -319,3 +319,11 @@ logger flush. The driver now leaves 1.2 s after trace completion before shutdown
 outside the resource window. The extractor accepts a completed diagnostic trace
 when those lines are missing, labels timing sources and preserves the absence of
 the ordinary total. It never treats a partial log alone as successful completion.
+
+## Phase 1.1 readiness regression tests
+
+See [READINESS.md](READINESS.md) for the compatible status layout, cancellation
+policy, build/run commands and validation limits. [baseline-readiness.json](baseline-readiness.json)
+records the final 12-case native matrix, 15 new Windows unit tests, the broader
+suite's failures and isolated follow-ups, and the Linux/P3R baseline reruns.
+The original Phase 0 files remain the before measurements.

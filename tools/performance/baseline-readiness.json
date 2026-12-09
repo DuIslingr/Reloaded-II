@@ -1,0 +1,1384 @@
+{
+  "scope": "Phase1.1 correctness fix: readiness, failure, cancellation, exit and mapping ownership. Femc is only the loader workload.",
+  "nativeWindows": {
+    "runtime": "private .NET9.0.23, app-local VC",
+    "officialBootstrapper": "1.31.0 unchanged",
+    "result": {
+      "success": true,
+      "cases": [
+        {
+          "scenario": "no-injection",
+          "passed": true,
+          "launchCompleted": true,
+          "slowCompleted": false,
+          "suspendedObserved": false,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": false,
+          "noticeAtMs": 0,
+          "elapsedMs": 53.3494,
+          "errorType": null,
+          "errorMessage": null,
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": true
+        },
+        {
+          "scenario": "injection-failure",
+          "passed": true,
+          "launchCompleted": false,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": false,
+          "noticeAtMs": 0,
+          "elapsedMs": 217.3174,
+          "errorType": "ArgumentException",
+          "errorMessage": "ErrorDllInjectionFailed",
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": false
+        },
+        {
+          "scenario": "failure",
+          "passed": true,
+          "launchCompleted": false,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": true,
+          "noticeAtMs": 249.6155,
+          "elapsedMs": 407.5388,
+          "errorType": "InvalidOperationException",
+          "errorMessage": "Owned readiness fixture failure.",
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": false
+        },
+        {
+          "scenario": "exit",
+          "passed": true,
+          "launchCompleted": false,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": true,
+          "noticeAtMs": 254.2264,
+          "elapsedMs": 380.1368,
+          "errorType": "InvalidOperationException",
+          "errorMessage": "The application exited before loader initialization completed.",
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": false
+        },
+        {
+          "scenario": "cancel",
+          "passed": true,
+          "launchCompleted": false,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": true,
+          "noticeShown": true,
+          "noticeAtMs": 258.8767,
+          "elapsedMs": 542.4003,
+          "errorType": "OperationCanceledException",
+          "errorMessage": "The operation was canceled.",
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": false
+        },
+        {
+          "scenario": "deferred",
+          "passed": true,
+          "launchCompleted": true,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": false,
+          "noticeAtMs": 0,
+          "elapsedMs": 215.72,
+          "errorType": null,
+          "errorMessage": null,
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": true
+        },
+        {
+          "scenario": "legacy-ready",
+          "passed": true,
+          "launchCompleted": true,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": false,
+          "noticeAtMs": 0,
+          "elapsedMs": 222.6784,
+          "errorType": null,
+          "errorMessage": null,
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": true
+        },
+        {
+          "scenario": "legacy-loading",
+          "passed": true,
+          "launchCompleted": false,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": true,
+          "noticeShown": true,
+          "noticeAtMs": 255.5903,
+          "elapsedMs": 540.6244,
+          "errorType": "OperationCanceledException",
+          "errorMessage": "The operation was canceled.",
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": false
+        },
+        {
+          "scenario": "unsupported",
+          "passed": true,
+          "launchCompleted": false,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": false,
+          "noticeAtMs": 0,
+          "elapsedMs": 194.5544,
+          "errorType": "InvalidOperationException",
+          "errorMessage": "The loader initialization protocol is unsupported. Update the loader and launcher together.",
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": false
+        },
+        {
+          "scenario": "slow",
+          "passed": true,
+          "launchCompleted": true,
+          "slowCompleted": true,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": true,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": true,
+          "noticeAtMs": 30118.3656,
+          "elapsedMs": 32337.9548,
+          "errorType": null,
+          "errorMessage": null,
+          "uiResult": null,
+          "targetExited": true,
+          "nativeRan": true
+        },
+        {
+          "scenario": "ui-ready",
+          "passed": true,
+          "launchCompleted": true,
+          "slowCompleted": true,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": true,
+          "noticeAtMs": 1686.6044,
+          "elapsedMs": 3001.6877,
+          "errorType": null,
+          "errorMessage": null,
+          "uiResult": {
+            "Rendered": true,
+            "NoticeObserved": true,
+            "Succeeded": true
+          },
+          "targetExited": true,
+          "nativeRan": true
+        },
+        {
+          "scenario": "ui-cancel",
+          "passed": true,
+          "launchCompleted": true,
+          "slowCompleted": false,
+          "suspendedObserved": true,
+          "suspendedPastNoticeThreshold": false,
+          "prematureExit": false,
+          "cancellationRequested": false,
+          "noticeShown": true,
+          "noticeAtMs": 643.4004,
+          "elapsedMs": 769.1157,
+          "errorType": null,
+          "errorMessage": null,
+          "uiResult": {
+            "Rendered": true,
+            "NoticeObserved": true,
+            "Succeeded": false
+          },
+          "targetExited": true,
+          "nativeRan": false
+        }
+      ]
+    },
+    "binaryHashes": {
+      "loader": "f9cd45a1666765d735ad62235e98a239b5beaa58eb65baae2485a8a9d091cede",
+      "launcherLib": "2ddad491bc754eded1f426384fc261bcb92ce7b40a7feeb59d481ed0497b9775",
+      "launcher": "411ad166734beede2cd8f38605f8aa6a2c31e91098dc25ec0e57d7f86ee9b4b8",
+      "probe": "51d4895448d35b46a9c990a9e89407cb0c9a43e6d2c1cadd3289c9520f5b771d",
+      "officialBootstrapper": "c052ca24f36f310c7273adda3d4e01b73017e717c4e8d0f2eb2e548e09a17171"
+    },
+    "sourceHashes": {
+      "source/Reloaded.Mod.Launcher.Lib/Utility/ActionWrappers.cs": "dab17e16004166c9468be4c1ded255907b25c48228aaef8f202bf4751e30cf60",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationInjector.cs": "4566cdf69297d2393403ab13e8b6378c98b7fa3a6a7e5f26133b27e97eb832e3",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationInstanceTracker.cs": "6456829f67a4dfe6185fe6b9036cbb97ca725a29c7bc1d00c0bc65beb70232d3",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationLauncher.cs": "1d50cc81fd076c894b32d97c14c5130a49ae2a037e5b283b29dfbbc472ddca16",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/AsiLoaderDeployer.cs": "3f21f7aa189c3950ec0ad7d1d1abeeddb1aad6c59586bb3799ac1b6972af7f40",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/AutoInjector.cs": "f29ec2b15537751b54010f2b02d978478bcf81d4521bf690d7b39d04741fea66",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/BmpImageConverter.cs": "0e56edde3170f5adc9c73be17a3b9c528d8aa98e1bf7847a42f35f0b6c340df3",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/BootstrapperUpdateChecker.cs": "f1c6fdb10e61ee3b0a42f712b68b52b5d8b8c547145fbe2ca94ffd094c8ac38f",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/EnumValues.cs": "89a5857f665d3bdb93cfe2d70cca4d9b9e909293c1a0225d7a07893842904580",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/FileSelectors.cs": "05a506b5434dc7c341ce48112859383d67cdfe801545a7e2bc1d60ca892a0418",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/JxlImageConverter.cs": "315860618b00d057363e4666a06ec63e8b1fb695ee0169b44c2cd6e7cf56663c",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/LogFileCompressor.cs": "596428bedd77cb3153f899c45846c6f2fd7d9f1397bfee3d32d91f9db55fb4ac",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/ModValidationHelper.cs": "d817d4ddb1700b5ffb03f289e43df7a222df6dbaf50d71af1619cafef588b0bb",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/NavigationUtils.cs": "536bc1c2293a4a29021c76144f30dd1ec1f1c1f343196b0c8308caeb43f1cd00",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/PathUtility.cs": "c6e7aef5a7aa77b4d03a54b6a48b3a8e20ca543e467aa547e004bf69e0ea6107",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/ProcessExtensions.cs": "d33a1f444370ada5dd37f99dc68dddb19f7c14e97a19b9354e4e77641aa5fa4e",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/ProcessWatcher.cs": "6d236ea01436ac09ddc5ecf93a1ba84947f57f3b203d13cd080ecc1ebf0d05f3",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/SymlinkResolver.cs": "e66cec2c457319d9773c8005631a0a7a2ce8267535965f1398db0d47311e962a",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/TryUnprotectGamePassGame.cs": "c13c927bd6d29be52bfd195830f8d888780ffed8ad2c1d79553fb59ecf28da69",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/Version.cs": "c76839129e246afe62349dfd12328cbd1c615f8f3730b6a25e1c43a0a9d1ca72",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/WmiProcessWatcher.cs": "267725cd5b834911235a2ea7b9c7027ae90924ad3974d6f5f9ccf63b071b8382",
+      "source/Reloaded.Mod.Launcher.Lib/Utility/LoaderInitializationWaiter.cs": "6b07a5378b994ee2788b65331006ee7321d5b4812d68831c9e33a2d50eb49803",
+      "source/Reloaded.Mod.Loader.IPC/ReloadedMappedFile.cs": "00d554d24f6dcb62d325fc8fb975b873b11c32db0f2e5323848db5d646285009",
+      "source/Reloaded.Mod.Performance.EndToEnd/Program.cs": "0041a9aa3b1cffb2b9a1520945d5a981423a3acab66bcfd30e3760080ff5b409",
+      "source/Reloaded.Mod.Performance.EndToEnd/ReadinessProbe.cs": "decd5f64148cd7be9face4dba5d7cecaa9c089a8cc24f45bd181a0a3c2e4a85a",
+      "source/Reloaded.Mod.Performance.EndToEnd/ReadinessUiProbe.cs": "e4b6aa9a2c1748633b307419e761f3f08c78059f35967cf724ce481da37a732b",
+      "source/Reloaded.Mod.Performance.Fixtures/Slow/Mod.cs": "e6bb3ff1f3633fcc660822176e513bf2eb5d61b1039c1e1d65d824cdd830f920",
+      "source/Reloaded.Mod.Performance.Fixtures/State/EntryPoint.cs": "c9f56f2cfd1fff0c34b6f90c90925d1a2e53b7f1ed2c1e96ed00fb9d4d2ec897",
+      "source/Reloaded.Mod.Loader/EntryPoint.cs": "63e0d19d9e4eb052cf53d55f0370c5f8c8cba26fe8d29928705ee52742119e27",
+      "tools/performance/prepare-readiness.py": "3f25910626890347adc5d8a8d69d82a479ce2565a7c5b68b8eac77b3763b6d2d",
+      "tools/performance/run-windows-readiness.ps1": "efb789dde146a6628d7f35d1ff13f0f813f8849e55dd15f4b960237a8c6d40d1"
+    },
+    "cleanup": {
+      "leftoverOwnedProcesses": 0,
+      "profileAbsentAfter": true,
+      "localCacheAbsentAfter": true,
+      "userModsUnchanged": true
+    }
+  },
+  "windowsUnit": {
+    "newTestsPassed": 15,
+    "newTestsTotal": 15,
+    "combinedRegressionSuccess": false,
+    "groups": [
+      {
+        "name": "loader-io-config",
+        "exitCode": 1,
+        "summary": {
+          "counters": {
+            "total": "60",
+            "executed": "60",
+            "passed": "59",
+            "failed": "1",
+            "error": "0",
+            "timeout": "0",
+            "aborted": "0",
+            "inconclusive": "0",
+            "passedButRunAborted": "0",
+            "notRunnable": "0",
+            "notExecuted": "0",
+            "disconnected": "0",
+            "warning": "0",
+            "completed": "0",
+            "inProgress": "0",
+            "pending": "0"
+          },
+          "outcome": "Failed"
+        }
+      },
+      {
+        "name": "loader-readiness",
+        "exitCode": 0,
+        "summary": {
+          "counters": {
+            "total": "15",
+            "executed": "15",
+            "passed": "15",
+            "failed": "0",
+            "error": "0",
+            "timeout": "0",
+            "aborted": "0",
+            "inconclusive": "0",
+            "passedButRunAborted": "0",
+            "notRunnable": "0",
+            "notExecuted": "0",
+            "disconnected": "0",
+            "warning": "0",
+            "completed": "0",
+            "inProgress": "0",
+            "pending": "0"
+          },
+          "outcome": "Completed"
+        }
+      },
+      {
+        "name": "local-updater",
+        "exitCode": 1,
+        "summary": {
+          "counters": {
+            "total": "0",
+            "executed": "0",
+            "passed": "0",
+            "failed": "0",
+            "error": "0",
+            "timeout": "0",
+            "aborted": "0",
+            "inconclusive": "0",
+            "passedButRunAborted": "0",
+            "notRunnable": "0",
+            "notExecuted": "0",
+            "disconnected": "0",
+            "warning": "0",
+            "completed": "0",
+            "inProgress": "0",
+            "pending": "0"
+          },
+          "outcome": "Failed"
+        }
+      }
+    ],
+    "failureFingerprints": [
+      "Combined loader/IO group: LnlServerHost.LoadedModsCount failed after20s;59/60passed.",
+      "Local updater group aborted: ArgumentException in Dictionary.CopyTo/Enumerable.ToArray on FileSystemWatcher callback. ConfigServiceBase and watcher implementation are unchanged."
+    ],
+    "isolatedFollowups": [
+      {
+        "group": "loopback-count",
+        "exitCode": 0
+      },
+      {
+        "group": "updater-details",
+        "exitCode": 0
+      },
+      {
+        "group": "updater-info",
+        "exitCode": 0
+      },
+      {
+        "group": "updater-apply",
+        "exitCode": 0
+      }
+    ],
+    "isolatedSuccess": true,
+    "cleanup": {
+      "profileAbsentAfter": true,
+      "localCacheAbsentAfter": true
+    },
+    "testAssemblySha256": "91ad9118e2474908550337b22206b382ee8603ae8435c7b6e707cfabae728a13"
+  },
+  "linuxRerun": {
+    "rows": [
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "discovery",
+        "medianMs": 8.9511,
+        "minMs": 8.8569,
+        "maxMs": 8.9745,
+        "medianAllocatedBytes": 789472,
+        "beforeMedianMs": 9.2052,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "double-discovery",
+        "medianMs": 10.272,
+        "minMs": 10.2286,
+        "maxMs": 10.2989,
+        "medianAllocatedBytes": 1532048,
+        "beforeMedianMs": 10.7021,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "dependencies",
+        "medianMs": 1.2656,
+        "minMs": 1.2519,
+        "maxMs": 1.2914,
+        "medianAllocatedBytes": 489664,
+        "beforeMedianMs": 1.3271,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "sort",
+        "medianMs": 0.7024,
+        "minMs": 0.6886,
+        "maxMs": 0.7228,
+        "medianAllocatedBytes": 31232,
+        "beforeMedianMs": 0.7219,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "app-list",
+        "medianMs": 0.6715,
+        "minMs": 0.6616,
+        "maxMs": 0.6805,
+        "medianAllocatedBytes": 8808,
+        "beforeMedianMs": 0.6919,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "refresh",
+        "medianMs": 1.5061,
+        "minMs": 1.4954,
+        "maxMs": 1.5075,
+        "medianAllocatedBytes": 59544,
+        "beforeMedianMs": 1.5354,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "services",
+        "medianMs": 36.4055,
+        "minMs": 35.8132,
+        "maxMs": 42.881,
+        "medianAllocatedBytes": 7108688,
+        "beforeMedianMs": 42.2821,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "medianMs": 1.7764,
+        "minMs": 1.7472,
+        "maxMs": 2.6847,
+        "medianAllocatedBytes": 124904,
+        "beforeMedianMs": 1.9532,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "discovery",
+        "medianMs": 9.6647,
+        "minMs": 9.4865,
+        "maxMs": 11.2423,
+        "medianAllocatedBytes": 851672,
+        "beforeMedianMs": 9.8453,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "refresh",
+        "medianMs": 1.8827,
+        "minMs": 1.8626,
+        "maxMs": 1.9075,
+        "medianAllocatedBytes": 82416,
+        "beforeMedianMs": 1.981,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "malformed",
+        "case": "discovery",
+        "medianMs": 2029.438,
+        "minMs": 2028.9145,
+        "maxMs": 2031.9715,
+        "medianAllocatedBytes": 936568,
+        "beforeMedianMs": 2030.1951,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "medianMs": 4056.4787,
+        "minMs": 4051.9914,
+        "maxMs": 4058.1497,
+        "medianAllocatedBytes": 1831720,
+        "beforeMedianMs": 4059.6505,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "discovery",
+        "medianMs": 11.0099,
+        "minMs": 10.8489,
+        "maxMs": 11.2831,
+        "medianAllocatedBytes": 1132608,
+        "beforeMedianMs": 11.5068,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "services",
+        "medianMs": 89.5635,
+        "minMs": 84.7559,
+        "maxMs": 91.2606,
+        "medianAllocatedBytes": 21537584,
+        "beforeMedianMs": 92.7622,
+        "samples": 5
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "medianMs": 4.0328,
+        "minMs": 3.4813,
+        "maxMs": 4.0612,
+        "medianAllocatedBytes": 3163808,
+        "beforeMedianMs": 4.655,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "discovery",
+        "medianMs": 10.9167,
+        "minMs": 10.8094,
+        "maxMs": 10.9963,
+        "medianAllocatedBytes": 2993352,
+        "beforeMedianMs": 11.2068,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "double-discovery",
+        "medianMs": 14.179,
+        "minMs": 14.0291,
+        "maxMs": 14.4113,
+        "medianAllocatedBytes": 5968296,
+        "beforeMedianMs": 14.3929,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "dependencies",
+        "medianMs": 4.9587,
+        "minMs": 4.4473,
+        "maxMs": 5.3659,
+        "medianAllocatedBytes": 8008536,
+        "beforeMedianMs": 4.5115,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "sort",
+        "medianMs": 0.7975,
+        "minMs": 0.7881,
+        "maxMs": 0.8071,
+        "medianAllocatedBytes": 367640,
+        "beforeMedianMs": 0.8788,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "app-list",
+        "medianMs": 0.7,
+        "minMs": 0.6989,
+        "maxMs": 0.7055,
+        "medianAllocatedBytes": 37296,
+        "beforeMedianMs": 0.7172,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "refresh",
+        "medianMs": 1.8691,
+        "minMs": 1.8485,
+        "maxMs": 1.8998,
+        "medianAllocatedBytes": 235224,
+        "beforeMedianMs": 1.8987,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "services",
+        "medianMs": 69.5581,
+        "minMs": 67.614,
+        "maxMs": 71.672,
+        "medianAllocatedBytes": 20936528,
+        "beforeMedianMs": 72.7374,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "medianMs": 2.1508,
+        "minMs": 2.1289,
+        "maxMs": 2.1614,
+        "medianAllocatedBytes": 455848,
+        "beforeMedianMs": 2.2726,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "discovery",
+        "medianMs": 11.3553,
+        "minMs": 11.3058,
+        "maxMs": 11.447,
+        "medianAllocatedBytes": 3239744,
+        "beforeMedianMs": 12.1172,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "refresh",
+        "medianMs": 2.2998,
+        "minMs": 2.2833,
+        "maxMs": 2.3087,
+        "medianAllocatedBytes": 322416,
+        "beforeMedianMs": 2.4239,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "malformed",
+        "case": "discovery",
+        "medianMs": 2031.9808,
+        "minMs": 2031.3887,
+        "maxMs": 2044.6884,
+        "medianAllocatedBytes": 3338656,
+        "beforeMedianMs": 2032.1513,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "medianMs": 4062.1659,
+        "minMs": 4057.6439,
+        "maxMs": 4062.6824,
+        "medianAllocatedBytes": 6639712,
+        "beforeMedianMs": 4065.4749,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "discovery",
+        "medianMs": 13.0425,
+        "minMs": 12.9458,
+        "maxMs": 13.141,
+        "medianAllocatedBytes": 3520960,
+        "beforeMedianMs": 13.8712,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "services",
+        "medianMs": 184.5555,
+        "minMs": 181.89,
+        "maxMs": 186.9287,
+        "medianAllocatedBytes": 52494576,
+        "beforeMedianMs": 195.0259,
+        "samples": 5
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "medianMs": 6.6296,
+        "minMs": 6.3887,
+        "maxMs": 7.0086,
+        "medianAllocatedBytes": 7485072,
+        "beforeMedianMs": 7.9492,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "discovery",
+        "medianMs": 14.9372,
+        "minMs": 14.3018,
+        "maxMs": 15.2524,
+        "medianAllocatedBytes": 7391536,
+        "beforeMedianMs": 16.1947,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "double-discovery",
+        "medianMs": 21.3202,
+        "minMs": 21.0352,
+        "maxMs": 22.3471,
+        "medianAllocatedBytes": 14810488,
+        "beforeMedianMs": 25.7367,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "dependencies",
+        "medianMs": 21.1746,
+        "minMs": 20.6459,
+        "maxMs": 21.4035,
+        "medianAllocatedBytes": 45527696,
+        "beforeMedianMs": 21.3447,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "sort",
+        "medianMs": 1.2991,
+        "minMs": 1.2193,
+        "maxMs": 1.6395,
+        "medianAllocatedBytes": 2108744,
+        "beforeMedianMs": 1.3334,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "app-list",
+        "medianMs": 0.7529,
+        "minMs": 0.7472,
+        "maxMs": 0.7635,
+        "medianAllocatedBytes": 83120,
+        "beforeMedianMs": 0.788,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "refresh",
+        "medianMs": 2.5894,
+        "minMs": 2.569,
+        "maxMs": 2.6059,
+        "medianAllocatedBytes": 580344,
+        "beforeMedianMs": 2.8227,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "services",
+        "medianMs": 131.0949,
+        "minMs": 128.0394,
+        "maxMs": 138.0616,
+        "medianAllocatedBytes": 47795576,
+        "beforeMedianMs": 147.1296,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "medianMs": 3.4789,
+        "minMs": 3.4278,
+        "maxMs": 3.5648,
+        "medianAllocatedBytes": 1103656,
+        "beforeMedianMs": 4.2686,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "discovery",
+        "medianMs": 15.467,
+        "minMs": 15.3349,
+        "maxMs": 16.2702,
+        "medianAllocatedBytes": 8007096,
+        "beforeMedianMs": 16.9906,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "refresh",
+        "medianMs": 3.1603,
+        "minMs": 3.1314,
+        "maxMs": 3.1634,
+        "medianAllocatedBytes": 796176,
+        "beforeMedianMs": 3.3486,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "malformed",
+        "case": "discovery",
+        "medianMs": 2035.5916,
+        "minMs": 2035.3665,
+        "maxMs": 2037.2178,
+        "medianAllocatedBytes": 8108320,
+        "beforeMedianMs": 2038.124,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "medianMs": 4072.373,
+        "minMs": 4068.1771,
+        "maxMs": 4078.0987,
+        "medianAllocatedBytes": 16224864,
+        "beforeMedianMs": 4081.3871,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "discovery",
+        "medianMs": 17.1945,
+        "minMs": 17.0771,
+        "maxMs": 17.6809,
+        "medianAllocatedBytes": 8285776,
+        "beforeMedianMs": 19.6233,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "services",
+        "medianMs": 400.7781,
+        "minMs": 362.3203,
+        "maxMs": 403.35,
+        "medianAllocatedBytes": 113918752,
+        "beforeMedianMs": 432.0737,
+        "samples": 5
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "medianMs": 14.6298,
+        "minMs": 14.1185,
+        "maxMs": 15.2933,
+        "medianAllocatedBytes": 16107424,
+        "beforeMedianMs": 13.7423,
+        "samples": 5
+      }
+    ],
+    "samples": 225,
+    "runtime": ".NET 10.0.14",
+    "caveat": "Some host/VM workload overlap occurred. Treat as a functional baseline rerun, not a controlled timing speedup/regression claim.",
+    "missingOpenProbe": {
+      "timedOut": true,
+      "timeoutSeconds": 2,
+      "childTerminated": true
+    },
+    "runtimeInstallerNullProbeStillPresent": true
+  },
+  "p3rStressRerun": {
+    "trial": "readiness-profile-01",
+    "logSha256": "5ddc612814b3dfacbb6616f1b6bbfd51cbee8203d4518d9c80deb44c228ded76",
+    "mode": "femc",
+    "modCount": 22,
+    "timingsMs": {
+      "Create Loader": 40,
+      "Setting Up Hooks (Async)": 143,
+      "Loading Mods (Total)": 4356,
+      "Total Loader Initialization": 4424
+    },
+    "loggedInitializationTotalAvailable": true,
+    "loadingModsRegionMs": 4356,
+    "loadingModsRegionTimingSource": "loader log",
+    "modPreparationAndStart": [
+      {
+        "modId": "reloaded.sharedlib.hooks",
+        "prepareAndStartMs": 5
+      },
+      {
+        "modId": "Reloaded.Memory.SigScan.ReloadedII",
+        "prepareAndStartMs": 10
+      },
+      {
+        "modId": "reloaded.universal.fileemulationframework",
+        "prepareAndStartMs": 120
+      },
+      {
+        "modId": "UTOC.Stream.Emulator",
+        "prepareAndStartMs": 10
+      },
+      {
+        "modId": "UnrealEssentials",
+        "prepareAndStartMs": 86
+      },
+      {
+        "modId": "UE.Toolkit.Reloaded",
+        "prepareAndStartMs": 51
+      },
+      {
+        "modId": "P3R.UEToolkit",
+        "prepareAndStartMs": 6
+      },
+      {
+        "modId": "p3rpc.essentials",
+        "prepareAndStartMs": 3
+      },
+      {
+        "modId": "SharedScans.Reloaded",
+        "prepareAndStartMs": 13
+      },
+      {
+        "modId": "p3rpc.eventframework",
+        "prepareAndStartMs": 88
+      },
+      {
+        "modId": "p3rpc.nativetypes",
+        "prepareAndStartMs": 16
+      },
+      {
+        "modId": "BGME.Framework.API",
+        "prepareAndStartMs": 8
+      },
+      {
+        "modId": "BGME.BattleThemes",
+        "prepareAndStartMs": 43
+      },
+      {
+        "modId": "Ryo.Reloaded",
+        "prepareAndStartMs": 29
+      },
+      {
+        "modId": "Unreal.ObjectsEmitter.Reloaded",
+        "prepareAndStartMs": 9
+      },
+      {
+        "modId": "BGME.Framework.P3R",
+        "prepareAndStartMs": 66
+      },
+      {
+        "modId": "p3rpc.asyncassetloader",
+        "prepareAndStartMs": 33
+      },
+      {
+        "modId": "p3rpc.skins.universalskeletonfix",
+        "prepareAndStartMs": 6
+      },
+      {
+        "modId": "Unreal.UE4SS.Reloaded",
+        "prepareAndStartMs": 16
+      },
+      {
+        "modId": "Unreal.AtlusScript.Reloaded",
+        "prepareAndStartMs": 110
+      },
+      {
+        "modId": "P3R.CostumeFramework",
+        "prepareAndStartMs": 71
+      },
+      {
+        "modId": "p3rpc.femc",
+        "prepareAndStartMs": 1659
+      }
+    ],
+    "sumPrepareAndStartInsideLoadingModsMs": 2453,
+    "loadingModsRegionRemainderMs": 1903,
+    "interpretation": [
+      "Per-mod timers include preparation, assembly/native loading, Start and synchronous mod-loading notifications.",
+      "Hooks setup is asynchronous and overlaps other work; do not add its timer to the total.",
+      "The remainder includes discovery, dependency work and final initialized callbacks; it is not isolated loader overhead.",
+      "The total excludes bootstrapper/CoreCLR startup and the forced GC after the initialized signal.",
+      "Whole-game/scope memory includes native game, graphics and Proton allocations; it is not loader-only memory.",
+      "Single diagnostic run, not a statistical performance comparison."
+    ],
+    "profile": {
+      "traceSha256": "0a895de924aad81464c69ef9aa8145a9fc2ab62b1b642a55a5f9787d3d5eca5b",
+      "runtime": ".NET 9.0.10",
+      "signalMs": 4427.8953,
+      "workCompleteMs": 4468.3218,
+      "postSignalWorkMs": 40.42649999999958,
+      "processAllocatedDeltaBytes": 155660464,
+      "stageTimesMs": {
+        "Create Loader": [
+          41.5731
+        ],
+        "Build config path dictionary": [
+          0.0339,
+          0.0027
+        ],
+        "Resolve and sort dependencies": [
+          0.5235,
+          0.1086
+        ],
+        "Prepare and start all mods": [
+          5.0451,
+          2464.1398
+        ],
+        "Resolve and start mods": [
+          5.6074,
+          2464.2524
+        ],
+        "Load shared Hooks": [
+          24.8874
+        ],
+        "Find application": [
+          3.0016
+        ],
+        "Discover app mods": [
+          3.5531
+        ],
+        "Setting Up Hooks (Async)": [
+          142.9465
+        ],
+        "Initialized callbacks total": [
+          1884.5757
+        ],
+        "LoadForAppConfig": [
+          4352.4959
+        ],
+        "LoadForCurrentProcess": [
+          4355.6184
+        ],
+        "Loading Mods (Total)": [
+          4355.8907
+        ],
+        "Set initialized signal": [
+          0.0731
+        ],
+        "Post-signal full compacting GC": [
+          37.0618
+        ],
+        "Post-signal gen0 GC": [
+          3.1454
+        ],
+        "Post-signal GC region": [
+          40.4195
+        ],
+        "Initialize total": [
+          4468.1287
+        ]
+      },
+      "initializedCallbacks": [
+        {
+          "owner": "Reloaded.Mod.Loader:Reloaded.Mod.Loader.Mods.LoaderAPI+<>c.<.ctor>b__3_0",
+          "elapsedMs": 0.0008
+        },
+        {
+          "owner": "Reloaded.Memory.SigScan.ReloadedII:Reloaded.Memory.SigScan.ReloadedII.StartupScanner.OnLoaderInitialized",
+          "elapsedMs": 919.3574
+        },
+        {
+          "owner": "UTOC.Stream.Emulator:UTOC.Stream.Emulator.Mod.OnLoaderInit",
+          "elapsedMs": 922.2809
+        },
+        {
+          "owner": "UnrealEssentials:UnrealEssentials.Mod.ModLoaderInit",
+          "elapsedMs": 0.1749
+        },
+        {
+          "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+          "elapsedMs": 1.3102
+        },
+        {
+          "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+          "elapsedMs": 1.2329
+        },
+        {
+          "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+          "elapsedMs": 1.2249
+        },
+        {
+          "owner": "riri.modutils.StateManagement:riri.modutils.StateManagement.ModuleRuntime`1[[p3rpc.eventframework.EventContext, p3rpc.eventframework, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].OnModLoaderInitializedInner",
+          "elapsedMs": 0.3024
+        },
+        {
+          "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+          "elapsedMs": 1.5022
+        },
+        {
+          "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+          "elapsedMs": 0.2952
+        },
+        {
+          "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+          "elapsedMs": 1.3006
+        },
+        {
+          "owner": "p3rpc.asyncassetloader:p3rpc.asyncassetloader.Mod.OnLoaderInit",
+          "elapsedMs": 0.1806
+        },
+        {
+          "owner": "Unreal.UE4SS.Reloaded:UE4SSReloaded.Mod.OnModLoaderInitialized",
+          "elapsedMs": 33.7656
+        },
+        {
+          "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+          "elapsedMs": 1.3205
+        }
+      ],
+      "postSignalGc": {
+        "elapsedMs": 40.4195,
+        "heapBeforeBytes": 59934144,
+        "heapAfterBytes": 45086000,
+        "gen0": 3,
+        "gen1": 2,
+        "gen2": 2
+      },
+      "pluginContexts": {
+        "count": 38,
+        "cumulativeElapsedMs": 81.1689,
+        "countsByMod": {
+          "reloaded.sharedlib.hooks": 2,
+          "Reloaded.Memory.SigScan.ReloadedII": 2,
+          "reloaded.universal.fileemulationframework": 2,
+          "UTOC.Stream.Emulator": 2,
+          "UnrealEssentials": 2,
+          "UE.Toolkit.Reloaded": 2,
+          "P3R.UEToolkit": 1,
+          "p3rpc.essentials": 1,
+          "SharedScans.Reloaded": 2,
+          "p3rpc.eventframework": 2,
+          "p3rpc.nativetypes": 2,
+          "BGME.Framework.API": 2,
+          "BGME.BattleThemes": 2,
+          "Ryo.Reloaded": 2,
+          "Unreal.ObjectsEmitter.Reloaded": 2,
+          "BGME.Framework.P3R": 1,
+          "p3rpc.asyncassetloader": 2,
+          "p3rpc.skins.universalskeletonfix": 1,
+          "Unreal.UE4SS.Reloaded": 1,
+          "Unreal.AtlusScript.Reloaded": 2,
+          "P3R.CostumeFramework": 2,
+          "p3rpc.femc": 1
+        }
+      },
+      "assemblyLoadsAfterBegin": {
+        "Anonymously Hosted DynamicMethods Assembly": 1,
+        "Antlr4.Runtime.Standard": 1,
+        "AtlusScriptLibrary": 1,
+        "BGME.BattleThemes": 2,
+        "BGME.BattleThemes.Interfaces": 2,
+        "BGME.Framework": 1,
+        "BGME.Framework.API": 2,
+        "BGME.Framework.Interfaces": 2,
+        "BGME.Framework.P3R": 1,
+        "ExtendedNumerics.BigDecimal": 1,
+        "FileEmulationFramework": 2,
+        "FileEmulationFramework.Interfaces": 2,
+        "FileEmulationFramework.Lib": 4,
+        "Iced": 1,
+        "Indieteur.SAMAPI": 1,
+        "Indieteur.VDFAPI": 1,
+        "INIFileParser": 7,
+        "McMaster.NETCore.Plugins": 1,
+        "Microsoft.CSharp": 1,
+        "Microsoft.Extensions.DependencyInjection": 1,
+        "Microsoft.Extensions.DependencyInjection.Abstractions": 1,
+        "Microsoft.Extensions.Logging": 1,
+        "Microsoft.Extensions.Logging.Abstractions": 7,
+        "Microsoft.Extensions.Logging.Configuration": 1,
+        "Microsoft.Extensions.Logging.Console": 1,
+        "Microsoft.Extensions.Logging.TraceSource": 1,
+        "Microsoft.Extensions.Options": 1,
+        "Microsoft.Extensions.Options.ConfigurationExtensions": 1,
+        "Microsoft.Extensions.Primitives": 1,
+        "Microsoft.Win32.Primitives": 1,
+        "Microsoft.Win32.Registry": 1,
+        "NCalc.Core": 6,
+        "NCalc.Sync": 6,
+        "netstandard": 1,
+        "P3R.CostumeFramework": 2,
+        "P3R.CostumeFramework.Interfaces": 2,
+        "P3R.UEToolkit": 1,
+        "p3rpc.asyncassetloader": 2,
+        "p3rpc.asyncassetloader.Interfaces": 2,
+        "p3rpc.commonmodutils": 3,
+        "p3rpc.essentials": 1,
+        "p3rpc.eventframework": 2,
+        "p3rpc.femc": 1,
+        "p3rpc.nativetypes": 2,
+        "p3rpc.nativetypes.Interfaces": 2,
+        "p3rpc.skins.universalskeletonfix": 1,
+        "Parlot": 1,
+        "PersonaMusicScript.Library": 1,
+        "PersonaMusicScript.Types": 1,
+        "Reloaded.Assembler": 1,
+        "Reloaded.Hooks": 2,
+        "Reloaded.Hooks.Definitions": 3,
+        "Reloaded.Hooks.ReloadedII": 2,
+        "Reloaded.Hooks.ReloadedII.Interfaces": 3,
+        "Reloaded.Memory": 8,
+        "Reloaded.Memory.Buffers": 1,
+        "Reloaded.Memory.Sigscan": 1,
+        "Reloaded.Memory.Sigscan.Definitions": 2,
+        "Reloaded.Memory.SigScan.ReloadedII": 2,
+        "Reloaded.Memory.SigScan.ReloadedII.Interfaces": 2,
+        "Reloaded.Mod.Interfaces": 1,
+        "Reloaded.Mod.Loader.IO": 1,
+        "riri.commonmodutils": 2,
+        "riri.eventframework": 2,
+        "riri.eventframework.Interfaces": 2,
+        "riri.modutils.ContextBase": 2,
+        "riri.modutils.ContextRyoTune": 2,
+        "riri.modutils.StateManagement": 2,
+        "riri.yamlscans": 2,
+        "riri.yamlscans.ReloadedII": 1,
+        "Ryo.Interfaces": 2,
+        "Ryo.Reloaded": 2,
+        "RyoTune.Persona3Reload.Types": 2,
+        "RyoTune.Reloaded": 20,
+        "SharedScans.Interfaces": 2,
+        "SharedScans.Reloaded": 2,
+        "System.Collections": 1,
+        "System.Collections.NonGeneric": 1,
+        "System.ComponentModel": 1,
+        "System.ComponentModel.Annotations": 1,
+        "System.ComponentModel.Primitives": 1,
+        "System.ComponentModel.TypeConverter": 1,
+        "System.Console": 1,
+        "System.Diagnostics.Process": 1,
+        "System.Diagnostics.TraceSource": 1,
+        "System.Diagnostics.Tracing": 1,
+        "System.Drawing.Primitives": 1,
+        "System.IO.FileSystem.Watcher": 1,
+        "System.IO.MemoryMappedFiles": 1,
+        "System.IO.Pipelines": 1,
+        "System.Linq": 1,
+        "System.Linq.Expressions": 1,
+        "System.Memory": 1,
+        "System.Numerics.Vectors": 1,
+        "System.ObjectModel": 1,
+        "System.Private.Uri": 1,
+        "System.Private.Xml": 1,
+        "System.Reactive": 1,
+        "System.Reflection.Emit.ILGeneration": 1,
+        "System.Reflection.Emit.Lightweight": 1,
+        "System.Reflection.Primitives": 1,
+        "System.Runtime.CompilerServices.Unsafe": 1,
+        "System.Runtime.Extensions": 1,
+        "System.Runtime.InteropServices": 1,
+        "System.Runtime.Intrinsics": 1,
+        "System.Runtime.Loader": 1,
+        "System.Runtime.Numerics": 1,
+        "System.Security.Cryptography": 1,
+        "System.Text.Encoding.CodePages": 1,
+        "System.Text.Encoding.Extensions": 1,
+        "System.Text.Encodings.Web": 1,
+        "System.Text.Json": 1,
+        "System.Text.RegularExpressions": 1,
+        "System.Threading": 1,
+        "System.Threading.Overlapped": 1,
+        "System.Threading.Tasks.Parallel": 1,
+        "System.Threading.Thread": 1,
+        "System.Xml.ReaderWriter": 1,
+        "UE.Toolkit.Core": 2,
+        "UE.Toolkit.Interfaces": 2,
+        "UE.Toolkit.P3RTypes": 1,
+        "UE.Toolkit.Reloaded": 2,
+        "Unreal.AtlusScript.Interfaces": 2,
+        "Unreal.AtlusScript.Reloaded": 2,
+        "Unreal.ObjectsEmitter.Interfaces": 2,
+        "Unreal.ObjectsEmitter.Reloaded": 2,
+        "Unreal.UE4SS.Reloaded": 1,
+        "UnrealEssentials": 2,
+        "UnrealEssentials.Interfaces": 2,
+        "UTOC.Stream.Emulator": 2,
+        "UTOC.Stream.Emulator.Interfaces": 2,
+        "VGAudio": 1,
+        "YamlDotNet": 5,
+        "Yona.Core.Audio": 1
+      },
+      "caveats": [
+        "Diagnostic instrumentation adds overhead.",
+        "Nested/parallel spans overlap; do not sum all spans.",
+        "Allocation/GC counters are process-wide and allocation counters use approximate reads.",
+        "Origin is managed Initialize entry, after bootstrapper/CoreCLR startup.",
+        "Initialized callbacks are invoked individually in original multicast order; exceptions still stop invocation."
+      ]
+    },
+    "hostResources": {
+      "completedTrace": true,
+      "loaderSha256": "fe2725fa8375e52f1c18d82c85812e2a482cea5db11f933ff9081ab5fe65d375",
+      "profileRunnerSha256": "dedfc0ddb292c44b33c3acd1536277c7f1b7d2962c19f0b6ce9b98d8f65e305f",
+      "pollIntervalSeconds": 0.1,
+      "sampleCount": 74,
+      "gameSampleCount": 47,
+      "scopePeakBytes": 2925920256,
+      "sampledGamePeakRssBytes": 721059840,
+      "lastObservedGameCpuSeconds": 8.94,
+      "lastObservedGameIo": {
+        "rchar": 570099913,
+        "wchar": 34584233,
+        "syscr": 317315,
+        "syscw": 216382,
+        "read_bytes": 250318848,
+        "write_bytes": 2617344,
+        "cancelled_write_bytes": 0
+      },
+      "caveat": "Whole game/scope counters include Proton, graphics and mod work; not loader-only resource usage."
+    }
+  },
+  "correctedDuringValidation": [
+    "Harness read ExitCode from an externally found exited process; removed unnecessary metadata read.",
+    "Cancellation cleanup raced with pending TerminateProcess and reported access denied; fixed by waiting for the termination signal before surfacing a stop failure.",
+    "UI probe language dictionary is deployed Content, not an embedded resource; corrected its URI.",
+    "Harness observed a departing individual thread before whole-process exit; tolerated transient observer errors while retaining the positive >30s suspended assertion."
+  ],
+  "limitations": [
+    "Compatibility fallback for old loaders can only trust their old ready bit; old loader failure semantics cannot be recovered.",
+    "Bootstrapper errors before managed status publication may leave no failure record; the progress window remains cancellable.",
+    "Synthetic deferred status proves launcher behavior; a real protected-game delayed initialization path was not exercised and its hook mechanism is unchanged.",
+    "x64 runtime validation; x86 loader built through the existing dual-build target but no x86 native runtime matrix.",
+    "The broader Windows regression suite is not clean despite isolated passes; keep loopback/watcher failures for their own fixes.",
+    "No real game asset initialization exceeding30s; the owned32s mod fixture validates the threshold contract."
+  ],
+  "reviewedSourceHashes": {
+    "source/Reloaded.Mod.Launcher.Lib/AssemblyInfo.cs": "3b389fc1de70306f7d8a7be0bec187632db357c7299cda8761baa2bc92515664",
+    "source/Reloaded.Mod.Launcher.Lib/Startup.cs": "de49470c104d1c621fa2e1dc2aadc2366068a03b36ef293e602c19e4d1bfd335",
+    "source/Reloaded.Mod.Launcher.Lib/Static/Actions.cs": "ef0c8c18c362a084c11df67db0763871b6db1a10f1fe6723b1a7d335c38f6cef",
+    "source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationInjector.cs": "4566cdf69297d2393403ab13e8b6378c98b7fa3a6a7e5f26133b27e97eb832e3",
+    "source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationLauncher.cs": "1d50cc81fd076c894b32d97c14c5130a49ae2a037e5b283b29dfbbc472ddca16",
+    "source/Reloaded.Mod.Launcher.Lib/Utility/LoaderInitializationWaiter.cs": "6b07a5378b994ee2788b65331006ee7321d5b4812d68831c9e33a2d50eb49803",
+    "source/Reloaded.Mod.Launcher/Assets/Languages/en-GB.xaml": "21d1e4def6d84e1a62ba36ce3af6935555e8ba725f6d0445990c328f9cea238a",
+    "source/Reloaded.Mod.Launcher/LibraryBindings.cs": "f6cd3d0bc43b295fa7c2f901c3f2e250c20615b01645821858160c73bcd2bebe",
+    "source/Reloaded.Mod.Launcher/Pages/BaseSubpages/ApplicationPage.xaml.cs": "d465e503beecc5cc5651bec6a34a351aa9e46c024aa6631528f3cdc1c031768a",
+    "source/Reloaded.Mod.Launcher/Pages/BaseSubpages/ApplicationSubPages/NonReloadedProcessPage.xaml.cs": "9acb76fcd013c4087dd11d0c5e67755bf945e3207b95f6a9e7ac84fc25d69ded",
+    "source/Reloaded.Mod.Launcher/Pages/Dialogs/LoaderInitializationDialog.xaml": "dd76e2e3e02cc188717c47cc585bba5160fa2ac82075b3d693e0ee27b0082283",
+    "source/Reloaded.Mod.Launcher/Pages/Dialogs/LoaderInitializationDialog.xaml.cs": "3b2dc421bf1a8259cddc9ceb391fe97968bf1f5a071ee13d1a5bfdca9932e937",
+    "source/Reloaded.Mod.Loader.IO/Config/LoaderConfig.cs": "6ea87c2c62923905deee181bf3ef9c33dcc4f6eb2a53d4404812aa5b24097e7a",
+    "source/Reloaded.Mod.Loader.IPC/ReloadedMappedFile.cs": "00d554d24f6dcb62d325fc8fb975b873b11c32db0f2e5323848db5d646285009",
+    "source/Reloaded.Mod.Loader.Tests/Reloaded.Mod.Loader.Tests.csproj": "ebead59e10aa96ea6583cfb333983a7fa5eb797f650c0e31605a3a7eca78f37a",
+    "source/Reloaded.Mod.Loader.Tests/Utility/LoaderReadinessTests.cs": "5c998cd6f78f12e0844b8380d3e5d15d3c9a61810056264032ee5595acdbbeb6",
+    "source/Reloaded.Mod.Loader/EntryPoint.cs": "63e0d19d9e4eb052cf53d55f0370c5f8c8cba26fe8d29928705ee52742119e27",
+    "source/Reloaded.Mod.Performance.EndToEnd/Program.cs": "0041a9aa3b1cffb2b9a1520945d5a981423a3acab66bcfd30e3760080ff5b409",
+    "source/Reloaded.Mod.Performance.EndToEnd/ReadinessProbe.cs": "decd5f64148cd7be9face4dba5d7cecaa9c089a8cc24f45bd181a0a3c2e4a85a",
+    "source/Reloaded.Mod.Performance.EndToEnd/ReadinessUiProbe.cs": "e4b6aa9a2c1748633b307419e761f3f08c78059f35967cf724ce481da37a732b",
+    "source/Reloaded.Mod.Performance.EndToEnd/Reloaded.Mod.Performance.EndToEnd.csproj": "8ddbebf01f7418388f2678d7b890cbb05c95031de2d40761b57bdd7700d0b14d",
+    "source/Reloaded.Mod.Performance.Fixtures/Slow/Mod.cs": "e6bb3ff1f3633fcc660822176e513bf2eb5d61b1039c1e1d65d824cdd830f920",
+    "source/Reloaded.Mod.Performance.Fixtures/State/EntryPoint.cs": "c9f56f2cfd1fff0c34b6f90c90925d1a2e53b7f1ed2c1e96ed00fb9d4d2ec897",
+    "source/Reloaded.Mod.Performance.Fixtures/State/State.csproj": "a9fc878381db9383aa4fe556d5296526afd94d4f4be47723160adb0d95e29703",
+    "tools/performance/prepare-p3r-profile.py": "0908f32f74d9dc774d8aa3d34a7f610fc3e7fc2aa1a3aa83226b623d6fc4e722",
+    "tools/performance/prepare-readiness.py": "3f25910626890347adc5d8a8d69d82a479ce2565a7c5b68b8eac77b3763b6d2d",
+    "tools/performance/run-windows-readiness.ps1": "efb789dde146a6628d7f35d1ff13f0f813f8849e55dd15f4b960237a8c6d40d1"
+  }
+}

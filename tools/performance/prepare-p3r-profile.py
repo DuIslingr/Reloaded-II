@@ -32,11 +32,14 @@ def patch(relative, replacements):
     manifest[relative] = {'originalSha256': hashlib.sha256(original).hexdigest(),
                           'instrumentedSha256': hashlib.sha256(path.read_bytes()).hexdigest()}
 
+entry_source = (snapshot / 'Reloaded.Mod.Loader/EntryPoint.cs').read_text(encoding='utf-8-sig')
+signal_line = ('        _reloadedMappedFile.SetInitialized(true);' if '_reloadedMappedFile.SetInitialized(true);' in entry_source
+               else '        CompleteInitialization(setupCompleted: true);')
 patch('Reloaded.Mod.Loader/EntryPoint.cs', [
     ('        _reloadedMappedFile = new ReloadedMappedFile(_process.Id);',
      '        LoaderProfile.Begin();\n        using var profileInitialize = LoaderProfile.Measure("Initialize total");\n        _reloadedMappedFile = new ReloadedMappedFile(_process.Id);'),
-    ('        _reloadedMappedFile.SetInitialized(true);',
-     '        using (LoaderProfile.Measure("Set initialized signal"))\n            _reloadedMappedFile.SetInitialized(true);\n        LoaderProfile.Point("Initialized signal set");'),
+    (signal_line,
+     '        using (LoaderProfile.Measure("Set initialized signal"))\n    ' + signal_line + '\n        LoaderProfile.Point("Initialized signal set");'),
     ('        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;',
      '        using var profileGcRegion = LoaderProfile.Measure("Post-signal GC region");\n        GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;'),
     ('        GC.RemoveMemoryPressure(nint.MaxValue);',

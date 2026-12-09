@@ -9,6 +9,11 @@ using Reloaded.Mod.Launcher.Lib.Interop;
 using Reloaded.Mod.Launcher.Lib.Static;
 using Reloaded.Mod.Launcher.Lib.Utility;
 
+if (OperatingSystem.IsWindows() && args.Length == 4 && args[0] == "readiness")
+{
+    ReadinessProbe.Run(args[1], args[2], args[3]);
+    return;
+}
 if (!OperatingSystem.IsWindows() || args.Length != 3 || args[0] != "inject")
     throw new ArgumentException("inject OWNED_FIXTURE_ROOT OFFICIAL_RELEASE_ROOT");
 var root = Path.GetFullPath(args[1]);

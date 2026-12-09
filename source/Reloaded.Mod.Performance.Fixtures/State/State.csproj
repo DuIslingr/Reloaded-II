@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <AssemblyName>Reloaded.Mod.Loader</AssemblyName>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateRuntimeConfigurationFiles>true</GenerateRuntimeConfigurationFiles>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <Import Project="../../Reloaded.Mod.Loader.IPC/Reloaded.Mod.Loader.IPC.projitems" Label="Shared"/>
+</Project>

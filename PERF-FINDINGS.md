@@ -101,6 +101,7 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Fix:** Separate ready/failure/cancel/exit outcomes; wait beyond the notice threshold, expose progress and explicit cancel policy, and resume only under that policy.
 **Startup:** Every injected launch. Reproduced on Windows with the official 1.31.0 bootstrapper/loader and an owned native HelloWorld fixture: a mod's 32-second Start was still incomplete when the 30-second timeout was acknowledged and the native process ran/exited. This is a synthetic reproduction, not a real game's asset workload.
 **Caveat:** An infinite wait alone is insufficient: SetupLoader catches failures, and the DRM-delay path intentionally defers mod loading. Preserve that behavior and version any shared status change compatibly with the bootstrapper.
+**Resolution (Phase 1.1):** Implemented versioned ready/deferred/failed status, cancellable waiting beyond the notice threshold, owned-process failure/cancel cleanup, and mapping/view ownership. The final 12-case native Windows matrix and 15 new unit cases passed. See [contract and validation](tools/performance/READINESS.md); broader regression-suite failures remain explicitly recorded there.
 
 #### F02. File open/move failures can retry forever (4 entry points)
 **Impact:** Missing files, permissions and permanent IO errors can hang config loading or installation indefinitely.
@@ -657,6 +658,48 @@ gameplay checks or production fixes were made. Evidence and per-run ranges:
 The diagnostic publisher, capture driver and extractor are documented in the
 [performance README](tools/performance/README.md#loader-startup-attribution).
 
+## Phase 1.1 implementation and validation
+
+`codex/fix-loader-readiness` fixes the initialization/resume contract without
+changing the native bootstrapper, mod interface or existing mapping offsets.
+`LoaderSetupTimeout` now triggers a still-loading notice. A newly created
+application remains suspended until ready or explicitly deferred; failure and
+cancellation stop that owned process. Injection into an already-running process
+only cancels its readiness wait. The WPF progress dialog runs work off the UI
+thread and was exercised through its normal completion and close/cancel paths.
+
+The corrected final Windows matrix passed **12/12** cases. Its owned 32-second
+mod stayed suspended beyond 30 seconds, completed, then ran the native fixture.
+Managed failure, process exit, missing bootstrapper, cancellation, old/new
+protocols, explicit deferred startup and both UI paths passed. A real asynchronous
+termination race found during validation was corrected; pending termination no
+longer turns a successful cancellation into an access-denied error. The runner
+left zero owned processes, profiles or local caches.
+
+New Windows tests passed **15/15**, including 2000 mapping probe/open/close cycles
+without forced GC. The existing regression groups were **not clean**: 59/60
+loader/IO tests passed; `LnlServerHost.LoadedModsCount` failed in the combined
+group, then passed alone. The local updater group crashed while snapshotting a
+dictionary on a watcher thread; its three tests passed separately. Watcher code
+is unchanged. Preserve those failures for the later watcher/test-lifetime work;
+isolated passes do not establish a clean combined run.
+
+The Linux baseline rerun completed **45 cases × five samples = 225 measurements**.
+Some other host/VM work overlapped, so these are a functional rerun rather than a
+controlled speed comparison. The fixed loader also completed the owned P3R/Femc
+22-mod workload under Proton/.NET 9.0.10 in **4424 ms**, with the following GC
+region measured separately at **40 ms**. The original owned loader path was
+restored afterward; mod gameplay was outside scope.
+
+Evidence: [sanitized baseline](tools/performance/baseline-readiness.json),
+[contract, limits and reproduction](tools/performance/READINESS.md), and
+[rendered still-loading dialog](tools/performance/screenshots/loader-still-loading.png).
+Limits include legacy loaders' lack of distinct failure reporting, no managed
+status for some pre-CLR/bootstrapper failures, synthetic rather than real DRM
+deferred-path coverage, and no x86 runtime matrix or real >30-second asset load.
+The next planned item is the narrow F04 installer/null-callback reliability fix,
+on a separate branch; the remaining Phase 1 order below is unchanged.
+
 ## Revised Phase 1 order
 
 Keep a separate branch per item. This is the Phase 1 severity/frequency order informed by the Linux and Windows baselines.
@@ -712,9 +755,9 @@ Not run / remaining measurements:
 - Wine first paint/DPI, opaque-window comparisons, selected-game interaction/configurator CanExecute, and external self-update/rollback.
 - Remote provider/download/publish tests; only the selected local Windows suite above ran.
 
-Next: use a separate branch for Phase 1.1's ready/failure/cancel/exit contract and mapping ownership.
-Its correctness exception allows it before the remaining performance traces. Keep progress/status
-changes compatible with the C++ bootstrapper and test delayed DRM initialization explicitly.
+Phase 1.1's ready/failure/cancel/exit contract and mapping ownership are implemented
+and validated as described above. Keep the noted regression failures and real DRM
+coverage limitation visible. Next use a separate branch for the narrow F04 fix.
 The default Wine prefix was not used or changed.
 
 Claude's latest execution-order section is authoritative for subsequent work: finish Phase 0, then
@@ -726,7 +769,7 @@ plan's upstream issue/PR references before each fix and avoid duplicating existi
 
 | Severity | Count | Top issue |
 |---|---:|---|
-| Critical | 2 | Unsuccessful initialization resumes the game; unbounded file retries |
+| Critical (original assessment) | 2 | F01 addressed in Phase 1.1; unbounded file retries remain |
 | High | 9 | Reproduced installer crash, refresh rebuild storm and repeated loader/startup work |
 | Medium | 10 | Conditional source findings; F21 remains an external-matcher follow-up candidate |
 | Low | 1 | Deployment/rendering hypotheses |
