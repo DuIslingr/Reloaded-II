@@ -1,0 +1,1231 @@
+{
+  "dpi96": {
+    "success": true,
+    "manifest": {
+      "sourceCommit": "01018f19337d2e69237159df626f1ec09380595d",
+      "sha256": "63adc084ad8f4506c4bca7520236607d6fa3e0786a9847bfae4044fbf81c52de",
+      "sourceHashes": {
+        "source/Reloaded.Mod.Performance.Windows/Program.cs": "e4e56e4f0402b8f54fefe3ea924ecc54a1a4ef68c92af0344a6b7ee8401f7d29",
+        "source/Reloaded.Mod.Performance.EndToEnd/Program.cs": "28194a04bf96d4607141fa20e17ebbbe346560a7f0baa16f07d23cc47eedb7ab",
+        "source/Reloaded.Mod.Performance.Fixtures/Slow/Mod.cs": "d66dcae979ae4478b235bb09fd35cde5d5b92c6c0a9756b8e17732cb58cfb87f",
+        "source/Reloaded.Mod.Performance.UiProbe/StartupHook.cs": "426af28149820b5c84ccbf583c03202e233e64b73a7e3007278e70240567c174",
+        "tools/performance/run-windows-remaining.ps1": "ba3b0f19482c5046e9de8b613193c671a00344ed84dbc596b2bfd57db0b0fa05"
+      },
+      "officialReleaseUrl": "https://github.com/Reloaded-Project/Reloaded-II/releases/download/1.31.0/Release.zip",
+      "officialReleaseSha256": "c893da3ba8596d9266826bd5ca8aacd25fe3b53d09314324ab65c7b618a05f8c",
+      "hooksVersion": "1.16.3",
+      "hooksSha256": "2b7c2e6118a3f1eb00a2e1e9105397b0d17a118a84596308c3a6a9ff3cb14b1b",
+      "vcSourceUrl": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+      "vcSha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b"
+    },
+    "rows": [],
+    "ui": [
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 1309.0922,
+            "value": {
+              "pid": 10072
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 2509.6379,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 2705.7913,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 2862.207,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 2962.0978,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 500,
+              "ActualHeight": 464.59999999999997,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 2971.5309,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 3251.5377,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 3455.3576,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 3471.664,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 3788.5408,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.9573252963660538
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 3791.364,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "normal",
+        "mods": 50,
+        "mainPageReached": true
+      },
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 58.3552,
+            "value": {
+              "pid": 6748
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 551.9232,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 684.3655,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 738.5048,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 798.5149,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 500,
+              "ActualHeight": 464.59999999999997,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 808.3772,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 905.5665,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 972.7171,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 988.4654,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 1306.0818,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.9802693291420225
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 1309.2322,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "unreachable-proxy",
+        "mods": 50,
+        "mainPageReached": true
+      },
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 58.6773,
+            "value": {
+              "pid": 1700
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 539.8194,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 726.9595,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 772.2576,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 792.9507,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 500,
+              "ActualHeight": 464.59999999999997,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 808.2976,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 879.8935,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 945.6204,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 961.9128,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 1340.1981,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.9828756767211865
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 1343.323,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "normal",
+        "mods": 200,
+        "mainPageReached": true
+      },
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 57.7594,
+            "value": {
+              "pid": 5852
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 533.977,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 679.9928,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 722.5053,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 775.4257,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 500,
+              "ActualHeight": 464.59999999999997,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 792.6609,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 863.256,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 925.2323,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 938.6996,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 1353.8445,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.9780580544560643
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 1357.331,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "unreachable-proxy",
+        "mods": 200,
+        "mainPageReached": true
+      },
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 97.838,
+            "value": {
+              "pid": 6952
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 583.3623,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 781.5473,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 824.9747,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 891.4516,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 500,
+              "ActualHeight": 464.59999999999997,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 900.8234,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 970.299,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 1032.5904,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 1052.5026,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 1420.7414,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.984784468308631
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 1424.6468,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "normal",
+        "mods": 500,
+        "mainPageReached": true
+      },
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 69.3049,
+            "value": {
+              "pid": 3112
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 546.305,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 733.1402,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 791.7257,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 834.7332,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 500,
+              "ActualHeight": 464.59999999999997,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 844.6035,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 933.6924,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 991.6725,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 1004.2045,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 1381.3116,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.9488415403896456
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 1384.9786,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "unreachable-proxy",
+        "mods": 500,
+        "mainPageReached": true
+      }
+    ],
+    "environment": {
+      "options": {
+        "completion": "ui-corrected96.json",
+        "samples": 5,
+        "sizes": [
+          50,
+          200,
+          500
+        ],
+        "modes": [
+          "ui"
+        ],
+        "uiTimeout": 90,
+        "smoke": false,
+        "dismissPrerequisites": true
+      },
+      "privateRuntime": "9.0.23",
+      "vcpus": 2,
+      "os": "Microsoft Windows NT 10.0.26200.0",
+      "memoryBytes": 4290015232
+    },
+    "allMainPagesReached": true,
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  },
+  "dpi144": {
+    "success": true,
+    "manifest": {
+      "sourceCommit": "01018f19337d2e69237159df626f1ec09380595d",
+      "sha256": "63adc084ad8f4506c4bca7520236607d6fa3e0786a9847bfae4044fbf81c52de",
+      "sourceHashes": {
+        "source/Reloaded.Mod.Performance.Windows/Program.cs": "e4e56e4f0402b8f54fefe3ea924ecc54a1a4ef68c92af0344a6b7ee8401f7d29",
+        "source/Reloaded.Mod.Performance.EndToEnd/Program.cs": "28194a04bf96d4607141fa20e17ebbbe346560a7f0baa16f07d23cc47eedb7ab",
+        "source/Reloaded.Mod.Performance.Fixtures/Slow/Mod.cs": "d66dcae979ae4478b235bb09fd35cde5d5b92c6c0a9756b8e17732cb58cfb87f",
+        "source/Reloaded.Mod.Performance.UiProbe/StartupHook.cs": "426af28149820b5c84ccbf583c03202e233e64b73a7e3007278e70240567c174",
+        "tools/performance/run-windows-remaining.ps1": "ba3b0f19482c5046e9de8b613193c671a00344ed84dbc596b2bfd57db0b0fa05"
+      },
+      "officialReleaseUrl": "https://github.com/Reloaded-Project/Reloaded-II/releases/download/1.31.0/Release.zip",
+      "officialReleaseSha256": "c893da3ba8596d9266826bd5ca8aacd25fe3b53d09314324ab65c7b618a05f8c",
+      "hooksVersion": "1.16.3",
+      "hooksSha256": "2b7c2e6118a3f1eb00a2e1e9105397b0d17a118a84596308c3a6a9ff3cb14b1b",
+      "vcSourceUrl": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+      "vcSha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b"
+    },
+    "rows": [],
+    "ui": [
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 566.5655,
+            "value": {
+              "pid": 9544
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 1828.9851,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 2033.8324,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 144,
+              "dpiY": 144
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 2212.4165,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 2315.4566,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 444,
+              "ActualHeight": 337.3333333333333,
+              "dpiX": 144,
+              "dpiY": 144
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 2338.3523,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 2644.6508,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 2818.3717,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 2827.0187,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 3175.2856,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.9975433501567433
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 3179.4394,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "normal",
+        "mods": 50,
+        "mainPageReached": true
+      },
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 86.8942,
+            "value": {
+              "pid": 9040
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 539.9877,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 657.6118,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 144,
+              "dpiY": 144
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 712.9283,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 783.6035,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 444,
+              "ActualHeight": 337.3333333333333,
+              "dpiX": 144,
+              "dpiY": 144
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 804.045,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 894.7783,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 973.4442,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 991.9852,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 1314.5366,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.946306617931512
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 1318.2388,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "unreachable-proxy",
+        "mods": 50,
+        "mainPageReached": true
+      }
+    ],
+    "environment": {
+      "options": {
+        "completion": "dpi150-corrected.json",
+        "samples": 5,
+        "sizes": [
+          50
+        ],
+        "modes": [
+          "ui"
+        ],
+        "uiTimeout": 45,
+        "smoke": true,
+        "dismissPrerequisites": true,
+        "requestedDesktopScale": 150
+      },
+      "privateRuntime": "9.0.23",
+      "vcpus": 2,
+      "os": "Microsoft Windows NT 10.0.26200.0",
+      "memoryBytes": 4290015232
+    },
+    "allMainPagesReached": true,
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  },
+  "blockedOutbound": {
+    "success": true,
+    "manifest": {
+      "sourceCommit": "01018f19337d2e69237159df626f1ec09380595d",
+      "sha256": "63adc084ad8f4506c4bca7520236607d6fa3e0786a9847bfae4044fbf81c52de",
+      "sourceHashes": {
+        "source/Reloaded.Mod.Performance.Windows/Program.cs": "e4e56e4f0402b8f54fefe3ea924ecc54a1a4ef68c92af0344a6b7ee8401f7d29",
+        "source/Reloaded.Mod.Performance.EndToEnd/Program.cs": "28194a04bf96d4607141fa20e17ebbbe346560a7f0baa16f07d23cc47eedb7ab",
+        "source/Reloaded.Mod.Performance.Fixtures/Slow/Mod.cs": "d66dcae979ae4478b235bb09fd35cde5d5b92c6c0a9756b8e17732cb58cfb87f",
+        "source/Reloaded.Mod.Performance.UiProbe/StartupHook.cs": "426af28149820b5c84ccbf583c03202e233e64b73a7e3007278e70240567c174",
+        "tools/performance/run-windows-remaining.ps1": "bc1f3b536402f7e2cb389e0a68a57dbbb790283c4e3c1b978eb279b0233090f2"
+      },
+      "officialReleaseUrl": "https://github.com/Reloaded-Project/Reloaded-II/releases/download/1.31.0/Release.zip",
+      "officialReleaseSha256": "c893da3ba8596d9266826bd5ca8aacd25fe3b53d09314324ab65c7b618a05f8c",
+      "hooksVersion": "1.16.3",
+      "hooksSha256": "2b7c2e6118a3f1eb00a2e1e9105397b0d17a118a84596308c3a6a9ff3cb14b1b",
+      "vcSourceUrl": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+      "vcSha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b"
+    },
+    "rows": [],
+    "ui": [
+      {
+        "exitCode": 0,
+        "events": [
+          {
+            "kind": "startupHook",
+            "processMs": 565.7831,
+            "value": {
+              "pid": 9344
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 1797.8027,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 2281.0634,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.MainWindow",
+              "Title": "Reloaded II",
+              "ActualWidth": 700,
+              "ActualHeight": 500,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "windowLoaded",
+            "processMs": 2382.2462,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements"
+            }
+          },
+          {
+            "kind": "contentRendered",
+            "processMs": 2469.233,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog",
+              "Title": "Missing Requirements",
+              "ActualWidth": 500,
+              "ActualHeight": 464.59999999999997,
+              "dpiX": 96,
+              "dpiY": 96
+            }
+          },
+          {
+            "kind": "prerequisiteWarningDismissed",
+            "processMs": 2479.2203,
+            "value": {
+              "name": "Reloaded.Mod.Launcher.Pages.Dialogs.MissingCoreDependencyDialog"
+            }
+          },
+          {
+            "kind": "pageChanged",
+            "processMs": 2754.7376,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageLoaded",
+            "processMs": 2917.595,
+            "value": {
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          },
+          {
+            "kind": "basePageRequestedContextIdle",
+            "processMs": 2961.4532,
+            "value": {
+              "page": "Base"
+            }
+          },
+          {
+            "kind": "basePageAnimationFinished",
+            "processMs": 3228.2036,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 0.9904800720868084
+            }
+          },
+          {
+            "kind": "basePageReady",
+            "processMs": 3230.6073,
+            "value": {
+              "IsVisible": true,
+              "Opacity": 1,
+              "ActualWidth": 690,
+              "ActualHeight": 458
+            }
+          }
+        ],
+        "dismissPrerequisites": true,
+        "network": "blocked-outbound",
+        "mods": 50,
+        "mainPageReached": true
+      }
+    ],
+    "environment": {
+      "options": {
+        "completion": "blocked-outbound-3.json",
+        "samples": 5,
+        "sizes": [
+          50
+        ],
+        "modes": [
+          "ui"
+        ],
+        "uiTimeout": 40,
+        "smoke": true,
+        "dismissPrerequisites": true,
+        "networks": [
+          "blocked-outbound"
+        ],
+        "requestedDesktopScale": 100
+      },
+      "privateRuntime": "9.0.23",
+      "vcpus": 2,
+      "os": "Microsoft Windows NT 10.0.26200.0",
+      "memoryBytes": 4290015232
+    },
+    "outboundBlock": {
+      "action": "Block",
+      "program": "C:\\Users\\duislingr\\AppData\\Local\\Temp\\reloaded-phase0-3c06f59b38274ebcab6bb7eebe7ea191\\bin\\official\\Reloaded-II.exe",
+      "validatedInActiveStore": true,
+      "profiles": [
+        {
+          "Name": "Domain",
+          "Enabled": 1
+        },
+        {
+          "Name": "Private",
+          "Enabled": 1
+        },
+        {
+          "Name": "Public",
+          "Enabled": 1
+        }
+      ],
+      "ruleName": "ReloadedPhase0-ca2af0130d994508a2b100d98b82d9b8",
+      "enabled": "True"
+    },
+    "allMainPagesReached": true,
+    "firewallRulesRemoved": true,
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  },
+  "outboundSetupAttempts": [
+    {
+      "success": false,
+      "manifest": {
+        "sourceCommit": "01018f19337d2e69237159df626f1ec09380595d",
+        "sha256": "63adc084ad8f4506c4bca7520236607d6fa3e0786a9847bfae4044fbf81c52de",
+        "sourceHashes": {
+          "source/Reloaded.Mod.Performance.Windows/Program.cs": "e4e56e4f0402b8f54fefe3ea924ecc54a1a4ef68c92af0344a6b7ee8401f7d29",
+          "source/Reloaded.Mod.Performance.EndToEnd/Program.cs": "28194a04bf96d4607141fa20e17ebbbe346560a7f0baa16f07d23cc47eedb7ab",
+          "source/Reloaded.Mod.Performance.Fixtures/Slow/Mod.cs": "d66dcae979ae4478b235bb09fd35cde5d5b92c6c0a9756b8e17732cb58cfb87f",
+          "source/Reloaded.Mod.Performance.UiProbe/StartupHook.cs": "426af28149820b5c84ccbf583c03202e233e64b73a7e3007278e70240567c174",
+          "tools/performance/run-windows-remaining.ps1": "3d48312e05ae27e9e9e7cc53a04192683950b51be6edb671a4bf069dbfdfa137"
+        },
+        "officialReleaseUrl": "https://github.com/Reloaded-Project/Reloaded-II/releases/download/1.31.0/Release.zip",
+        "officialReleaseSha256": "c893da3ba8596d9266826bd5ca8aacd25fe3b53d09314324ab65c7b618a05f8c",
+        "hooksVersion": "1.16.3",
+        "hooksSha256": "2b7c2e6118a3f1eb00a2e1e9105397b0d17a118a84596308c3a6a9ff3cb14b1b",
+        "vcSourceUrl": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+        "vcSha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b"
+      },
+      "rows": [],
+      "ui": [],
+      "environment": {
+        "options": {
+          "completion": "blocked-outbound.json",
+          "samples": 5,
+          "sizes": [
+            50
+          ],
+          "modes": [
+            "ui"
+          ],
+          "uiTimeout": 40,
+          "smoke": true,
+          "dismissPrerequisites": true,
+          "networks": [
+            "blocked-outbound"
+          ],
+          "requestedDesktopScale": 100
+        },
+        "privateRuntime": "9.0.23",
+        "vcpus": 2,
+        "os": "Microsoft Windows NT 10.0.26200.0",
+        "memoryBytes": 4290015232
+      },
+      "error": "Process-blocking rule was not enabled.",
+      "scriptStack": "at <ScriptBlock>, \\\\tsclient\\reloaded-perf\\run-windows-remaining.ps1: line 131\r\nat <ScriptBlock>, <No file>: line 1",
+      "firewallRulesRemoved": true,
+      "profileAbsentAfter": true,
+      "localCacheAbsentAfter": true
+    },
+    {
+      "success": false,
+      "manifest": {
+        "sourceCommit": "01018f19337d2e69237159df626f1ec09380595d",
+        "sha256": "63adc084ad8f4506c4bca7520236607d6fa3e0786a9847bfae4044fbf81c52de",
+        "sourceHashes": {
+          "source/Reloaded.Mod.Performance.Windows/Program.cs": "e4e56e4f0402b8f54fefe3ea924ecc54a1a4ef68c92af0344a6b7ee8401f7d29",
+          "source/Reloaded.Mod.Performance.EndToEnd/Program.cs": "28194a04bf96d4607141fa20e17ebbbe346560a7f0baa16f07d23cc47eedb7ab",
+          "source/Reloaded.Mod.Performance.Fixtures/Slow/Mod.cs": "d66dcae979ae4478b235bb09fd35cde5d5b92c6c0a9756b8e17732cb58cfb87f",
+          "source/Reloaded.Mod.Performance.UiProbe/StartupHook.cs": "426af28149820b5c84ccbf583c03202e233e64b73a7e3007278e70240567c174",
+          "tools/performance/run-windows-remaining.ps1": "84ae945023a43f9226cca52e2fdd4c804c393335c22035d75e1b3a24ea03136f"
+        },
+        "officialReleaseUrl": "https://github.com/Reloaded-Project/Reloaded-II/releases/download/1.31.0/Release.zip",
+        "officialReleaseSha256": "c893da3ba8596d9266826bd5ca8aacd25fe3b53d09314324ab65c7b618a05f8c",
+        "hooksVersion": "1.16.3",
+        "hooksSha256": "2b7c2e6118a3f1eb00a2e1e9105397b0d17a118a84596308c3a6a9ff3cb14b1b",
+        "vcSourceUrl": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+        "vcSha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b"
+      },
+      "rows": [],
+      "ui": [],
+      "environment": {
+        "options": {
+          "completion": "blocked-outbound-2.json",
+          "samples": 5,
+          "sizes": [
+            50
+          ],
+          "modes": [
+            "ui"
+          ],
+          "uiTimeout": 40,
+          "smoke": true,
+          "dismissPrerequisites": true,
+          "networks": [
+            "blocked-outbound"
+          ],
+          "requestedDesktopScale": 100
+        },
+        "privateRuntime": "9.0.23",
+        "vcpus": 2,
+        "os": "Microsoft Windows NT 10.0.26200.0",
+        "memoryBytes": 4290015232
+      },
+      "error": "Process-blocking rule was not enabled in ActiveStore.",
+      "scriptStack": "at <ScriptBlock>, \\\\tsclient\\reloaded-perf\\run-windows-remaining.ps1: line 132\r\nat <ScriptBlock>, <No file>: line 1",
+      "firewallRulesRemoved": true,
+      "profileAbsentAfter": true,
+      "localCacheAbsentAfter": true
+    }
+  ],
+  "firewallDiagnostic": {
+    "success": true,
+    "program": "C:\\Users\\duislingr\\AppData\\Local\\Temp\\ReloadedPhase0-f670d1889cd04e92853c1dc7b2b88650\\ReloadedFirewallFixture.exe",
+    "exists": true,
+    "created": [
+      {
+        "Name": "ReloadedPhase0-f670d1889cd04e92853c1dc7b2b88650",
+        "Enabled": 1,
+        "Action": 4
+      }
+    ],
+    "active": [
+      {
+        "Name": "ReloadedPhase0-f670d1889cd04e92853c1dc7b2b88650",
+        "Enabled": 1,
+        "Action": 4
+      }
+    ],
+    "netshShow": "\r\nRule Name:                            ReloadedPhase0-f670d1889cd04e92853c1dc7b2b88650\r\n----------------------------------------------------------------------\r\nEnabled:                              Yes\r\nDirection:                            Out\r\nProfiles:                             Domain,Private,Public\r\nGrouping:                             \r\nLocalIP:                              Any\r\nRemoteIP:                             Any\r\nProtocol:                             Any\r\nEdge traversal:                       No\r\nProgram:                              C:\\Users\\duislingr\\AppData\\Local\\Temp\\ReloadedPhase0-f670d1889cd04e92853c1dc7b2b88650\\ReloadedFirewallFixture.exe\r\nInterfaceTypes:                       Any\r\nSecurity:                             NotRequired\r\nRule source:                          Local Setting\r\nAction:                               Block\r\nOk.\r\n\r\n",
+    "netshExit": 0,
+    "remove": "\r\nDeleted 1 rule(s).\r\nOk.\r\n\r\n",
+    "removeExit": 0
+  },
+  "finalCleanup": {
+    "success": true,
+    "roamingProfileAbsent": true,
+    "localCacheAbsent": true,
+    "systemDotnetAbsent": true,
+    "phase0ScratchCount": 0,
+    "unitScratchCount": 0,
+    "harnessProcessCount": 0,
+    "associationKeysPresent": [],
+    "systemVcDllsPresent": [],
+    "ownedFirewallRuleCount": 0,
+    "userModsVariable": null
+  }
+}

@@ -14,7 +14,10 @@ parser.add_argument("--share", type=pathlib.Path, required=True)
 parser.add_argument("--script", required=True, help="PowerShell filename inside the shared test folder")
 parser.add_argument("--completion", default="completed.json")
 parser.add_argument("--timeout", type=int, default=300)
+parser.add_argument("--desktop-scale", type=int, help="Negotiate RDP desktop scale (100–500 percent); verify actual DPI in the guest")
 args = parser.parse_args()
+if args.desktop_scale is not None and not 100 <= args.desktop_scale <= 500:
+    parser.error("Desktop scale must be between 100 and 500")
 share = args.share.resolve()
 if pathlib.Path(args.script).name != args.script or not (share / args.script).is_file():
     parser.error("Script must be a filename in the test share")
@@ -31,6 +34,8 @@ rdp_args = [
     "/app:program:C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe,cmd:"
     + "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + encoded,
 ]
+if args.desktop_scale is not None:
+    rdp_args.append("/scale-desktop:" + str(args.desktop_scale))
 # Credentials go through stdin, not the process command line or a stored argument file.
 with (share / (args.script + ".rdp.log")).open("w") as log:
     process = subprocess.Popen(["xvfb-run", "-a", "xfreerdp3", "/args-from:stdin"],

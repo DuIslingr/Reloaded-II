@@ -99,7 +99,7 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Impact:** The injector catches a timed-out wait and returns, then Start resumes the game; loader errors can also be followed by an initialized flag.
 **Files:** source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationInjector.cs:68, source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationInjector.cs:85, source/Reloaded.Mod.Launcher.Lib/Utility/ApplicationLauncher.cs:83, source/Reloaded.Mod.Loader/EntryPoint.cs:44, source/Reloaded.Mod.Loader/EntryPoint.cs:81.
 **Fix:** Separate ready/failure/cancel/exit outcomes; wait beyond the notice threshold, expose progress and explicit cancel policy, and resume only under that policy.
-**Startup:** Every injected launch. Source-confirmed; no >30-second game reproduction yet.
+**Startup:** Every injected launch. Reproduced on Windows with the official 1.31.0 bootstrapper/loader and an owned native HelloWorld fixture: a mod's 32-second Start was still incomplete when the 30-second timeout was acknowledged and the native process ran/exited. This is a synthetic reproduction, not a real game's asset workload.
 **Caveat:** An infinite wait alone is insufficient: SetupLoader catches failures, and the DRM-delay path intentionally defers mod loading. Preserve that behavior and version any shared status change compatibly with the bootstrapper.
 
 #### F02. File open/move failures can retry forever (4 entry points)
@@ -247,7 +247,7 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Files:** source/Publish.ps1:65, source/Publish.ps1:72, source/Reloaded.Mod.Loader/Reloaded.Mod.Loader.csproj:9, source/Reloaded.Mod.Launcher/App.xaml.cs:82.
 **Fix:** Separately compare matched R2R publishes and opaque/DPI-aware windows under Windows/Wine; inventory mod desktop-framework requirements before changing them.
 **Startup:** Launcher render/startup and loader hosting.
-**Caveat:** No first-paint trace, DPI screenshot, JIT count or supported-framework migration assessment was performed. Do not infer “100 assemblies JIT” or guaranteed faster opaque windows from the source alone.
+**Caveat:** Native Windows WPF event timings, 96/144-DPI captures, and matched loader IL/R2R publishes are now recorded below. Wine rendering, opaque-window comparisons, JIT counts and supported-framework migration remain unmeasured. Do not infer “100 assemblies JIT” or guaranteed faster opaque windows from the source alone.
 
 ## Linux shared-code baseline
 
@@ -396,9 +396,126 @@ absence after the suite. A separate post-run cleanup inventory confirmed zero ow
 processes, no Reloaded profile and no installed system .NET runtime; it is retained in the raw results. Harness source hashes match the executed bundle; the raw
 results identify the production-source parent commit and instrumentation hashes separately.
 
+## Further native Windows validation (2026-12-08)
+
+Raw results: [matched publishes and official injected startup](tools/performance/baseline-windows-remaining.json),
+[selected existing tests and isolated reruns](tools/performance/baseline-windows-unit.json).
+Same WinBoat Windows 11 build 26200, two vCPUs and 4 GiB VM allocation; private Core/Desktop runtime
+9.0.23, local NTFS scratch. No production source changes or system-wide runtime installations.
+The official [1.31.0 release](https://github.com/Reloaded-Project/Reloaded-II/releases/tag/1.31.0)
+ZIP SHA256 is `c893da3ba8596d9266826bd5ca8aacd25fe3b53d09314324ab65c7b618a05f8c`.
+Input bundle/source hashes and Hooks 1.16.3/VC source provenance are retained in the raw manifest.
+
+### Matched loader IL versus ReadyToRun
+
+Both full publishes use the production RobustILLink settings, win-x64, and the same runtime and host.
+Only PublishReadyToRun differs. Managed-native headers verify RTR code is present in the R2R publish
+and the official loader, and absent in the IL variant; actual native/JIT method usage was not traced.
+Five fresh processes per variant/case, one discarded child, alternating variant order: **90 recorded samples**.
+Metadata fixtures, with 20% export mods in mixed cases; fixture DLLs remain IL in both treatments.
+Timed work is Loader.LoadForCurrentProcess, excluding injection, EntryPoint and real asset processing.
+
+| Mods | Case | IL median [min–max], ms | R2R median [min–max], ms |
+|---:|---|---:|---:|
+| 50 | loader-assets | 38.599 [38.167–54.953] | 30.677 [30.318–35.033] |
+| 50 | loader-mixed-cached | 344.894 [319.834–396.226] | 319.236 [310.194–369.054] |
+| 50 | loader-mixed-fresh | 379.512 [371.007–391.044] | 358.006 [351.140–370.855] |
+| 200 | loader-assets | 63.106 [58.650–67.481] | 51.440 [50.312–55.307] |
+| 200 | loader-mixed-cached | 1161.267 [1144.199–1183.244] | 1160.966 [1155.935–1166.361] |
+| 200 | loader-mixed-fresh | 1457.840 [1371.111–1903.413] | 1374.629 [1342.341–1574.937] |
+| 500 | loader-assets | 113.312 [110.598–120.657] | 96.517 [94.959–104.262] |
+| 500 | loader-mixed-cached | 2832.401 [2794.310–3005.356] | 2861.152 [2681.495–2948.396] |
+| 500 | loader-mixed-fresh | 3485.727 [3373.890–3516.758] | 3479.146 [3359.642–3544.354] |
+
+The assets-only cases improve by roughly 8–17 ms. At 500 mixed mods, cached medians are 2832/2861 ms
+and fresh medians 3486/3479 ms, with overlapping ranges. This does not support treating R2R alone as
+an answer to large-mod startup. Both variants still observe 400 plain and 201 export assembly loads
+at N=500; changing the publish does not eliminate the repeated export-loading path.
+
+### Official bootstrapper and timeout behavior
+
+The official native bootstrapper successfully hosted the private runtime, loaded the real Hooks mod,
+and entered the synthetic slow mod's Start. The primary thread was observed suspended at 52.8 ms.
+The injector's timeout UI was recorded at **30253.2 ms** and automatically acknowledged by the harness;
+the native fixture then printed **Hello World!** and was observed exited at **30255.5 ms**. The 32-second
+Start had begun but its completion marker was absent, and the initialized mapping flag was never seen.
+
+This reproduces F01 through the real create-suspended/injection/bootstrapper path. It also establishes
+that the timeout error dialog can hold the game suspended until acknowledgment. Do not describe the
+resume as unconditional at exactly 30 seconds in an unattended GUI. The fixture exits between 16 ms
+polls, so `resumedAtMs=null` and `resumedBeforeCompletion=false` mean no running-thread state was sampled;
+`exitedBeforeCompletion`, stdout, the timeout callback and loader log supply the evidence. This is
+not a measurement of Femc's assets, the ASI/DRM path, or a proposed fix's cancel/failure policy.
+
+### Existing loader, configuration and updater tests
+
+The selected existing suite ran on .NET 9.0.23 using Microsoft TestPlatform 17.11.1:
+- Loader/IO/native-configuration group: **59 passed, 1 failed** (60 total).
+- Local updater group: **3 passed**, including applying the supplied local package and checking its version.
+- The failed `LnlServerHost.LoadMod` test passed **three of three** isolated fresh-process reruns
+  (178–257 ms test durations). The original failure waited 20 seconds, then found no matching loaded mod.
+
+Keep the combined-run failure visible. It is consistent with a timing/order-sensitive test or product
+interaction; the cause is unproven. The fixture does not dispose its client/server, which is a source
+lead, not a demonstrated cause. Passing local package updates does not validate the external self-updater,
+remote providers, cancellation, rollback, or the user's failed-update scenario. Remote provider and
+publish/download tests were deliberately outside this local suite.
+
+The test build passed with eight existing warnings and no errors after setting a workspace-local
+RELOADEDIIMODS output property. Before that correction, an unset property directed Server-mod output
+at `/Reloaded.Utils.Server` and the build was denied. Initial launch-probe collection also failed on
+reading a discovered process's exit code and then an actively written log; both harness issues were
+corrected before retaining the successful reproduction. No production workaround was applied.
+
+### WPF startup, transitions and display scaling
+
+Corrected raw results: [baseline-windows-ui.json](tools/performance/baseline-windows-ui.json).
+The untouched official launcher ran with a startup observation hook, an owned configuration containing
+N synthetic mods plus the real Hooks mod, and a private runtime. Its system-prerequisite warning was
+recorded and closed normally; no Download action ran. The first smoke left that warning open and
+correctly did not reach the main page within 40 seconds.
+
+| DPI | Synthetic mods | Network condition | First MainWindow ContentRendered, ms | BasePage transition complete + idle, ms |
+|---:|---:|---|---:|---:|
+| 96 | 50 | normal | 2705.8 | 3791.4 |
+| 96 | 50 | unreachable-proxy | 684.4 | 1309.2 |
+| 96 | 200 | normal | 772.3 | 1343.3 |
+| 96 | 200 | unreachable-proxy | 680.0 | 1357.3 |
+| 96 | 500 | normal | 781.5 | 1424.6 |
+| 96 | 500 | unreachable-proxy | 733.1 | 1385.0 |
+| 144 | 50 | normal | 2033.8 | 3179.4 |
+| 144 | 50 | unreachable-proxy | 657.6 | 1318.2 |
+
+These are single observations in sequential runs. Cache/profile/VM scheduling differences are not
+controlled well enough to compare network-condition speed or derive mod-count scaling. The Base page
+shows Settings; an interactive selected-game mod list was not driven here. The earlier full run used
+a Base model-notification ContextIdle callback; inspecting its screenshot showed the splash still
+visible. That milestone and its `allMainPagesReached` field are superseded by the corrected hook,
+which waits for BasePage's actual AnimateInFinished event and then ContextIdle. The initial raw data
+is retained with this caveat; its loader benchmarks and injection proof are unaffected.
+
+The 150% RDP request produced actual WPF **144 DPI** and 1050×750-pixel captures for a 700×500-DIP
+window, versus 700×500 pixels at 96 DPI. Captures show readable scaling on native Windows and
+horizontally clipped settings buttons at the minimum window size. They do not establish Wine/Proton
+behavior, multi-monitor transitions, physical scanout latency or the benefit of an opaque window.
+First-window capture occurs after its render-event timestamp and can perturb subsequent milestones.
+
+A separate 50-mod startup used an enabled outbound Block rule scoped to the temporary launcher
+executable, verified in Windows Firewall's ActiveStore with all profiles enabled. MainWindow's
+ContentRendered occurred at **2281.1 ms**; the completed BasePage milestone occurred at **3230.6 ms**.
+The exact rule was removed afterward. This exercises process-specific blocking rather than a failed
+proxy or disconnected adapter; it does not prove that every background request had finished, or
+explain the upstream network-freeze reports. Two earlier setup attempts stopped before launching
+because rule validation failed. A diagnostic with an existing fixture at a canonical long path
+established an active rule; the launcher case then passed using that path form. Their failures and
+cleanup results remain in the raw data.
+
+Rendered examples: [96 DPI](tools/performance/screenshots/winboat-settings-96dpi.png),
+[144 DPI](tools/performance/screenshots/winboat-settings-144dpi.png).
+
 ## Revised Phase 1 order
 
-Keep a separate branch per item. This is a provisional severity/frequency order, with Windows timings still pending.
+Keep a separate branch per item. This is the Phase 1 severity/frequency order informed by the Linux and Windows baselines.
 
 | Order | Plan item | Evidence / acceptance gate |
 |---:|---|---|
@@ -424,31 +541,44 @@ remain separate design projects; their time estimates and rollback behavior have
 
 ## Validation and resume state
 
-Passed:
+Completed checks:
 - Linux Release x64 harness build and original 45 cases × five measured samples.
 - Native Windows self-contained test publishes, with existing NU1603/unsupported-TFM warnings and no errors on the corrected build.
 - Corrected Windows smoke: all 13 cases, actual mod Start validation and list rebuild counts.
 - Windows full suite: all 66 cases × five measured samples, plus one discarded process per case.
-- Windows mapped-handle and null-callback installer probes; no downloads or runtime installers ran.
-- Executed harness source hashes verified against the saved results; production source remains unchanged.
-- Post-run guest cleanup verified: no test processes, owned scratch directories, Reloaded profile or system .NET installation.
+- Matched trimmed loader IL/R2R publishes: 18 rows × five measured samples, with validated counts/medians.
+- Official bootstrapper/EntryPoint + synthetic 32-second mod startup: timeout resumes/exits before completion after error acknowledgment.
+- Corrected GUI transition probes: six normal/proxy cases at 96 DPI, two at 144 DPI, and one scoped outbound-block case reached BasePage after its entry animation, with rendered captures inspected.
+- Selected existing Windows tests: 62/63 initially passed; the one failed loopback LoadMod test passed 3/3 isolated reruns. This is not a clean combined-suite pass.
+- Windows mapped-handle and null-callback installer probes; those probes did not download or install runtimes.
+- Corrected UI/launch fixture and runner source hashes verified against the executed outbound-test manifest; earlier instrumentation is retained with its caveats. Production source remains unchanged.
+- Final guest inventory verified: zero owned processes/scratch directories/firewall rules, absent roaming/local profiles and association keys, null user RELOADEDIIMODS, and no system .NET/VC DLL installation. Raw inventory is retained in baseline-windows-ui.json.
 
 Failed checks, corrected or superseded:
 - Before reboot, Docker failed NAT rule initialization. After reboot, Docker/WinBoat inventory and authenticated Windows execution succeeded.
 - Initial new test-host compilation missed System.IO imports and an IoC alias; corrected before successful builds.
 - First Windows smoke failed because the test host duplicated IoC's LoaderConfig registration. The harness was corrected; the next smoke and full suite passed.
 - The prior sandbox-only systemd bus check needed approved outside-sandbox execution.
+- Initial launch-probe exit-code/log sharing collection, premature GUI readiness milestone and outbound-rule setup checks were corrected; superseded raw UI fields are explicitly labeled.
+- The combined-run loopback LoadMod failure remains unresolved despite three isolated passes.
 
 Not run / remaining measurements:
-- Bootstrapper/EntryPoint, create-suspended/injection behavior, DRM/ASI paths, and a real >30-second game/mod workload.
-- Matched shipping-loader ReadyToRun timings and actual mod asset work.
-- Windows/Wine first paint, offline startup, UI/DPI screenshots, configurator CanExecute and real update/rollback.
-- Existing general Windows test suite: its TestEnvironmoent rewrites Paths.LoaderConfigPath and must use an isolated profile.
+- DRM/ASI paths, process exit/failure/cancel contracts for the future fix, and a real >30-second game/mod asset workload.
+- Actual mod asset work and native/JIT usage tracing; the matched loader-publish timing is complete.
+- Wine first paint/DPI, opaque-window comparisons, selected-game interaction/configurator CanExecute, and external self-update/rollback.
+- Remote provider/download/publish tests; only the selected local Windows suite above ran.
 
 Next: use a separate branch for Phase 1.1's ready/failure/cancel/exit contract and mapping ownership.
 Its correctness exception allows it before the remaining performance traces. Keep progress/status
 changes compatible with the C++ bootstrapper and test delayed DRM initialization explicitly.
 The default Wine prefix was not used or changed.
+
+Claude's latest execution-order section is authoritative for subsequent work: finish Phase 0, then
+Phase 1 (including deletion safety in Launcher.Lib and only cheap WPF DPI/rendering relief), library
+fixes, .NET migration, updater redesign, and the platform layer/custom-configurator helpers. The
+Avalonia UI rewrite comes last. Re-run the relevant baselines after each preceding step. Preserve
+existing mod compatibility and verify runtime support dates before selecting a migration target. Check the
+plan's upstream issue/PR references before each fix and avoid duplicating existing contributions.
 
 | Severity | Count | Top issue |
 |---|---:|---|

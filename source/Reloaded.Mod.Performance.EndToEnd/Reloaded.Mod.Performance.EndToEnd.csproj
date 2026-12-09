@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Reloaded.Mod.Performance.Windows/Reloaded.Mod.Performance.Windows.csproj" />
+    <ProjectReference Include="../Reloaded.Mod.Performance.Fixtures/Slow/Slow.csproj" />
+  </ItemGroup>
+</Project>

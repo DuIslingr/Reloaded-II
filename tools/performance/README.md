@@ -130,3 +130,99 @@ and deletes only that owned profile afterward; the driver also verifies absence 
 Guest test memory is bounded by WinBoat's existing 4G allocation. It leaves existing VM data alone.
 The 512-probe mapping diagnostic records handle counts before polling, after polling and after
 finalization; its forced collections are diagnostic-only and outside all performance samples.
+
+## Remaining native Windows tests
+
+`Reloaded.Mod.Performance.EndToEnd` invokes the production `ApplicationLauncher` against a uniquely
+named copy of the repository's `HelloWorld64.exe`. It uses the official 1.31.0 bootstrapper/loader,
+the official Hooks mod 1.16.3, and a fixture whose Start sleeps for 32 seconds. The driver's error
+callback acknowledges the timeout dialog automatically. Its thread-state observations distinguish
+a sampled resume from an exit before completion; a short-lived target can exit between polls.
+`nativeOutput` records the fixture's stdout separately from the driver's result line. This is a
+synthetic correctness test, not a game or a real asset-loading benchmark.
+
+`Reloaded.Mod.Performance.UiProbe` is an optional DOTNET_STARTUP_HOOKS observer for the official WPF
+launcher. It records process-start-to-ContentRendered, the Base page's completed entry animation
+followed by ContextIdle, and
+WPF visual captures with their actual DPI. These are instrumented WPF milestones, not a physical
+display scanout measurement. Capturing the first window happens after its render timestamp and can
+affect later milestones. Each UI case is a single observation, not a five-sample benchmark.
+
+The guest has no system-wide .NET/VC installation. Tests use a private .NET 9.0.23 Core/Desktop layout
+and app-local VC DLLs. The untouched launcher detects missing installed prerequisites. A run prepared
+with `--dismiss-prerequisites` records the warning, captures it, then closes it through its normal
+close action. It never presses Download. Those results describe startup with an acknowledged warning,
+not startup with all system prerequisites installed. `unreachable-proxy` sets HTTP(S)_PROXY to local
+port 9; it does not disconnect the VM or prove every network API honors the proxy.
+
+The remaining-test preparer bundles these pre-staged inputs under `artifacts/performance/windows-remaining`:
+
+| Directory | Input |
+|---|---|
+| windows-fd, end-to-end-fd | Framework-dependent net9 Windows test-host publishes |
+| loader-il-shipping, loader-r2r | Matched full loader publishes with the same RobustILLink settings |
+| official/release | Official Reloaded-II 1.31.0 Release.zip, extracted |
+| hooks | Official Reloaded.SharedLib.Hooks 1.16.3 mod, extracted |
+| dotnet | Private win-x64 .NET Core/Desktop 9.0.23 layout, hostfxr and dotnet.exe |
+| app-local-vc | VC x64 runtime DLLs extracted from Microsoft's redistributable |
+
+Build the UI probe as Release x64. Publish the loader variants with `Platform=AnyCPU` and
+`PlatformTarget=x64`, `-r win-x64 --self-contained false`, changing only `PublishReadyToRun=true/false`.
+This avoids the loader's existing x64 post-build target forwarding a win-x64 RID into its x86 build.
+Keep both complete publish directories; overlaying only the main DLL would compare different trimming
+and dependency states. The official loader and the R2R variant have a nonzero managed native header
+with the RTR signature; the IL variant does not. The fixture DLLs remain IL in both cases.
+
+```sh
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/prepare-windows-remaining.py --smoke
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/winboat.py --share artifacts/performance/windows-remaining --script run-windows-remaining.ps1 --completion remaining-smoke.json --timeout 420
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/prepare-windows-remaining.py --dismiss-prerequisites
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/winboat.py --share artifacts/performance/windows-remaining --script run-windows-remaining.ps1 --completion remaining-full.json --timeout 1500
+```
+
+The full R2R comparison uses metadata fixtures at 50/200/500 mods, assets/cached/fresh loader cases,
+five fresh child processes per variant plus one discarded child, and alternating variant order.
+It measures Loader.LoadForCurrentProcess in the host, not injected EntryPoint or mod asset processing.
+`success` means the driver completed; check `timeoutCliffObserved`, `allMainPagesReached`, and each
+individual result as well. The script backs up/restores the launcher's three HKCU association keys
+and RELOADEDIIMODS, and removes only its marked profiles, scratch tree and owned target processes.
+
+Use `--modes ui --completion ui-corrected96.json` to run only the GUI matrix. The raw initial full run's
+`mainPageContextIdle` event was a premature model-notification milestone; it could still show the splash.
+The corrected `basePageReady` event follows the actual BasePage entry-animation completion. The
+checked-in `baseline-windows-ui.json` supersedes those initial UI readiness fields.
+
+For a scoped outbound-blocking case, set `networks` to `["blocked-outbound"]` in the prepared options.
+The runner requires enabled firewall profiles, creates a uniquely named outbound rule for the temporary
+official launcher executable, verifies it in ActiveStore using typed Enabled/Action queries, and removes
+that exact rule in finally. This exercises process-specific blocking, not a disconnected VM adapter.
+See Microsoft's [Get-NetFirewallRule documentation](https://learn.microsoft.com/en-us/powershell/module/netsecurity/get-netfirewallrule)
+for the ActiveStore and query filters. The driver reports rule removal separately from GUI success.
+
+## Existing Windows unit tests
+
+The unit runner stages `source/Output/Tests`, Microsoft's TestPlatform 17.11.1 NuGet distribution,
+the private runtime above, and app-local VC DLLs. Build the existing tests with the task-local output
+property below; otherwise the Server mod's unset RELOADEDIIMODS property points at a filesystem root.
+Run this build from `source`:
+
+```sh
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G dotnet build Reloaded.Mod.Loader.Tests/Reloaded.Mod.Loader.Tests.csproj -c Release -p:EnableWindowsTargeting=true -p:Platform=AnyCPU -p:PlatformTarget=x64 -p:GeneratePackageOnBuild=false -p:RELOADEDIIMODS=/home/duislingr/Github/Reloaded-II/artifacts/performance/windows-unitmods
+```
+
+From the repository root:
+
+```sh
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/prepare-windows-unit.py
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/winboat.py --share artifacts/performance/windows-unit --script run-windows-unit.ps1 --completion unit-results.json --timeout 600
+```
+
+It selects the existing loader/IO/native-configuration tests and three local updater tests. Remote
+provider/download/publish tests are excluded. Each group runs in a fresh VSTest process and saves
+its TRX and console log. `unit-options.json` can select narrower named filters and an unused completion
+filename for a rerun. The checked-in `baseline-windows-unit.json` retains the initial failure as well
+as three isolated reruns; the passing reruns do not erase the combined-run failure.
+
+Run guest suites sequentially: they use the same temporary profile location. The RDP wrapper's
+`--desktop-scale 150` option requests session scaling without editing DPI registry settings; always
+read the observed WPF DPI before claiming that a scaling test succeeded.

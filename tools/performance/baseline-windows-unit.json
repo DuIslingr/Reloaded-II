@@ -1,0 +1,67 @@
+{
+  "scope": "Selected existing loader, IO, native configuration and local updater tests; remote update providers excluded.",
+  "initial": {
+    "success": false,
+    "groups": [
+      {
+        "stdout": "VSTest version 17.11.1 (x64)\r\n\r\nStarting test execution, please wait...\r\nA total of 0 test files matched the specified pattern.\r\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.4.5+1caef2f33e (64-bit .NET 9.0.23)\r\n[xUnit.net 00:00:24.58]   Discovering: Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:24.60]   Discovered:  Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:24.61]   Starting:    Reloaded.Mod.Loader.Tests\r\n  Passed Reloaded.Mod.Loader.Tests.IO.LoaderConfigReaderTest.ValidDirectoryOnDeserialization [101 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.IO.LoaderConfigReaderTest.ReadWriteConfig [17 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderApiTests.ModifyController [66 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderApiTests.RemoveController [25 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderApiTests.AutoDisposePlugin [28 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderApiTests.AutoDisposeController [31 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderApiTests.UsePlugin [34 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.SuspendMod [155 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadedModsCount [103 ms]\r\n[xUnit.net 00:00:45.28]       System.InvalidOperationException : Sequence contains no matching element\r\n[xUnit.net 00:00:45.28]       Stack Trace:\r\n[xUnit.net 00:00:45.28]            at System.Linq.ThrowHelper.ThrowNoMatchException()\r\n[xUnit.net 00:00:45.28]            at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)\r\n[xUnit.net 00:00:45.28]         /home/duislingr/Github/Reloaded-II/source/Reloaded.Mod.Loader.Tests/Loader/LnlServerHost.cs(65,0): at Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadMod()\r\n[xUnit.net 00:00:45.28]         --- End of stack trace from previous location ---\r\n  Failed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadMod [20 s]\r\n  Error Message:\r\n   System.InvalidOperationException : Sequence contains no matching element\r\n  Stack Trace:\r\n     at System.Linq.ThrowHelper.ThrowNoMatchException()\r\n   at System.Linq.Enumerable.First[TSource](IEnumerable`1 source, Func`2 predicate)\r\n   at Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadMod() in /home/duislingr/Github/Reloaded-II/source/Reloaded.Mod.Loader.Tests/Loader/LnlServerHost.cs:line 65\r\n--- End of stack trace from previous location ---\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.SuspendAndResumeMod [105 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.UnloadMod [76 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.AssertLoadedMods [75 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadDuplicateMod [74 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.ExecuteCodeFromLoadedMods [22 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.SuspendAndResumeAll [22 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.AssertSuspendUnloadState [22 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.LoadNewModWithDependencies [47 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.CountLoadedMods [22 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.CheckLoadOrder [23 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.LoadDuplicate [22 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.LoadNewMod [28 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.LoadInvalidMod [23 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.SuspendAll [22 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.UnloadModWithDependencies [35 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LoaderTest.CheckDefaultState [25 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.IO.Config.ModConfigTest.GetNestedMissingDependencies [10 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.IO.Config.ModConfigTest.SortMods [11 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.IO.Config.ModConfigTest.GetNestedDependencies [11 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.IO.PeParserTests.CanParsePEFile_64 [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.IO.PeParserTests.CanParsePEFile_32 [< 1 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.IO.ConfigReaderTests.WriteFile_ReadWithAnyDepth [9 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.IO.ConfigReaderTests.WriteFile_ReadWithMaxDepth [8 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Slider_On_Enum_Property_Throws [19 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.FileNames_With_Paths_Are_Rejected(fileName: \"SubFolder/Config.json\") [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.FileNames_With_Paths_Are_Rejected(fileName: \"C:\\\\Windows\\\\Temp\\\\evil.json\") [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.FileNames_With_Paths_Are_Rejected(fileName: \"../evil.json\") [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.FileNames_With_Paths_Are_Rejected(fileName: \"..\\\\evil.json\") [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.TryMigrate_Rolls_Back_Moves_On_Failure [7 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Null_Array_Entries_Are_Rejected [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Schema_Is_Detected_And_Parsed [6 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Unknown_Values_In_File_Are_Ignored [5 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Missing_Values_File_Leaves_Defaults [2 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Save_Writes_Values_And_New_Instance_Reads_Them_Back [13 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Enum_Type_Without_Values_Gives_Hint [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Unknown_Type_Throws_Descriptive_Error [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Migrate_Moves_Values_File [5 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Names_That_Are_Not_Identifiers_Are_Rejected [7 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Configurator_Returns_Configurable_With_Default_Values [2 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.SpecialFolder_Is_Parsed_By_Name [9 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.TryMigrate_Reports_Failure_And_Keeps_Error [1 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Inline_Enum_Values_Build_A_Dropdown [5 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Launcher.NativeModConfigTests.Generated_Properties_Carry_UI_Attributes [3 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.NativeLoaderApiBridgeTests.Table_Has_Version_And_Functions [19 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.NativeLoaderApiBridgeTests.LoggingFunctions_Forward_To_Logger [4 ms]\r\n[xUnit.net 00:00:46.17]   Finished:    Reloaded.Mod.Loader.Tests\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.NativeLoaderApiBridgeTests.GetModConfigDirectory_Returns_The_String [4 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.NativeLoaderApiBridgeTests.FreeString_Ignores_Null [< 1 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.NativeLoaderApiBridgeTests.ModStateFunctions_Forward_To_Loader [3 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.NativeLoaderApiBridgeTests.Dispose_Releases_The_Table [< 1 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.NativeLoaderApiBridgeTests.GetDirectoryForMod_Returns_Zero_Instead_Of_Throwing [< 1 ms]\r\nResults File: C:\\Users\\DUISLI~1\\AppData\\Local\\Temp\\reloaded-unit-111b43be6d6841988041e3a35b0231c1\\loader-io-config\\tests.trx\r\n\r\nTotal tests: 60\r\n     Passed: 59\r\n     Failed: 1\r\n Total time: 48.0144 Seconds\r\n",
+        "exitCode": 1,
+        "stderr": "[xUnit.net 00:00:45.28]     Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadMod [FAIL]\r\nTest Run Failed.\r\n",
+        "name": "loader-io-config",
+        "trxPresent": true
+      },
+      {
+        "stdout": "VSTest version 17.11.1 (x64)\r\n\r\nStarting test execution, please wait...\r\nA total of 0 test files matched the specified pattern.\r\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.4.5+1caef2f33e (64-bit .NET 9.0.23)\r\n[xUnit.net 00:00:00.55]   Discovering: Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:00.58]   Discovered:  Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:00.58]   Starting:    Reloaded.Mod.Loader.Tests\r\n  Passed Reloaded.Mod.Loader.Tests.Update.UpdaterTests.GetUpdateDetails_CanUpdate [528 ms]\r\n[xUnit.net 00:00:02.94]   Finished:    Reloaded.Mod.Loader.Tests\r\n  Passed Reloaded.Mod.Loader.Tests.Update.UpdaterTests.GetUpdateDetails_CanGetUpdateInfo [908 ms]\r\n  Passed Reloaded.Mod.Loader.Tests.Update.UpdaterTests.GetUpdateDetails_ReturnsAvailableUpdate [875 ms]\r\nResults File: C:\\Users\\DUISLI~1\\AppData\\Local\\Temp\\reloaded-unit-111b43be6d6841988041e3a35b0231c1\\local-updater\\tests.trx\r\n\r\nTest Run Successful.\r\nTotal tests: 3\r\n     Passed: 3\r\n Total time: 3.4030 Seconds\r\n",
+        "exitCode": 0,
+        "stderr": "",
+        "name": "local-updater",
+        "trxPresent": true
+      }
+    ],
+    "manifest": {
+      "sourceCommit": "01018f19337d2e69237159df626f1ec09380595d",
+      "sha256": "434a9b5d00f1aad3ce13678c4362814fe93cde659d3df533cdcb88d41132dbb2",
+      "testAssemblySha256": "816966c43e7d74b5e0ac43f181d054340aa606f8a5a39518b7e07a8d5e1e1e39",
+      "testPlatformVersion": "17.11.1",
+      "privateRuntimeVersion": "9.0.23"
+    },
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  },
+  "isolatedReruns": {
+    "success": true,
+    "groups": [
+      {
+        "stdout": "VSTest version 17.11.1 (x64)\r\n\r\nStarting test execution, please wait...\r\nA total of 0 test files matched the specified pattern.\r\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.4.5+1caef2f33e (64-bit .NET 9.0.23)\r\n[xUnit.net 00:00:04.43]   Discovering: Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:04.46]   Discovered:  Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:04.46]   Starting:    Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:04.75]   Finished:    Reloaded.Mod.Loader.Tests\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadMod [257 ms]\r\nResults File: C:\\Users\\DUISLI~1\\AppData\\Local\\Temp\\reloaded-unit-406f4ba182884382881264bbeb3aa3c2\\loopback-load-1\\tests.trx\r\n\r\nTest Run Successful.\r\nTotal tests: 1\r\n     Passed: 1\r\n Total time: 6.3828 Seconds\r\n",
+        "exitCode": 0,
+        "stderr": "",
+        "name": "loopback-load-1",
+        "trxPresent": true
+      },
+      {
+        "stdout": "VSTest version 17.11.1 (x64)\r\n\r\nStarting test execution, please wait...\r\nA total of 0 test files matched the specified pattern.\r\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.4.5+1caef2f33e (64-bit .NET 9.0.23)\r\n[xUnit.net 00:00:00.51]   Discovering: Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:00.53]   Discovered:  Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:00.54]   Starting:    Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:00.75]   Finished:    Reloaded.Mod.Loader.Tests\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadMod [178 ms]\r\nResults File: C:\\Users\\DUISLI~1\\AppData\\Local\\Temp\\reloaded-unit-406f4ba182884382881264bbeb3aa3c2\\loopback-load-2\\tests.trx\r\n\r\nTest Run Successful.\r\nTotal tests: 1\r\n     Passed: 1\r\n Total time: 1.2441 Seconds\r\n",
+        "exitCode": 0,
+        "stderr": "",
+        "name": "loopback-load-2",
+        "trxPresent": true
+      },
+      {
+        "stdout": "VSTest version 17.11.1 (x64)\r\n\r\nStarting test execution, please wait...\r\nA total of 0 test files matched the specified pattern.\r\n[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.4.5+1caef2f33e (64-bit .NET 9.0.23)\r\n[xUnit.net 00:00:00.51]   Discovering: Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:00.53]   Discovered:  Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:00.54]   Starting:    Reloaded.Mod.Loader.Tests\r\n[xUnit.net 00:00:00.75]   Finished:    Reloaded.Mod.Loader.Tests\r\n  Passed Reloaded.Mod.Loader.Tests.Loader.LnlServerHost.LoadMod [187 ms]\r\nResults File: C:\\Users\\DUISLI~1\\AppData\\Local\\Temp\\reloaded-unit-406f4ba182884382881264bbeb3aa3c2\\loopback-load-3\\tests.trx\r\n\r\nTest Run Successful.\r\nTotal tests: 1\r\n     Passed: 1\r\n Total time: 1.2606 Seconds\r\n",
+        "exitCode": 0,
+        "stderr": "",
+        "name": "loopback-load-3",
+        "trxPresent": true
+      }
+    ],
+    "manifest": {
+      "sourceCommit": "01018f19337d2e69237159df626f1ec09380595d",
+      "sha256": "434a9b5d00f1aad3ce13678c4362814fe93cde659d3df533cdcb88d41132dbb2",
+      "testAssemblySha256": "816966c43e7d74b5e0ac43f181d054340aa606f8a5a39518b7e07a8d5e1e1e39",
+      "testPlatformVersion": "17.11.1",
+      "privateRuntimeVersion": "9.0.23",
+      "scriptSha256": "110dcf3e4c0603345818fcdbee2c46e20503a7bde9f53f39b644c09ac8746d13"
+    },
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  }
+}
