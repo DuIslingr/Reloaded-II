@@ -337,10 +337,13 @@ public static class Update
     /// Checks for all missing dependencies.
     /// </summary>
     /// <returns>True if there ar missing dependencies, else false.</returns>
-    public static DependencyResolutionResult CheckMissingDependencies()
+    public static DependencyResolutionResult CheckMissingDependencies() => CheckMissingDependencies(refresh: true);
+
+    internal static DependencyResolutionResult CheckMissingDependencies(bool refresh)
     {
         var modConfigService = IoC.Get<ModConfigService>();
-        return modConfigService.GetMissingDependencies(_modLoaderDependencies);
+        return refresh ? modConfigService.GetMissingDependencies(_modLoaderDependencies)
+            : modConfigService.GetMissingDependenciesFromSnapshot(_modLoaderDependencies);
     }
 
     /// <summary>

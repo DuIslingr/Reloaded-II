@@ -9,6 +9,7 @@ namespace Reloaded.Mod.Launcher.Lib;
 public static class Setup
 {
     private static bool _loadExecuted = false;
+    private static StartupConfigServices? _configServices;
 
     /// <summary>
     /// Sets up the overall application state for either running or testing.
@@ -28,7 +29,7 @@ public static class Setup
 
             // Allow for debugging before crashing.
             AppDomain.CurrentDomain.UnhandledException += CurrentDomainOnUnhandledException;
-            var setupServicesTask = Application.Current.Dispatcher.BeginInvoke(DispatcherPriority.Send, SetupServices);
+            var setupServicesTask = SetupServicesAsync();
             RegisterReloadedProtocol();
             RegisterR2PackProtocol();
             RegisterR2Pack();
@@ -38,9 +39,9 @@ public static class Setup
             await CheckForMissingDependenciesAsync(); // blocks async only if missing dependencies, so no perf penalty
                 
             updateText(Resources.SplashPreparingResources.Get());
-            backgroundTasks.Add(Task.Run(CheckForUpdatesAsync)); // Fire and forget, we don't want to delay startup time.
-            await setupServicesTask; // required for viewmodels & sanity tests.
+            await setupServicesTask; // Required before viewmodels or any update/dependency work accesses the catalog.
             SetupViewModels();
+            backgroundTasks.Add(Task.Run(CheckForUpdatesAsync));
 
             updateText(Resources.SplashRunningSanityChecks.Get());
             backgroundTasks.Add(DoSanityTests());
@@ -150,8 +151,8 @@ public static class Setup
     private static Task DoSanityTests()
     {
         // Needs to be ran after SetupViewModelsAsync
-        var apps = IoC.GetConstant<ApplicationConfigService>().Items;
-        var mods = IoC.GetConstant<ModConfigService>().Items.ToArray();
+        var apps = IoC.GetConstant<ApplicationConfigService>().GetSnapshot();
+        var mods = IoC.GetConstant<ModConfigService>().GetSnapshot();
         
         // Unprotect all MS Store titles if needed.
         foreach (var app in apps)
@@ -261,18 +262,30 @@ public static class Setup
     /// <summary>
     /// Sets up services which can be used by the various viewmodels.
     /// </summary>
-    private static void SetupServices()
+    private static async Task SetupServicesAsync()
     {
         var config = IoC.Get<LoaderConfig>();
-        var synchronizationContext = Actions.SynchronizationContext;
-
-        IoC.BindToConstant(IProcessWatcher.Get());
-        IoC.BindToConstant(new ApplicationConfigService(config, synchronizationContext));
-        
-        var modConfigService = new ModConfigService(config, synchronizationContext);
-        IoC.BindToConstant(modConfigService);
-        IoC.BindToConstant(new ModUserConfigService(config, modConfigService, synchronizationContext));
+        var owner = Actions.SynchronizationContext;
+        // Let the initial render/loaded work run before starting discovery. Never queue scans at Send priority.
+        await Application.Current.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Background);
+        var services = await StartupConfigServices.CreateAsync(config, owner).ConfigureAwait(false);
+        try
+        {
+            var processWatcher = await Task.Run(IProcessWatcher.Get).ConfigureAwait(false);
+            await ActionWrappers.ExecuteWithApplicationDispatcherTaskAsync(() =>
+            {
+                IoC.BindToConstant(processWatcher);
+                IoC.BindToConstant(services.Applications);
+                IoC.BindToConstant(services.Mods);
+                IoC.BindToConstant(services.Users);
+                _configServices = services;
+            }).ConfigureAwait(false);
+        }
+        catch { services.Dispose(); throw; }
     }
+
+    /// <summary>Stops catalog monitoring before the application dispatcher shuts down.</summary>
+    public static void ShutdownConfigServices() => Interlocked.Exchange(ref _configServices, null)?.Dispose();
 
     /// <summary>
     /// Sets up viewmodels to be used in the individual mod loader pages.
@@ -315,7 +328,7 @@ public static class Setup
         // The action below is destructive.
         // It may remove update metadata for missing dependencies.
         // Don't run this unless we have all the mods.
-        if (Update.CheckMissingDependencies().AllAvailable)
+        if (Update.CheckMissingDependencies(refresh: false).AllAvailable)
             await DependencyMetadataWriterFactory.ExecuteAllAsync(IoC.Get<ModConfigService>());
 
         await Update.CheckForLoaderUpdatesAsync();

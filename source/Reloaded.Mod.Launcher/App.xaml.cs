@@ -198,6 +198,7 @@ public partial class App : Application
     /// </summary>
     protected override void OnExit(ExitEventArgs e)
     {
+        Lib.Setup.ShutdownConfigServices();
         base.OnExit(e);
 
         // Flush image cache on exit.

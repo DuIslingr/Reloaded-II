@@ -35,6 +35,12 @@ public class ModConfigService : ConfigServiceBase<ModConfig>
         // This includes OneDrive, which is now enabled by default on Windows 11 installs (unfortunately).
         ForceRefresh();
         
+        return GetMissingDependenciesFromSnapshot(modsToResolve);
+    }
+
+    /// <summary>Checks an already discovered catalog without forcing another disk scan.</summary>
+    public DependencyResolutionResult GetMissingDependenciesFromSnapshot(IEnumerable<ModConfig> modsToResolve)
+    {
         // Get list of all mods.
         var allMods = GetSnapshot();
         var allModIds = new HashSet<string>(allMods.Length);

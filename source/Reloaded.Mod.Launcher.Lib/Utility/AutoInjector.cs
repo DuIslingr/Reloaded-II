@@ -24,7 +24,7 @@ public class AutoInjector
         try
         {
             string fullPath = newProcess.GetExecutablePath();
-            var config = _configService.Items.FirstOrDefault(x => string.Equals(ApplicationConfig.GetAbsoluteAppLocation(x), fullPath, StringComparison.OrdinalIgnoreCase));
+            var config = _configService.GetSnapshot().FirstOrDefault(x => string.Equals(ApplicationConfig.GetAbsoluteAppLocation(x), fullPath, StringComparison.OrdinalIgnoreCase));
             if (config != null && config.Config.AutoInject)
             {
                 using var appInjector = new ApplicationInjector(newProcess);

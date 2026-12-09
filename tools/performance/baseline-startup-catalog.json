@@ -1,0 +1,42 @@
+{
+  "scope": "F08 background startup catalog construction and initial snapshot reuse",
+  "sourceHashes": {
+    "source/Reloaded.Mod.Launcher.Lib/Setup.cs": "63b596546032d3282e24913805d5e46ba4bdd23cb9d2ce59cc0e3b8a087852c7",
+    "source/Reloaded.Mod.Launcher.Lib/Utility/StartupConfigServices.cs": "9be78a0b98b3bba6c6be37f9ce3c5ecfdb4ab99a682c6e1ccebe5d1f8c5daf4f",
+    "source/Reloaded.Mod.Launcher.Lib/Update.cs": "5a7bd5ea2e4473e7807c9848504febb22b45e88ff5239eb23f60dd8816566075",
+    "source/Reloaded.Mod.Launcher.Lib/Utility/AutoInjector.cs": "d42384cb6e57a0be26648ce94248b9e2c6a6df44e99de550fa0b714361c20322",
+    "source/Reloaded.Mod.Launcher/App.xaml.cs": "be010121cd7610f0eb89e80c6e92745335c812af110bcbcbb98e9f9efc36428b",
+    "source/Reloaded.Mod.Loader.IO/Services/ModConfigService.cs": "a4ba8db0b3ea11ee592aa701b8e04b48bd10671ff9e65137c8ff12af87c4f33d",
+    "source/Reloaded.Mod.Loader.Tests/Utility/StartupCatalogTests.cs": "164e569919591c56e93029cffef399554ba81943f578d322543365a5278a89a5"
+  },
+  "nativeWindows": {
+    "runtime": "private.NET9.0.23 x64",
+    "groups": {
+      "startup-catalog": {
+        "total": 12,
+        "executed": 12,
+        "passed": 12,
+        "failed": 0
+      },
+      "combined-local": {
+        "total": 74,
+        "executed": 74,
+        "passed": 74,
+        "failed": 0
+      }
+    },
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  },
+  "linuxBaselineSamples": 225,
+  "behavior": [
+    "Service constructors run on a worker with explicit owner context; dependency/update work starts only after catalog publication and VM setup.",
+    "Initial dependency check uses initialized snapshot; the later check after possible updates keeps forced discovery for unreliable watcher/filesystem cases.",
+    "Background sanity/auto-injection readers use GetSnapshot; startup service group is disposed before dispatcher shutdown."
+  ],
+  "limits": [
+    "Responsiveness tested with an owned background discovery gate and dedicated owner-thread heartbeat; no rendered WPF first-paint speed claim.",
+    "Cancellation is checked between service constructors; an individual scan/OS call is not preempted.",
+    "Connectivity, lazy codec/resource setup, and other remaining startup costs are separate Phase1 work."
+  ]
+}
