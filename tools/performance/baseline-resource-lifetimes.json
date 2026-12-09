@@ -1,0 +1,42 @@
+{
+  "scope": "F16 deterministic process and PE file ownership; upstream PR960 exited-process fix",
+  "nativeGroups": {
+    "resource-lifetimes": {
+      "total": 11,
+      "passed": 11,
+      "failed": 0
+    },
+    "startup-regression": {
+      "total": 55,
+      "passed": 55,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 81,
+      "passed": 81,
+      "failed": 0
+    }
+  },
+  "portableSamples": 225,
+  "cleanup": {
+    "profileAbsent": true,
+    "localCacheAbsent": true
+  },
+  "upstream": "https://github.com/Reloaded-Project/Reloaded-II/pull/960",
+  "behavior": [
+    "Initial tracker scan closes rejected/duplicate/query-failed and cancelled process objects; retains one owned object per PID and disposes it on removal or tracker disposal.",
+    "Watcher callbacks borrow a publisher-owned object; retaining tracker opens its own. Subscription precedes initial enumeration.",
+    "Update checks scan all registered application paths in one process snapshot without temporary tracker subscriptions; callers dispose returned objects.",
+    "PE parser closes its owned file stream and buffer, including constructor failures; caller-provided streams remain borrowed. EntryPoint now disposes its parser.",
+    "Exited-process selection regression imported as separate attributed upstream commits."
+  ],
+  "limits": [
+    "Process objects returned by a live tracker are borrowed until removal/disposal; membership snapshots do not make those objects transactional.",
+    "No guarantee that an already executing subscriber callback has quiesced when Dispose returns.",
+    "Focused cases use wrappers for the owned test-host process and owned temporary files; no user game processes terminated.",
+    "No isolated startup speed improvement claimed."
+  ],
+  "correctedChecks": [
+    "First bundle preparation reset options; default groups ran and exposed the new PE exclusive-reopen regression, which failed because the parser did not own its file stream. Raw failed TRX and wrapper completion mismatch retained. Corrected parser and explicitly configured final groups all pass."
+  ]
+}
