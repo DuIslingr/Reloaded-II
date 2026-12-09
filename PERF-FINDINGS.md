@@ -920,3 +920,7 @@ plan's upstream issue/PR references before each fix and avoid duplicating existi
 These are AI-assisted findings, not a deterministic proof of complete coverage. Source-confirmed risks,
 measured behavior and unverified candidates are labeled separately; validate changes with relevant
 benchmarks and human review before shipping.
+
+### Live client follow-up: overlapping index downloads
+
+The isolated real-install Wine client issued five logical HTTP calls for the same index within about 15 ms when providers were created. `Index.Utility.Web` now shares in-flight remote bytes per URI and deserializes independent mutable models for each reader. Completed requests are removed, retaining HTTP cache freshness and failure recovery. Three fresh native Windows processes passed all five offline concurrency/lifetime cases; the six GameBanana request tests and 81 loader regressions passed. Both update targets and the instrumented WPF client built. See `tools/performance/baseline-index-downloads.json`. These early live runs were stopped at observation limits; logical HTTP events include cache operations and do not establish server traffic or total startup gains.

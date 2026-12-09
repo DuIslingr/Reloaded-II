@@ -1,0 +1,25 @@
+{
+  "scope": "Coalesce overlapping remote index byte downloads; preserve independent parsed models and HTTP cache freshness",
+  "observedOwnedWineClient": {
+    "beforeLogicalSharedIndexCalls": 5,
+    "afterLogicalSharedIndexCalls": 1,
+    "note": "Early stopped diagnostic runs with different cache state; logical calls are not wire requests or a throughput benchmark."
+  },
+  "offlineWindows": {
+    "freshProcesses": 3,
+    "passedPerProcess": 5,
+    "gameBananaRegressionPassed": 6,
+    "loaderRegressionPassed": 81,
+    "network": "Fake HTTP only; eight concurrent readers issue exactly one request, independent mutable models, failed flight retry, no completed-result memoization, distinct URI concurrency, local freshness/exclusive reopen."
+  },
+  "builds": [
+    "net5.0 Update Release/x64",
+    "net7.0 Update through unit build",
+    "net9.0 Windows WPF client self-contained win-x64"
+  ],
+  "limits": [
+    "Only simultaneous work is shared; later calls still consult the existing HTTP cache.",
+    "No public API change, no retained shared mutable models, no global request-rate promise.",
+    "Startup profile omits runtime installation, unrelated update checks and bootstrapper sanity writes."
+  ]
+}
