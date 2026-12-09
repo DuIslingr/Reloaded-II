@@ -54,7 +54,11 @@ public class ProcessWatcher : ObservableObject, IProcessWatcher
 
                 foreach (var newItem in e.NewItems)
                 {
-                    try { OnNewProcess(Process.GetProcessById((int)newItem)); }
+                    try
+                    {
+                        using var process = Process.GetProcessById((int)newItem);
+                        OnNewProcess(process);
+                    }
                     catch (Exception) { /* Ignored */ }
                 }
                 break;

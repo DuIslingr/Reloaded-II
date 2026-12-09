@@ -81,7 +81,7 @@ public static class Startup
     // Excluding most likely unused code from JIT
     private static void KillProcessWithId(string processId)
     {
-        var process = Process.GetProcessById(Convert.ToInt32(processId));
+        using var process = Process.GetProcessById(Convert.ToInt32(processId));
         process.Kill();
 
         ActionWrappers.SleepOnConditionWithTimeout(() => process.HasExited, 1000, 32);

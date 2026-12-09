@@ -1,148 +1,153 @@
 namespace Reloaded.Mod.Launcher.Lib.Utility;
 
-/// <summary>
-/// Class that maintains an active collection of all processes that satisfy a given absolute file path.
-/// </summary>
+/// <summary>Maintains owned process objects for one application. Returned instance snapshots borrow those objects.</summary>
 public class ApplicationInstanceTracker : IDisposable
 {
-    /// <summary>
-    /// Fired whenever the list of processes satisfying the application path changes.
-    /// </summary>
-    public event ProcessesChanged OnProcessesChanged = processes => { }; 
-
-    private HashSet<Process>? _processes; // All processes that satisfy file path filter.
+    public event ProcessesChanged OnProcessesChanged = processes => { };
+    private readonly object _gate = new();
+    private readonly Dictionary<int, Process> _processes = new();
     private readonly string _applicationPath;
     private readonly IProcessWatcher? _processWatcher;
+    private readonly Func<Process, string> _pathOf;
+    private readonly Func<int, Process> _openProcess;
+    private bool _disposed;
 
-    /* Class Setup and Teardown */
-    
-    /// <summary/>
     public ApplicationInstanceTracker(string applicationPath, CancellationToken token = default)
+        : this(applicationPath, null, Process.GetProcesses, process => process.GetExecutablePath(), Process.GetProcessById, token) { }
+
+    internal ApplicationInstanceTracker(string applicationPath, IProcessWatcher? watcher, Func<Process[]> enumerate,
+        Func<Process, string> pathOf, Func<int, Process> openProcess, CancellationToken token = default)
     {
-        if (String.IsNullOrEmpty(applicationPath))
-            throw new ArgumentException(Resources.ErrorPathNullOrEmpty.Get());
-
+        if (string.IsNullOrEmpty(applicationPath)) throw new ArgumentException(Resources.ErrorPathNullOrEmpty.Get());
         _applicationPath = Path.GetFullPath(applicationPath);
-        BuildInitialProcesses(token);
-
-        if (token.IsCancellationRequested) 
-            return;
-
-        _processWatcher = IoC.GetConstant<IProcessWatcher>();
+        _pathOf = pathOf;
+        _openProcess = openProcess;
+        if (token.IsCancellationRequested) return;
+        _processWatcher = watcher ?? IoC.GetConstant<IProcessWatcher>();
+        // Subscribe first so a process arriving during the initial scan cannot be lost.
         _processWatcher.OnNewProcess += ProcessWatcherOnOnNewProcess;
         _processWatcher.OnRemovedProcess += ProcessWatcherOnOnRemovedProcess;
+        try
+        {
+            foreach (var process in enumerate())
+            {
+                var retained = false;
+                try { if (!token.IsCancellationRequested && Matches(process)) retained = Retain(process); }
+                catch (Exception) { /* Exited or inaccessible process. */ }
+                finally { if (!retained) process.Dispose(); }
+            }
+            if (token.IsCancellationRequested) Dispose();
+        }
+        catch { Dispose(); throw; }
     }
 
-    /// <inheritdoc />
     ~ApplicationInstanceTracker() => Dispose();
 
-    /// <inheritdoc />
     public void Dispose()
     {
+        Process[] owned;
+        lock (_gate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            owned = _processes.Values.ToArray();
+            _processes.Clear();
+        }
         if (_processWatcher != null)
         {
             _processWatcher.OnNewProcess -= ProcessWatcherOnOnNewProcess;
             _processWatcher.OnRemovedProcess -= ProcessWatcherOnOnRemovedProcess;
         }
-
+        foreach (var process in owned) process.Dispose();
         GC.SuppressFinalize(this);
     }
 
-    private void BuildInitialProcesses(CancellationToken token = default)
+    private bool Matches(Process process) => string.Equals(Path.GetFullPath(_pathOf(process)), _applicationPath, StringComparison.OrdinalIgnoreCase);
+    private bool Retain(Process process)
     {
-        var allProcesses = Process.GetProcesses();
-        _processes = new HashSet<Process>(allProcesses.Length);
-
-        foreach (var process in allProcesses)
+        lock (_gate)
         {
-            if (token.IsCancellationRequested)
-                return;
-
-            ActionWrappers.TryCatchDiscard(() =>
-            {
-                var processPath = Path.GetFullPath(process.GetExecutablePath());
-
-                if (string.Equals(processPath, _applicationPath, StringComparison.OrdinalIgnoreCase))
-                    _processes.Add(process);
-            });
+            if (_disposed || _processes.ContainsKey(process.Id)) return false;
+            _processes.Add(process.Id, process);
+            return true;
         }
     }
 
-    /* Static API */
-
-    /// <summary>
-    /// Returns a complete list of all processes running Reloaded.
-    /// </summary>
-    /// <param name="processes">List of all processes running Reloaded.</param>
-    /// <returns>True if there is more than one process, else false.</returns>
+    /// <summary>Returns one materialized snapshot of Reloaded processes for all registered apps. The caller owns and must dispose the returned processes.</summary>
     public static bool GetAllProcesses(out IEnumerable<Process> processes)
     {
-        var applications        = ApplicationConfig.GetAllApplications();
-        var trackers            = applications.Select(x => new ApplicationInstanceTracker(ApplicationConfig.GetAbsoluteAppLocation(x)));
-        processes               = trackers.SelectMany(x => x.GetProcesses().ReloadedProcesses);
-
-        return processes.Any();
+        var paths = ApplicationConfig.GetAllApplications().Select(ApplicationConfig.GetAbsoluteAppLocation);
+        var found = FindReloadedProcesses(paths, Process.GetProcesses, process => process.GetExecutablePath(), ReloadedMappedFile.Exists);
+        processes = found;
+        return found.Count > 0;
     }
 
-    /* Public API */
+    internal static List<Process> FindReloadedProcesses(IEnumerable<string> applicationPaths, Func<Process[]> enumerate,
+        Func<Process, string> pathOf, Func<int, bool> isReloaded)
+    {
+        var paths = new HashSet<string>(applicationPaths.Where(path => !string.IsNullOrEmpty(path)).Select(Path.GetFullPath), StringComparer.OrdinalIgnoreCase);
+        var found = new List<Process>();
+        if (paths.Count == 0) return found;
+        var ids = new HashSet<int>();
+        foreach (var process in enumerate())
+        {
+            var retained = false;
+            try
+            {
+                if (paths.Contains(Path.GetFullPath(pathOf(process))) && isReloaded(process.Id) && ids.Add(process.Id))
+                { found.Add(process); retained = true; }
+            }
+            catch (Exception) { /* Exited or inaccessible process. */ }
+            finally { if (!retained) process.Dispose(); }
+        }
+        return found;
+    }
 
-    /// <summary>
-    /// Returns a collection of all Reloaded and non-Reloaded processes on the local machine.
-    /// </summary>
-    /// <returns>List, incomplete if cancellation requested.</returns>
+    /// <summary>Returns borrowed process objects, valid until removal or tracker disposal. Membership is copied under the state lock.</summary>
     public ProcessCollection GetProcesses(CancellationToken token = default)
     {
-        if (_processes == null)
-            return default;
-
-        var processCollection = ProcessCollection.GetEmpty(_processes.Count);
-        foreach (var process in _processes.ToArray())
+        lock (_gate)
         {
-            // Return if cancellation requested.
-            if (token.IsCancellationRequested)
-                return processCollection;
-
-            if (ReloadedMappedFile.Exists(process.Id))
-                processCollection.ReloadedProcesses.Add(process);
-            else
-                processCollection.NonReloadedProcesses.Add(process);
+            var result = ProcessCollection.GetEmpty(_processes.Count);
+            if (_disposed) return result;
+            foreach (var process in _processes.Values)
+            {
+                if (token.IsCancellationRequested) break;
+                if (ReloadedMappedFile.Exists(process.Id)) result.ReloadedProcesses.Add(process);
+                else result.NonReloadedProcesses.Add(process);
+            }
+            return result;
         }
-
-        return processCollection;
     }
 
-    /* Active maintenance of list based off of process add/remove events. */
-    private void RaiseOnProcessesChanged() => OnProcessesChanged(_processes?.ToArray());
-
-    private void RemoveProcess(int processId)
+    private void RaiseOnProcessesChanged()
     {
-        if (_processes == null)
-            return;
-
-        var process = _processes.FirstOrDefault(x => x.Id == processId);
-        if (process == null)
-            return;
-
-        _processes.Remove(process);
-
-        RaiseOnProcessesChanged();
+        Process[] snapshot;
+        lock (_gate) { if (_disposed) return; snapshot = _processes.Values.ToArray(); }
+        OnProcessesChanged(snapshot);
     }
-
-    private void AddProcess(Process newProcess)
+    private void ProcessWatcherOnOnRemovedProcess(int id)
     {
-        if (_processes == null)
-            return;
-
-        if (!string.Equals(newProcess.GetExecutablePath(), _applicationPath, StringComparison.InvariantCultureIgnoreCase)) 
-            return;
-
-        _processes.Add(newProcess);
-        RaiseOnProcessesChanged();
+        Process? removed;
+        lock (_gate) { if (_disposed || !_processes.Remove(id, out removed)) return; }
+        try { RaiseOnProcessesChanged(); }
+        finally { removed.Dispose(); }
     }
-
-    private void ProcessWatcherOnOnRemovedProcess(int processId)  => RemoveProcess(processId);
-
-    private void ProcessWatcherOnOnNewProcess(Process newProcess) => AddProcess(newProcess);
+    private void ProcessWatcherOnOnNewProcess(Process borrowed)
+    {
+        lock (_gate) { if (_disposed) return; }
+        Process? owned = null;
+        try
+        {
+            if (!Matches(borrowed)) return;
+            owned = _openProcess(borrowed.Id);
+            if (!Matches(owned) || !Retain(owned)) return;
+            owned = null; // Tracker now owns it; event publisher keeps its own object.
+            RaiseOnProcessesChanged();
+        }
+        catch (Exception) { /* Process exited during discovery. */ }
+        finally { owned?.Dispose(); }
+    }
 }
 
 /// <summary>

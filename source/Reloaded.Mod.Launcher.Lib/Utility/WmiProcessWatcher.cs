@@ -48,7 +48,7 @@ public class WmiProcessWatcher : ObservableObject, IProcessWatcher
         ActionWrappers.TryCatchDiscard(() =>
         {
             var processId = Convert.ToInt32(e.NewEvent.Properties[WmiProcessidName].Value);
-            var process = Process.GetProcessById(processId);
+            using var process = Process.GetProcessById(processId);
             OnNewProcess(process);
         });
     }

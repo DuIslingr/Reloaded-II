@@ -6,7 +6,8 @@ namespace Reloaded.Mod.Launcher.Lib.Utility.Interfaces;
 public interface IProcessWatcher : IDisposable
 {
     /// <summary>
-    /// Executed when a new process has been launched.
+    /// Executed when a new process has been launched. The process object is borrowed for the callback;
+    /// subscribers retaining it must open their own object with Process.GetProcessById.
     /// </summary>
     event ProcessArrived OnNewProcess;
 
@@ -43,7 +44,7 @@ public interface IProcessWatcher : IDisposable
 /// <summary>
 /// Called when a new process has been launched.
 /// </summary>
-/// <param name="newProcess">A process which has been recently launched.</param>
+/// <param name="newProcess">Borrowed process object, valid for the callback. The publisher disposes it afterward.</param>
 public delegate void ProcessArrived(Process newProcess);
 
 /// <summary>

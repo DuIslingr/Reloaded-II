@@ -116,18 +116,22 @@ public class ModLoaderUpdateDialogViewModel : ObservableObject
         {
             if (ApplicationInstanceTracker.GetAllProcesses(out var processes))
             {
-                ActionWrappers.ExecuteWithApplicationDispatcher(() =>
+                try
                 {
-                    // Accumulate list of processes.
-                    string allProcessString = $"\n{Resources.UpdateLoaderProcessList.Get()}:";
-                    foreach (var process in processes)
-                        allProcessString += $"\n({process.Id}) {process.ProcessName}";
-
-                    Actions.DisplayMessagebox.Invoke(Resources.UpdateLoaderRunningTitle.Get(), Resources.UpdateLoaderRunningMessage.Get() + allProcessString, new Actions.DisplayMessageBoxParams()
+                    ActionWrappers.ExecuteWithApplicationDispatcher(() =>
                     {
-                        StartupLocation = Actions.WindowStartupLocation.CenterScreen
+                        // Accumulate list of processes.
+                        string allProcessString = $"\n{Resources.UpdateLoaderProcessList.Get()}:";
+                        foreach (var process in processes)
+                            allProcessString += $"\n({process.Id}) {process.ProcessName}";
+
+                        Actions.DisplayMessagebox.Invoke(Resources.UpdateLoaderRunningTitle.Get(), Resources.UpdateLoaderRunningMessage.Get() + allProcessString, new Actions.DisplayMessageBoxParams()
+                        {
+                            StartupLocation = Actions.WindowStartupLocation.CenterScreen
                     });
-                });
+                    });
+                }
+                finally { foreach (var process in processes) process.Dispose(); }
             }
             else
             {

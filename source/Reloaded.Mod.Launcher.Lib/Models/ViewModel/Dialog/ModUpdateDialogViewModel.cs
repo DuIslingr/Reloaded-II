@@ -73,7 +73,9 @@ public class ModUpdateDialogViewModel : ObservableObject
 
     private async Task<bool> PerformUpdateAsync()
     {
-        if (ApplicationInstanceTracker.GetAllProcesses(out _))
+        var running = ApplicationInstanceTracker.GetAllProcesses(out var processes);
+        foreach (var process in processes) process.Dispose();
+        if (running)
         {
             Actions.DisplayMessagebox.Invoke(Resources.ErrorUpdateModInUseTitle.Get(), Resources.ErrorUpdateModInUse.Get(), new Actions.DisplayMessageBoxParams() { StartupLocation = Actions.WindowStartupLocation.CenterScreen, Type = Actions.MessageBoxType.Ok });
             return false;
