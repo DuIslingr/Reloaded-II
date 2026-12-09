@@ -58,8 +58,10 @@ internal static class ClientProfileAutomation
                 ClientResourceProfile.Write(new { kind = "catalog", game, count = catalog.SearchResult.Count });
                 await Task.Delay(2000); // Render real cards/thumbnails.
                 var mods = Lib.IoC.Get<Reloaded.Mod.Loader.IO.Services.ModConfigService>();
-                var candidates = catalog.SearchResult.Where(p => !string.IsNullOrEmpty(p.Id) && p.FileSize is > 0 and < 8_000_000 && !mods.ItemsById.ContainsKey(p.Id))
-                    .OrderBy(p => p.FileSize).Take(2).ToArray();
+                var candidatesQuery = catalog.SearchResult.Where(p => !string.IsNullOrEmpty(p.Id) && p.FileSize is > 0 and < 8_000_000 && !mods.ItemsById.ContainsKey(p.Id));
+                var largerSample = System.Environment.GetEnvironmentVariable("RELOADED_PROFILE_LARGER_SAMPLE") == "1";
+                var candidates = (largerSample ? candidatesQuery.OrderByDescending(p => p.FileSize).Take(1)
+                    : candidatesQuery.OrderBy(p => p.FileSize).Take(2)).ToArray();
                 foreach (var package in candidates)
                 {
                     if (ClientResourceProfile.StopRequested) throw new OperationCanceledException();

@@ -12,6 +12,7 @@ import uuid
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--root', type=pathlib.Path, required=True)
 parser.add_argument('--output', type=pathlib.Path, required=True)
+parser.add_argument('--larger-sample', action='store_true', help='One new package per game, largest below8MB, instead of two smallest.')
 args = parser.parse_args()
 root, output = args.root.resolve(), args.output.resolve()
 if not (root / '.reloaded-client-stress-owned').is_file() or output.exists():
@@ -38,6 +39,7 @@ env.update({'STEAM_COMPAT_DATA_PATH': str(compat), 'STEAM_COMPAT_CLIENT_INSTALL_
             'RELOADED_CLIENT_PROFILE': 'Z:' + str(output / 'client.jsonl').replace('/', '\\')})
 for key in ['COREHOST_TRACE', 'COREHOST_TRACEFILE', 'DOTNET_STARTUP_HOOKS']:
     env.pop(key, None)
+env['RELOADED_PROFILE_LARGER_SAMPLE'] = '1' if args.larger_sample else '0'
 accounts = []
 for _, body in re.findall(r'"(\d+)"\s*\{([^{}]*)\}', (steam / 'config/loginusers.vdf').read_text()):
     fields = {k.lower(): v for k, v in re.findall(r'"([^"\n]+)"\s+"([^"\n]*)"', body)}
@@ -54,6 +56,7 @@ command = ['systemd-run', '--user', '--scope', '--unit=' + unit, '-p', 'MemoryMa
            str(runtime), '--', str(proton), 'waitforexitandrun', str(installation / 'Reloaded-II.exe')]
 started, child, group = time.monotonic(), None, None
 samples = []
+process_io = {}
 try:
     with (output / 'stdout').open('w') as out, (output / 'stderr').open('w') as err:
         child = subprocess.Popen(command, cwd=installation, env=env, stdout=out, stderr=err)
@@ -71,6 +74,19 @@ try:
                         sample[name] = (group / name).read_text().strip()
                     except OSError:
                         pass
+                # io.stat is unavailable on some user scopes. Keep per-process final
+                # counters as children exit instead of losing their completed I/O.
+                try:
+                    for pid in (group / 'cgroup.procs').read_text().split():
+                        try:
+                            process_io[pid] = {k: int(v) for k, v in re.findall(r'^(\w+):\s*(\d+)$',
+                                (pathlib.Path('/proc') / pid / 'io').read_text(), re.M)}
+                        except OSError:
+                            pass
+                    sample['processIoObservedTotals'] = {key: sum(row.get(key, 0) for row in process_io.values())
+                        for key in ['rchar', 'wchar', 'syscr', 'syscw', 'read_bytes', 'write_bytes']}
+                except OSError:
+                    pass
                 samples.append(sample)
             time.sleep(0.25)
 finally:

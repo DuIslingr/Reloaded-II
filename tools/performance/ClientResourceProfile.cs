@@ -27,6 +27,7 @@ public sealed class ClientResourceProfile : EventListener
         Ready = true;
         Listener = new ClientResourceProfile();
         foreach (var source in EventSource.GetSources()) Listener.Enable(source);
+        Trace.Listeners.Add(new StageListener());
         Sampler = new Timer(_ => Sample(), null, 0, 250);
         Mark("profile-start");
     }
@@ -35,7 +36,15 @@ public sealed class ClientResourceProfile : EventListener
     {
         lock (Gate) Output?.WriteLine(JsonSerializer.Serialize(new { elapsedMs = Clock.Elapsed.TotalMilliseconds, value }));
     }
-    public static void Mark(string stage) => Write(new { kind = "stage", stage });
+    public static void Mark(string stage) { Sample(); Write(new { kind = "stage", stage }); }
+    private sealed class StageListener : TraceListener
+    {
+        public override void Write(string? message) { }
+        public override void WriteLine(string? message)
+        {
+            if (message?.StartsWith("RELOADED_PROFILE ", StringComparison.Ordinal) == true) Mark(message);
+        }
+    }
     private void Enable(EventSource source)
     {
         // HTTP activity IDs flow through async work only with the TPL activity-flow keyword enabled.

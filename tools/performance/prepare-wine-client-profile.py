@@ -44,6 +44,11 @@ patch('Reloaded.Mod.Launcher.Lib/Models/ViewModel/DownloadPackagesViewModel.cs',
     ('        var localTokenSource = CurrentSearchTokenSource;', '        var localTokenSource = CurrentSearchTokenSource;\n        Interlocked.Increment(ref ClientResourceProfile.ActiveSearches);\n        ClientResourceProfile.Mark("search-start");'),
     ('        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }',
      '        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }\n        finally { Interlocked.Decrement(ref ClientResourceProfile.ActiveSearches); ClientResourceProfile.Mark("search-stop"); }')])
+patch('Reloaded.Mod.Loader.Update/Providers/Web/WebDownloadablePackage.cs', [
+    ('        /* Extract to Temp Directory */', '        System.Diagnostics.Trace.WriteLine("RELOADED_PROFILE archive-transfer-complete");\n        /* Extract to Temp Directory */'),
+    ('        /* Get name of package. */', '        System.Diagnostics.Trace.WriteLine("RELOADED_PROFILE archive-extract-complete");\n        /* Get name of package. */'),
+    ('            await archiveStream.CopyToAsyncEx(fileStream, 262144, progress, FileSize.GetValueOrDefault(1), cancellation).ConfigureAwait(false);',
+     '            await archiveStream.CopyToAsyncEx(fileStream, 262144, progress, FileSize.GetValueOrDefault(1), cancellation).ConfigureAwait(false);\n            System.Diagnostics.Trace.WriteLine("RELOADED_PROFILE archive-body-bytes " + fileStream.Length);')])
 for name, project in [('ClientResourceProfile.cs', 'Reloaded.Mod.Launcher.Lib'), ('ClientProfileAutomation.cs', 'Reloaded.Mod.Launcher')]:
     shutil.copy2(repo / 'tools/performance' / name, snapshot / project / name)
 (destination / 'instrumentation-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
