@@ -88,6 +88,8 @@
     <sys:String x:Key="LoaderSettingsAndDocumentation">User Guide + Docs.</sys:String>
     <sys:String x:Key="LoaderSettingsCopyright">Reloaded II is Free Software Licensed under GNU GPL V3</sys:String>
     <sys:String x:Key="LoaderSettingsEnableAutomaticUpdates">Automatic Updates</sys:String>
+    <sys:String x:Key="ModManagerTrashSelected">Move selected mods to Trash</sys:String>
+    <sys:String x:Key="ModManagerDeletePermanently">Permanently delete selected mods...</sys:String>
     <sys:String x:Key="LoaderSettingsOpaqueWindows">Opaque windows</sys:String>
     <sys:String x:Key="LoaderSettingsOpaqueWindowsDescription">Restart to apply. Checked: opaque; unchecked: transparent; indeterminate: automatic (opaque under Wine).</sys:String>
     <sys:String x:Key="LoaderSettingsShowConsole">Show Console</sys:String>

@@ -1,4 +1,5 @@
 using System.Linq;
+using Reloaded.Mod.Launcher.Lib.Commands.Mod;
 using Button = Sewer56.UI.Controller.Core.Enums.Button;
 
 namespace Reloaded.Mod.Launcher.Pages.BaseSubpages.ApplicationSubPages;
@@ -12,6 +13,7 @@ public partial class AppSummaryPage : ApplicationSubPage, IDisposable
     private readonly DictionaryResourceManipulator _manipulator;
     private readonly CollectionViewSource _modsViewSource;
     private bool _disposed;
+    private bool _deletionRunning;
 
     public AppSummaryPage(ApplicationViewModel appViewModel)
     {
@@ -23,6 +25,7 @@ public partial class AppSummaryPage : ApplicationSubPage, IDisposable
         _modsViewSource = _manipulator.Get<CollectionViewSource>("FilteredMods");
         _modsViewSource.Filter += ModsViewSourceOnFilter;
         ViewModel.PropertyChanged += OnFilterChanged;
+        PreviewKeyDown += (_, e) => { if (_deletionRunning) e.Handled = true; };
         SwappedOut += Dispose;
     }
 
@@ -96,6 +99,12 @@ public partial class AppSummaryPage : ApplicationSubPage, IDisposable
     #region Keyboard Controls
     private void KeyboardControls_KeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Delete)
+        {
+            e.Handled = true;
+            DeleteSelectedMods(false);
+            return;
+        }
         // Toggle On/Off
         if (e.Key == KeyboardUtils.Accept)
             ToggleModItem();
@@ -121,6 +130,7 @@ public partial class AppSummaryPage : ApplicationSubPage, IDisposable
 
     private void OnProcessCustomInputs(in ControllerState state, ref bool handled)
     {
+        if (_deletionRunning) return;
         if (!WpfUtilities.TryGetFocusedElementAndWindow(out var window, out var focused))
             return;
 
@@ -158,6 +168,26 @@ public partial class AppSummaryPage : ApplicationSubPage, IDisposable
 
         KeyboardNav.Focus((UIElement)listView.ItemContainerGenerator.ContainerFromIndex(listView.SelectedIndex));
         return true;
+    }
+
+    private void DeleteSelectedMods_Click(object sender, RoutedEventArgs e) => DeleteSelectedMods(false);
+    private void PermanentlyDeleteSelectedMods_Click(object sender, RoutedEventArgs e) => DeleteSelectedMods(true);
+
+    private async void DeleteSelectedMods(bool permanently)
+    {
+        var selection = ModListView.SelectedItems.OfType<ModEntry>().Select(m => m.Tuple).ToArray();
+        if (selection.Length == 0 && ViewModel.SelectedMod != null)
+            selection = new[] { ViewModel.SelectedMod.Tuple };
+        if (_deletionRunning) return;
+        _deletionRunning = true;
+        IsHitTestVisible = false;
+        try
+        {
+            await ViewModel.PendingSave;
+            await new DeleteModCommand(() => selection).ExecuteAsync(permanently);
+        }
+        catch (Exception error) { Lib.Static.Errors.HandleException(error); }
+        finally { _deletionRunning = false; IsHitTestVisible = true; }
     }
 
     private void ToggleModItem()

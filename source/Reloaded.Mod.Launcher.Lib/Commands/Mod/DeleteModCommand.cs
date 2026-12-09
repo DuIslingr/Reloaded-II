@@ -1,35 +1,58 @@
 namespace Reloaded.Mod.Launcher.Lib.Commands.Mod;
 
-/// <summary>
-/// Command allowing you to delete an individual mod.
-/// </summary>
+/// <summary>Confirms and removes installed mods, then cleans every application's references.</summary>
 public class DeleteModCommand : WithCanExecuteChanged, ICommand
 {
-    private readonly PathTuple<ModConfig>? _modTuple;
+    private readonly Func<IEnumerable<PathTuple<ModConfig>>> _selection;
+    private static int _running;
 
     /// <inheritdoc />
     public DeleteModCommand(PathTuple<ModConfig>? modTuple)
+        : this(() => modTuple == null ? Array.Empty<PathTuple<ModConfig>>() : new[] { modTuple }) { }
+
+    /// <summary>Creates a command that snapshots a frontend's current selection when invoked.</summary>
+    internal DeleteModCommand(Func<IEnumerable<PathTuple<ModConfig>>> selection) => _selection = selection;
+
+    /// <inheritdoc />
+    public bool CanExecute(object? parameter) => Volatile.Read(ref _running) == 0 && _selection().Any();
+
+    /// <inheritdoc />
+    public async void Execute(object? parameter)
     {
-        _modTuple = modTuple;
+        try { await ExecuteAsync(parameter is true); }
+        catch (Exception error) { Errors.HandleException(error); }
     }
 
-    /* ICommand. */
-    /// <inheritdoc />
-    public bool CanExecute(object? parameter) => _modTuple != null;
-
-    /// <inheritdoc />
-    public void Execute(object? parameter)
+    /// <summary>Runs deletion. Permanent removal must be explicitly requested and confirmed.</summary>
+    public async Task ExecuteAsync(bool permanently = false)
     {
-        var deleteConfirm = Actions.DisplayMessagebox.Invoke(Resources.DeleteModDialogTitle.Get(), string.Format(Resources.DeleteModDialogDescription.Get(), _modTuple.Config.ModName), new Actions.DisplayMessageBoxParams()
+        if (Interlocked.CompareExchange(ref _running, 1, 0) != 0) return;
+        try
         {
-            StartupLocation = Actions.WindowStartupLocation.CenterScreen,
-            Type = Actions.MessageBoxType.OkCancel
-        });
+            var mods = IoC.Get<ModConfigService>();
+            var apps = IoC.Get<ApplicationConfigService>();
+            var selection = _selection().ToArray();
+            if (selection.Length == 0) return;
+            var plan = ModDeletion.Prepare(selection, mods.GetSnapshot(), apps.GetSnapshot(), IoC.Get<LoaderConfig>().GetModConfigDirectory());
+            var mode = permanently ? "Permanently delete" : "Move to the Recycle Bin / Trash";
+            var message = mode + ":\n\n" + string.Join("\n", plan.Mods.Select(m => $"{m.Name} ({m.Id})\n{m.Directory}"));
+            if (plan.Warnings.Length > 0)
+                message += "\n\nEnabled dependent mods in your games will stop working:\n" + string.Join("\n", plan.Warnings);
+            message += permanently ? "\n\nThis cannot be undone." : "\n\nSeparate user settings folders are kept. Application enabled/sort lists will be cleaned.";
+            if (!Actions.DisplayMessagebox.Invoke(Resources.DeleteModDialogTitle.Get(), message,
+                new Actions.DisplayMessageBoxParams { Type = Actions.MessageBoxType.OkCancel, StartupLocation = Actions.WindowStartupLocation.CenterScreen })) return;
 
-        if (!deleteConfirm)
-            return;
-        
-        var directory = Path.GetDirectoryName(_modTuple!.Path) ?? throw new InvalidOperationException(Resources.ErrorFailedToGetDirectoryOfMod.Get());
-        Directory.Delete(directory, true);
+            var result = await ModDeletion.RemoveAsync(plan, permanently);
+            // Watchers may have refreshed catalogs while folders moved; take the latest app snapshot.
+            var cleanupErrors = await ModDeletion.CleanupAsync(apps.GetSnapshot(), result.RemovedIds);
+            await Task.Run(() => { mods.ForceRefresh(); apps.ForceRefresh(); });
+            var errors = result.Errors.Concat(cleanupErrors).ToArray();
+            if (errors.Length > 0) throw new AggregateException("Some mod removal or application cleanup operations failed.", errors);
+        }
+        finally
+        {
+            Volatile.Write(ref _running, 0);
+            RaiseCanExecute(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
     }
 }

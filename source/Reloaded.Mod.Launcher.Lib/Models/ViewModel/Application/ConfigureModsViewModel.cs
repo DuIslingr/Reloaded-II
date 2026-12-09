@@ -78,6 +78,7 @@ public class ConfigureModsViewModel : ObservableObject, IDisposable
     private ApplicationViewModel _applicationViewModel;
     private readonly ModUserConfigService _userConfigService;
     private CancellationTokenSource _saveToken;
+    internal Task PendingSave { get; private set; } = Task.CompletedTask;
 
     /// <inheritdoc />
     public ConfigureModsViewModel(ApplicationViewModel model, ModUserConfigService userConfigService)
@@ -126,7 +127,7 @@ public class ConfigureModsViewModel : ObservableObject, IDisposable
             SelectedTag = AllTags[0];
     }
 
-    private async void OnReorderMods(object? sender, NotifyCollectionChangedEventArgs e) => await SaveApplication();
+    private async void OnReorderMods(object? sender, NotifyCollectionChangedEventArgs e) => await (PendingSave = SaveApplication());
 
     /// <summary>
     /// Builds the initial set of mods to display in the list.
@@ -224,7 +225,7 @@ public class ConfigureModsViewModel : ObservableObject, IDisposable
     private async void SaveOnEnabledPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == BooleanGenericTuple<IModConfig>.NameOfEnabled)
-            await SaveApplication();
+            await (PendingSave = SaveApplication());
     }
 
     private async Task SaveApplication()

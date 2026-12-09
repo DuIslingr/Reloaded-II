@@ -62,6 +62,7 @@
         <Grid Grid.Row="1" Margin="{DynamicResource PanelMargin}">
             <ListView 
                 x:Name="ModListView"
+                SelectionMode="Extended"
                 Focusable="False"
                 HorizontalAlignment="Stretch"
                 ItemsSource="{Binding Source={StaticResource FilteredMods}}"
@@ -77,6 +78,9 @@
                 dd:DragDrop.IsDropTarget="True">
                 <ListView.ContextMenu>
                     <ContextMenu>
+                        <MenuItem Header="{DynamicResource ModManagerTrashSelected}" Click="DeleteSelectedMods_Click" />
+                        <MenuItem Header="{DynamicResource ModManagerDeletePermanently}" Click="PermanentlyDeleteSelectedMods_Click" />
+                        <Separator />
                         <MenuItem Header="{DynamicResource ModManagerContextPublish}" Command="{Binding PublishModCommand}" />
                         <MenuItem Header="{DynamicResource ModManagerContextEditMod}" Command="{Binding EditModCommand}" />
                         <MenuItem Header="{DynamicResource ModManagerContextOpenFolder}" Command="{Binding OpenModFolderCommand}" />
@@ -198,10 +202,13 @@
                            TextWrapping="Wrap" />
 
 
-                <TextBlock Grid.Row="4"
-                           Text="{DynamicResource ConfigureModsRightClickAdvice}" 
-                           Style="{DynamicResource DefaultTextBlock}" 
-                           HorizontalAlignment="Center" />
+                <DockPanel Grid.Row="4" LastChildFill="True">
+                    <Button DockPanel.Dock="Left" Content="{DynamicResource AddAppDeleteButton}"
+                            Click="DeleteSelectedMods_Click" Margin="{DynamicResource CommonItemHorizontalMarginRight}" />
+                    <TextBlock Text="{DynamicResource ConfigureModsRightClickAdvice}"
+                               Style="{DynamicResource DefaultTextBlock}" TextWrapping="Wrap"
+                               VerticalAlignment="Center" HorizontalAlignment="Right" />
+                </DockPanel>
             </Grid>
         </Grid>
     </Grid>
