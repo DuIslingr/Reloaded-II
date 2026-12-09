@@ -948,3 +948,7 @@ When a valid SteamAppId hint and an exact enclosing `steamapps/common/<game>` di
 ### F10 remaining mod protocol frontend
 
 The active asynchronous command-line handler now awaits mod downloads and dependency resolution rather than invoking the blocking compatibility path. Catalogs are constructed through the existing worker setup, and before/after installed-ID snapshots validate newly installed mods; previously both snapshots were taken after the download. Closing progress or returning an empty cancelled download does not show success. The public synchronous command-line entry point is retained. Native lifecycle tests passed 6/6 with harmless packages, plus 55 startup and 81 loader regressions; WPF builds passed. No full rendered CLI import or runtime installation is claimed. See `tools/performance/baseline-protocol-mod.json`.
+
+### F10 updater runtime prerequisite dispatch
+
+The updater handoff now runs on a worker. Its synchronous apply hook waits for prerequisite detection/installation there, posting only the explanatory dialog to the dispatcher. This preserves the library event ordering contract while avoiding runtime install waits inside a UI callback. Four harmless native component tests verified dispatcher heartbeats, ordered completion, no-op behavior and failure cleanup; 61 startup and 81 loader regressions passed, as did the WPF build. No real runtime installation/update handoff was performed. See `tools/performance/baseline-update-runtime-dispatch.json`.

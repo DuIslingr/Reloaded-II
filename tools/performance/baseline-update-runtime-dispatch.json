@@ -1,0 +1,31 @@
+{
+  "scope": "Keep updater prerequisite detection/install work off dispatcher while preserving synchronous apply-hook ordering",
+  "nativeWindows": [
+    {
+      "name": "runtime-dispatch",
+      "passed": 4,
+      "total": 4
+    },
+    {
+      "name": "startup-regression",
+      "passed": 61,
+      "total": 61
+    },
+    {
+      "name": "loader-regression",
+      "passed": 81,
+      "total": 81
+    }
+  ],
+  "checks": [
+    "Dispatcher heartbeats execute while detection and installation are pending.",
+    "Only the prerequisite notification is posted to the dispatcher.",
+    "Apply waits until installation completes.",
+    "No missing runtime means no prompt or install.",
+    "Prompt/install failures propagate; temporary files are removed."
+  ],
+  "limits": [
+    "Fake finder/installer delegates only; no UAC, system runtime installation, real update handoff or application restart tested.",
+    "The updater library apply event remains synchronous; its bridge is intentionally on a worker."
+  ]
+}
