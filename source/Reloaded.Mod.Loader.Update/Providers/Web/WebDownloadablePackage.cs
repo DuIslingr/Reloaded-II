@@ -101,25 +101,12 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         var tempFilePath = Path.Combine(tempDownloadDirectory.FolderPath, Path.GetRandomFileName());
         var progressSlicer = new ProgressSlicer(progress);
 
-        var retryPolicy = Policy
-            .Handle<HttpRequestException>()
-            .Or<IOException>()
-            .WaitAndRetryAsync(
-                retryCount: 4,
-                sleepDurationProvider: attempt => TimeSpan.FromSeconds(Math.Pow(2, attempt))
-            );
-
         // Start the modification download.
         using var httpClient = new HttpClient();
         httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(HttpEx.ApplicationUserAgent);
         var downloadProgress = progressSlicer.Slice(0.9);
 
-        await retryPolicy.ExecuteAsync(async () =>
-        {
-            await using var fileStream = new FileStream(tempFilePath, FileMode.OpenOrCreate);
-            var archiveStream = await httpClient.GetStreamAsync(_url, token).ConfigureAwait(false);
-            await archiveStream.CopyToAsyncEx(fileStream, 262144, downloadProgress, FileSize.GetValueOrDefault(1), token);
-        });
+        await DownloadArchiveAsync(httpClient, tempFilePath, downloadProgress, token).ConfigureAwait(false);
 
         if (token.IsCancellationRequested)
             return string.Empty;
@@ -132,6 +119,20 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         /* Get name of package. */
         return await CopyPackagesFromExtractFolderToTargetDir(packageFolder, tempExtractDirectory.FolderPath, token);
     }
+
+    private static readonly IAsyncPolicy DownloadRetryPolicy = Policy
+        .Handle<HttpRequestException>().Or<IOException>()
+        .WaitAndRetryAsync(4, attempt => TimeSpan.FromSeconds(Math.Pow(2, attempt)));
+
+    internal Task DownloadArchiveAsync(HttpClient client, string outputPath, IProgress<double>? progress,
+        CancellationToken token = default, IAsyncPolicy? retryPolicy = null) =>
+        (retryPolicy ?? DownloadRetryPolicy).ExecuteAsync(async cancellation =>
+        {
+            // Each attempt is a complete replacement, including when the previous body was longer.
+            await using var fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None);
+            using var archiveStream = await client.GetStreamAsync(_url, cancellation).ConfigureAwait(false);
+            await archiveStream.CopyToAsyncEx(fileStream, 262144, progress, FileSize.GetValueOrDefault(1), cancellation).ConfigureAwait(false);
+        }, token);
 
     /// <inheritdoc />
     public ValueTask<string?> GetDownloadUrlAsync() => ValueTask.FromResult(_url.ToString())!;
