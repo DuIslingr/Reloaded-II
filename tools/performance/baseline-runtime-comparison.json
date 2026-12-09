@@ -1,0 +1,622 @@
+{
+  "schema": 1,
+  "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+  "sdk": "11.0.100",
+  "versions": {
+    "net10": "10.0.16",
+    "net11": "11.0.1"
+  },
+  "scope": "Retargeted hosts and matching runtimes; shared library/mod TFMs and package versions unchanged; own-code Runtime Async not enabled.",
+  "nativeWindows": {
+    "environment": {
+      "success": true,
+      "os": {
+        "Caption": "Microsoft Windows 11 Pro",
+        "Version": "10.0.26200",
+        "TotalVisibleMemorySize": 4189468
+      },
+      "cpu": [
+        {
+          "Name": "AMD Ryzen 7 9800X3D 8-Core Processor           ",
+          "NumberOfCores": 2,
+          "NumberOfLogicalProcessors": 2
+        }
+      ],
+      "gpu": [
+        {
+          "Name": "Red Hat VirtIO GPU DOD controller",
+          "AdapterRAM": 0,
+          "DriverVersion": "100.103.104.30200"
+        },
+        {
+          "Name": "Microsoft Remote Display Adapter",
+          "AdapterRAM": null,
+          "DriverVersion": "10.0.26100.7920"
+        }
+      ]
+    },
+    "net10": {
+      "passed": 230,
+      "skipped": 4,
+      "renderedClient": {
+        "passed": true,
+        "fixtureModConfigs": 47,
+        "layout": {
+          "kind": "window-layout",
+          "dpiX": 96,
+          "dpiY": 96,
+          "width": 700,
+          "height": 500,
+          "PixelWidth": 700,
+          "PixelHeight": 500,
+          "AllowsTransparency": true,
+          "WindowStyle": 0
+        }
+      },
+      "preview": {
+        "helperMs": {
+          "median": 2901.99985,
+          "min": 2845.7048,
+          "max": 2925.2996
+        },
+        "totalMs": {
+          "median": 8501.2665,
+          "min": 8389.1948,
+          "max": 8592.6688
+        },
+        "cpuMs": {
+          "median": 2367.1875,
+          "min": 2234.375,
+          "max": 2390.625
+        },
+        "allocatedBytes": {
+          "median": 10843772.0,
+          "min": 10843664,
+          "max": 10843880
+        },
+        "workingSetBytes": {
+          "median": 53475328.0,
+          "min": 53420032,
+          "max": 53575680
+        }
+      }
+    },
+    "net11": {
+      "passed": 230,
+      "skipped": 4,
+      "renderedClient": {
+        "passed": true,
+        "fixtureModConfigs": 47,
+        "layout": {
+          "kind": "window-layout",
+          "dpiX": 96,
+          "dpiY": 96,
+          "width": 700,
+          "height": 500,
+          "PixelWidth": 700,
+          "PixelHeight": 500,
+          "AllowsTransparency": true,
+          "WindowStyle": 0
+        }
+      },
+      "preview": {
+        "helperMs": {
+          "median": 2965.8913000000002,
+          "min": 2883.4549,
+          "max": 3025.9737
+        },
+        "totalMs": {
+          "median": 8544.629799999999,
+          "min": 8398.0984,
+          "max": 8580.8475
+        },
+        "cpuMs": {
+          "median": 2234.375,
+          "min": 2187.5,
+          "max": 2265.625
+        },
+        "allocatedBytes": {
+          "median": 10720244.0,
+          "min": 10720064,
+          "max": 10720280
+        },
+        "workingSetBytes": {
+          "median": 55883776.0,
+          "min": 55861248,
+          "max": 55930880
+        }
+      }
+    },
+    "previewMethod": "UNC redirected-drive fixture; fresh processes in balanced order. First pair excluded as warmups; four measured samples per runtime. Not local-SSD storage performance.",
+    "interop": [
+      {
+        "variant": "net9-x64",
+        "exitCode": 0,
+        "stages": [
+          "entered",
+          "assembly-loaded",
+          "before-assemble",
+          "passed",
+          "before-exit-hook",
+          "exit-hook-passed"
+        ]
+      },
+      {
+        "variant": "net10-x64",
+        "exitCode": 0,
+        "stages": [
+          "entered",
+          "assembly-loaded",
+          "before-assemble",
+          "passed",
+          "before-exit-hook",
+          "exit-hook-passed"
+        ]
+      },
+      {
+        "variant": "net11-x64",
+        "exitCode": 0,
+        "stages": [
+          "entered",
+          "assembly-loaded",
+          "before-assemble",
+          "passed",
+          "before-exit-hook",
+          "exit-hook-passed"
+        ]
+      },
+      {
+        "variant": "net10-x86",
+        "exitCode": 0,
+        "stages": [
+          "entered",
+          "assembly-loaded",
+          "before-assemble",
+          "passed"
+        ]
+      },
+      {
+        "variant": "net11-x86",
+        "exitCode": 0,
+        "stages": [
+          "entered",
+          "assembly-loaded",
+          "before-assemble",
+          "passed"
+        ]
+      }
+    ]
+  },
+  "wine": {
+    "net10": {
+      "basePagePresentMs": {
+        "median": 801.588,
+        "min": 791.5272,
+        "max": 824.2789
+      },
+      "clientCpuMs": {
+        "median": 830,
+        "min": 810,
+        "max": 840
+      },
+      "clientAllocatedBytes": {
+        "median": 32200680,
+        "min": 32146672,
+        "max": 32285584
+      },
+      "clientWorkingSetBytes": {
+        "median": 361869312,
+        "min": 359096320,
+        "max": 365625344
+      },
+      "previewHelperMs": {
+        "median": 170.78,
+        "min": 166.3582,
+        "max": 186.0699
+      },
+      "previewTotalMs": {
+        "median": 339.9965,
+        "min": 314.6874,
+        "max": 351.027
+      },
+      "previewCpuMs": {
+        "median": 250,
+        "min": 240,
+        "max": 260
+      },
+      "previewAllocatedBytes": {
+        "median": 12515024,
+        "min": 12502688,
+        "max": 12515024
+      }
+    },
+    "net11": {
+      "basePagePresentMs": {
+        "median": 783.9746,
+        "min": 749.5897,
+        "max": 802.6931
+      },
+      "clientCpuMs": {
+        "median": 760,
+        "min": 750,
+        "max": 800
+      },
+      "clientAllocatedBytes": {
+        "median": 31920680,
+        "min": 31886264,
+        "max": 31929648
+      },
+      "clientWorkingSetBytes": {
+        "median": 361361408,
+        "min": 360824832,
+        "max": 364302336
+      },
+      "previewHelperMs": {
+        "median": 163.3968,
+        "min": 159.0069,
+        "max": 172.8563
+      },
+      "previewTotalMs": {
+        "median": 311.7898,
+        "min": 303.6854,
+        "max": 315.6601
+      },
+      "previewCpuMs": {
+        "median": 230,
+        "min": 220,
+        "max": 230
+      },
+      "previewAllocatedBytes": {
+        "median": 12388488,
+        "min": 12388488,
+        "max": 12400824
+      }
+    },
+    "method": "Five balanced fresh processes per runtime after one warmup each. Local owned data, warm filesystem. Clock starts in App construction; historical stage name means BasePage presence, not first paint or full animation completion. Layout screenshots verify rendering separately. Diagnostic setup omits dependency installation, update checks and bootstrapper sanity writes.",
+    "observedHttpEventsDuringMeasuredLayoutRuns": 0,
+    "interop": "Unchanged existing assembler; own-child process-exit hook on entry thread and thread pool pass on .NET 9.0.23/10.0.16/11.0.1.",
+    "clientFixtureModConfigs": 53
+  },
+  "p3r": {
+    "fixture": "Owned P3R/Femc 2.7 + PR448, 22-mod dependency closure; existing mod binaries unchanged.",
+    "net9_0_10": "Initialize completes; diagnostic control only.",
+    "net9_0_23": "Initialize completes; diagnostic control only.",
+    "net10_0_16": "Early fatal exit at Reloaded.Assembler.Assemble from ProcessExitHook/SetupHooks; shipping R2R and untrimmed IL controls both fail.",
+    "net11_0_1": "Early fatal exit at the same assembler/process-exit-hook path; runtime confirmed by Wine event log.",
+    "startupPerformance": null,
+    "limits": "No valid new-runtime initialization, menu, gameplay or FPS comparison. WinBoat has a VirtIO display-only adapter and no gaming GPU; native Windows P3R/Femc was not run."
+  },
+  "selectedRuntime": null,
+  "decision": "Hold migration: both candidates fail actual P3R/Femc startup. Isolated probes and UI/unit success do not waive that gate.",
+  "productionMigrationApplied": false,
+  "runtimeManifests": {
+    "private10-x64": {
+      "version": "10.0.16",
+      "architecture": "x64",
+      "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+      "metadataUrl": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json",
+      "metadataSha256": "85eb981c7476e7a021f128bfa8906da5a92ec828e31713aa35cd8832ba96d2b1",
+      "files": [
+        {
+          "component": "runtime",
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x64.zip",
+          "sha512": "49d59abed15d08c1369a9b8b4441dc472ef95a915d38c0c1090d0b2d6b5fa9e430cf4e6a410629afeab54dac4b3b0d102ebcdc07ae3930f5954dcf8fe0c30858"
+        },
+        {
+          "component": "windowsdesktop",
+          "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x64.zip",
+          "sha512": "081637c3a6da892d79d44b7590bbfb5d773788999b91b56dc3a944bc292f5c52a158861b3d71f685037702604aec89e48b2d938407d44b582eb80513de361a76"
+        }
+      ]
+    },
+    "private11-x64": {
+      "version": "11.0.1",
+      "architecture": "x64",
+      "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+      "metadataUrl": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json",
+      "metadataSha256": "c23d0b8a2116ffe2aa207f854faa2b67548c8adbfc435ddb9b833815346c5de3",
+      "files": [
+        {
+          "component": "runtime",
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x64.zip",
+          "sha512": "4c7d4abf3ed22e536e88bdabe2e928eb1fce7ab42166eff8dae0e35634a13d6247a41493bb62cf85173c8ee0f380c28ee73545e976ab2e8373c70c82d362859d"
+        },
+        {
+          "component": "windowsdesktop",
+          "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x64.zip",
+          "sha512": "5ac909058f77bbf7f5d46ca048640a4a907cce5d13f476e1f6c89b9817239aa7f337e52e3c6623c0197979e24d0303d11b7a546a28b9e9507df3535961191939"
+        }
+      ]
+    },
+    "private10-x86-correct": {
+      "version": "10.0.16",
+      "architecture": "x86",
+      "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+      "metadataUrl": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json",
+      "metadataSha256": "85eb981c7476e7a021f128bfa8906da5a92ec828e31713aa35cd8832ba96d2b1",
+      "files": [
+        {
+          "component": "runtime",
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/10.0.16/dotnet-runtime-10.0.16-win-x86.zip",
+          "sha512": "6d3b64c0d059c54f6515fe70fed11c2304f7e2c2492e81d5f9120b1352db27c18bf9eb5512f2cf8ea190258285f7d5bf80de27db80a87f27b58c6d9125e3594a"
+        },
+        {
+          "component": "windowsdesktop",
+          "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/10.0.16/windowsdesktop-runtime-10.0.16-win-x86.zip",
+          "sha512": "5078e7aa24c99e8d4f22e7ffc0c5d17aa161d2412b2e0fb50ce0154389898a211d05d977561dc851ca3d74abe2a711022aad154a4779b79ee3a53f3cac4cff59"
+        }
+      ]
+    },
+    "private11-x86": {
+      "version": "11.0.1",
+      "architecture": "x86",
+      "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+      "metadataUrl": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/11.0/releases.json",
+      "metadataSha256": "c23d0b8a2116ffe2aa207f854faa2b67548c8adbfc435ddb9b833815346c5de3",
+      "files": [
+        {
+          "component": "runtime",
+          "url": "https://builds.dotnet.microsoft.com/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x86.zip",
+          "sha512": "e42e7bdee34d613e7fd44288e5703e2be65403291c4abf0666831748ad439063c925fa24072fc14f0a32d16068340145a94e0574d0a3666834178dde327d5e1b"
+        },
+        {
+          "component": "windowsdesktop",
+          "url": "https://builds.dotnet.microsoft.com/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x86.zip",
+          "sha512": "8ba14e36f065a4aa5fc783372c26e5f0ce17a562ecb5f12bb6e70602333951776179ffa2b0a7072c7bbbe88e44b95214ec97ae09e577c88493a4ec4d65750639"
+        }
+      ]
+    }
+  },
+  "candidateManifests": {
+    "net10": {
+      "version": "10.0.16",
+      "architecture": "x64",
+      "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+      "projects": {
+        "Reloaded.Mod.Loader": {
+          "beforeSha256": "6671a4702d94b9fcd616098cbed797ce6b56e6c1c4bc5e2f8bdd472c4a6ad7a1",
+          "afterSha256": "19a672512fac18b69340a8cc3b35559bf66f3297d606ef8f1c6210f07102fae3"
+        },
+        "Reloaded.Mod.Launcher": {
+          "beforeSha256": "d96a2188b95ac7d98982775e42980adbdad7ad097367bfdcbf4eccf68c05abb5",
+          "afterSha256": "541478fff3d48d8138e8089287ecb36fb0b1c2f02e83c9104f24c067e282473f"
+        },
+        "Reloaded.Mod.Loader.Tests": {
+          "beforeSha256": "e537e8fed4a9fd82c85a385f36824f59e48e6b679d3270e43b6131dfc394d9d5",
+          "afterSha256": "45a4fbcedf124fb8c526f2b38ffa6266091e6368cf99e8a546bf6930a696c8ec"
+        },
+        "Reloaded.Mod.Performance.Windows": {
+          "beforeSha256": "cd1ae59848d6cf07087c08648e4f7b128ceb5e4c08f7405c3a099acd8a84933d",
+          "afterSha256": "61f96d14c6222c233e3d3a259da9f0cd39555b5e2e2ce547a10c9102b565bd3b"
+        },
+        "Reloaded.Mod.Performance.EndToEnd": {
+          "beforeSha256": "8ddbebf01f7418388f2678d7b890cbb05c95031de2d40761b57bdd7700d0b14d",
+          "afterSha256": "6705b22764a631f42addef941662831174885ef502d46b68366be6d01840aa19"
+        },
+        "Reloaded.Mod.Performance.UiProbe": {
+          "beforeSha256": "1b99f45ab6e093baf9b58b605afcc0a285e594a0e6fd97682911ea3d1ce91b30",
+          "afterSha256": "23574daca25a336ce13fa68acaa7c07b598ac476e5f85abe913fddca7598142a"
+        }
+      },
+      "ownCodeRuntimeAsync": false,
+      "scope": "Host retarget only. Shared libraries, mod TFMs and package versions unchanged."
+    },
+    "net11": {
+      "version": "11.0.1",
+      "architecture": "x64",
+      "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+      "projects": {
+        "Reloaded.Mod.Loader": {
+          "beforeSha256": "6671a4702d94b9fcd616098cbed797ce6b56e6c1c4bc5e2f8bdd472c4a6ad7a1",
+          "afterSha256": "53ee2e7b582a1c59a0db3d21abb69faa0d4676ad6d18a8c636fb99faaf82cf52"
+        },
+        "Reloaded.Mod.Launcher": {
+          "beforeSha256": "d96a2188b95ac7d98982775e42980adbdad7ad097367bfdcbf4eccf68c05abb5",
+          "afterSha256": "6e8bae61023c554269a601de62230b9fc527712b98ca027a472c86034dd13857"
+        },
+        "Reloaded.Mod.Loader.Tests": {
+          "beforeSha256": "e537e8fed4a9fd82c85a385f36824f59e48e6b679d3270e43b6131dfc394d9d5",
+          "afterSha256": "21d70ddc7720a3d5bcc8e2b778ed3a53cd006abb2010d55505e8d135c57a334b"
+        },
+        "Reloaded.Mod.Performance.Windows": {
+          "beforeSha256": "cd1ae59848d6cf07087c08648e4f7b128ceb5e4c08f7405c3a099acd8a84933d",
+          "afterSha256": "99c0d3df9238ef892d1be26581dddd866209d906a20008a31efc3ec39bc1a75b"
+        },
+        "Reloaded.Mod.Performance.EndToEnd": {
+          "beforeSha256": "8ddbebf01f7418388f2678d7b890cbb05c95031de2d40761b57bdd7700d0b14d",
+          "afterSha256": "69d153edab31785e75fffeece2823f3e2129abc1bd5c71298a7a6e77946b226e"
+        },
+        "Reloaded.Mod.Performance.UiProbe": {
+          "beforeSha256": "1b99f45ab6e093baf9b58b605afcc0a285e594a0e6fd97682911ea3d1ce91b30",
+          "afterSha256": "37750d623e0e9c4ec5c88401526920f9186682d5a864136d0f6ff8143c9c68b7"
+        }
+      },
+      "ownCodeRuntimeAsync": false,
+      "scope": "Host retarget only. Shared libraries, mod TFMs and package versions unchanged."
+    },
+    "client10": {
+      "version": "10.0.16",
+      "architecture": "x64",
+      "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+      "projects": {
+        "Reloaded.Mod.Loader": {
+          "beforeSha256": "6671a4702d94b9fcd616098cbed797ce6b56e6c1c4bc5e2f8bdd472c4a6ad7a1",
+          "afterSha256": "19a672512fac18b69340a8cc3b35559bf66f3297d606ef8f1c6210f07102fae3"
+        },
+        "Reloaded.Mod.Launcher": {
+          "beforeSha256": "d96a2188b95ac7d98982775e42980adbdad7ad097367bfdcbf4eccf68c05abb5",
+          "afterSha256": "541478fff3d48d8138e8089287ecb36fb0b1c2f02e83c9104f24c067e282473f"
+        },
+        "Reloaded.Mod.Loader.Tests": {
+          "beforeSha256": "e537e8fed4a9fd82c85a385f36824f59e48e6b679d3270e43b6131dfc394d9d5",
+          "afterSha256": "45a4fbcedf124fb8c526f2b38ffa6266091e6368cf99e8a546bf6930a696c8ec"
+        },
+        "Reloaded.Mod.Performance.Windows": {
+          "beforeSha256": "cd1ae59848d6cf07087c08648e4f7b128ceb5e4c08f7405c3a099acd8a84933d",
+          "afterSha256": "61f96d14c6222c233e3d3a259da9f0cd39555b5e2e2ce547a10c9102b565bd3b"
+        },
+        "Reloaded.Mod.Performance.EndToEnd": {
+          "beforeSha256": "8ddbebf01f7418388f2678d7b890cbb05c95031de2d40761b57bdd7700d0b14d",
+          "afterSha256": "6705b22764a631f42addef941662831174885ef502d46b68366be6d01840aa19"
+        },
+        "Reloaded.Mod.Performance.UiProbe": {
+          "beforeSha256": "1b99f45ab6e093baf9b58b605afcc0a285e594a0e6fd97682911ea3d1ce91b30",
+          "afterSha256": "23574daca25a336ce13fa68acaa7c07b598ac476e5f85abe913fddca7598142a"
+        }
+      },
+      "ownCodeRuntimeAsync": false,
+      "scope": "Host retarget only. Shared libraries, mod TFMs and package versions unchanged."
+    },
+    "client11": {
+      "version": "11.0.1",
+      "architecture": "x64",
+      "sourceCommit": "0e287aaa0a8f487ce146190982ae6d2746356c56",
+      "projects": {
+        "Reloaded.Mod.Loader": {
+          "beforeSha256": "6671a4702d94b9fcd616098cbed797ce6b56e6c1c4bc5e2f8bdd472c4a6ad7a1",
+          "afterSha256": "53ee2e7b582a1c59a0db3d21abb69faa0d4676ad6d18a8c636fb99faaf82cf52"
+        },
+        "Reloaded.Mod.Launcher": {
+          "beforeSha256": "d96a2188b95ac7d98982775e42980adbdad7ad097367bfdcbf4eccf68c05abb5",
+          "afterSha256": "6e8bae61023c554269a601de62230b9fc527712b98ca027a472c86034dd13857"
+        },
+        "Reloaded.Mod.Loader.Tests": {
+          "beforeSha256": "e537e8fed4a9fd82c85a385f36824f59e48e6b679d3270e43b6131dfc394d9d5",
+          "afterSha256": "21d70ddc7720a3d5bcc8e2b778ed3a53cd006abb2010d55505e8d135c57a334b"
+        },
+        "Reloaded.Mod.Performance.Windows": {
+          "beforeSha256": "cd1ae59848d6cf07087c08648e4f7b128ceb5e4c08f7405c3a099acd8a84933d",
+          "afterSha256": "99c0d3df9238ef892d1be26581dddd866209d906a20008a31efc3ec39bc1a75b"
+        },
+        "Reloaded.Mod.Performance.EndToEnd": {
+          "beforeSha256": "8ddbebf01f7418388f2678d7b890cbb05c95031de2d40761b57bdd7700d0b14d",
+          "afterSha256": "69d153edab31785e75fffeece2823f3e2129abc1bd5c71298a7a6e77946b226e"
+        },
+        "Reloaded.Mod.Performance.UiProbe": {
+          "beforeSha256": "1b99f45ab6e093baf9b58b605afcc0a285e594a0e6fd97682911ea3d1ce91b30",
+          "afterSha256": "37750d623e0e9c4ec5c88401526920f9186682d5a864136d0f6ff8143c9c68b7"
+        }
+      },
+      "ownCodeRuntimeAsync": false,
+      "scope": "Host retarget only. Shared libraries, mod TFMs and package versions unchanged."
+    }
+  },
+  "fixture": {
+    "modConfigs": 47,
+    "uniqueModIds": 46,
+    "payloadFiles": 5582,
+    "exactPreviewParityAcrossRuntimesAndOperatingSystems": true
+  },
+  "originalBackup": {
+    "filesBefore": 5879,
+    "filesAfter": 5879,
+    "configHashesChecked": 49,
+    "changed": [],
+    "added": [],
+    "unchanged": true
+  },
+  "cleanup": {
+    "runningProcessesByOwnedPrefix": {
+      "artifacts/performance/runtime-comparison/wine-client/compat": 0,
+      "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/compat": 0
+    },
+    "idle": true,
+    "gameLoaderSettingRestored": true
+  },
+  "evidenceSha256": {
+    "inventory.json": "5b65ce41d193f753bf45b0bf89a852c1a51b3b7e62e907b70ca56ab9ee2ff180",
+    "private10-x64/manifest.json": "06c9ea352750e8b23adf51d2159adb9e99de04459198f9f14a00c7769d03e4d8",
+    "private11-x64/manifest.json": "739d5de191d4902d547c4471098eb5966ba5660dee06351cf29c08b3b39c51e4",
+    "private10-x86-correct/manifest.json": "537e8e89000807b63427e878f7a0bc1637fc4a075f84558d2b35409a0bd34edf",
+    "private11-x86/manifest.json": "95bac55470e6261e0f094374688ac63a1fe4768a8792654b957248d823885ac5",
+    "net10/manifest.json": "23d33d8d801d6b2b537ced45a857ac45a2661f89d5e429d555afde1818ab905d",
+    "net11/manifest.json": "fa714163c438f9723d5ebc0ce5b21963691bd14a57f76e5fb5298a1bed9cac67",
+    "client10/manifest.json": "23d33d8d801d6b2b537ced45a857ac45a2661f89d5e429d555afde1818ab905d",
+    "client11/manifest.json": "fa714163c438f9723d5ebc0ce5b21963691bd14a57f76e5fb5298a1bed9cac67",
+    "native10/results.json": "f5bbbc2242c8c2534228f038681e5d36e4f63888621f7321a28fad6f21e603c7",
+    "native10/remaining-results.json": "afd017e702b58b5858bf26881bd9d5299011d9b8124f3924c76ece0a9fdc6fd6",
+    "native10/loader.trx": "c3e58ff61693e5e90398ff8f11dda88446fbe5a8bf6d1f7d215cb0571ec08dc8",
+    "native10/ui.trx": "f521124c5f7e0222ebb70385bf4d856542cb95a400a13ad3806ceb4805f94b1a",
+    "native10/startup.trx": "0e8ff052b7b278955d6a843d2af70b7912e9d861bd9e54edb819d5f03043ff87",
+    "native10/requests.trx": "0f449c04f3e49ed729e09ff6ca5715e3f7316a6bb7637efd6f667853d6f4fb87",
+    "native10/steam-trash.trx": "1adbf808743e9f5a36d25f3cde13ef2f03cd0dae591dec69d43649141ab99387",
+    "native10/remaining.trx": "102cbd3024c872c99c324d323b534817d397d0967a961dd2cb364adf1fb491a4",
+    "native-client10/layout-results.json": "333dc018a4c870145646f34155f1ebc19a7f71cc9929d9fff5be8bd00218e7d5",
+    "native11/results.json": "a2d45ba675fdd007800cfcfd8b786e5b66243a970840482bbf65265ad26dc6b8",
+    "native11/remaining-results.json": "c294d220b9f90a068d048fdac1e2d93796111d758d1f9743b751647df816ce39",
+    "native11/loader.trx": "7d99fc88ab04a031e807038a3c6e9657c7aef2397b36668bb4ac837ef722e26d",
+    "native11/ui.trx": "0230118ca6979ab0a59c4b90e7367b78cc5430dc70199bf2a7fe10eb158b843d",
+    "native11/startup.trx": "e66f713a0c30b2f9b0b14939b6479ef4279fb95264fd2442fdc73370dde6fd78",
+    "native11/requests.trx": "5cf224287faba25f499104bade23b1fa4a532fcabbfcf22417fdf2bf054d1b19",
+    "native11/steam-trash.trx": "20c121b38323ce7cf3f1a808e6de804faf6c9b496bdfe373d5ebc44d966fdd9b",
+    "native11/remaining.trx": "ce5c9d05b1d63e4bd5bd0328f081e0cb2cff27350938249e197f0d15043f1fd2",
+    "native-client11/layout-results.json": "333dc018a4c870145646f34155f1ebc19a7f71cc9929d9fff5be8bd00218e7d5",
+    "native-preview/preview-results.json": "ac53fc70cdd802cba1f5eb880c2c5fae0d2f971ffbece9243afcc0d77d6c66ba",
+    "wine-comparison-matched.json": "3ba6a546e459edcb23c751c941bbf850bbd270c33d50fa20f64850cb9326bc73",
+    "matched-sample-2-net10-preview/preview.json": "50da0d6242685c71b48abe14d5581a0cbb56d921d71338db2c275ef12f06712e",
+    "matched-sample-2-net10-layout/client.jsonl": "1f9b5bd9d8bbec51fe385aae8714f90df05c636215bb8b7866a24750cee37e1c",
+    "matched-sample-2-net10-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-2-net10-layout/host.json": "f82260795cabaf50e8d13e1fc525209fed31648657ab1d013d91282e2d75f811",
+    "matched-sample-5-net10-preview/preview.json": "118386fd7ebd0e102f9344bdb2681129d7100bc213c3b3b395fdda2cf0da11f1",
+    "matched-sample-5-net10-layout/client.jsonl": "9656f876123d5600f397289111d948251a84a401be8fade00872a661860cc0ff",
+    "matched-sample-5-net10-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-5-net10-layout/host.json": "c2cf989581c0f89a55717f9e706cb541e527160d16c9ad901dd3161b14ad2b76",
+    "matched-sample-6-net10-preview/preview.json": "5d004d31b23aebd3c1ba01c01b4fcbeaeed3e879460907e92fea934b9ae70d65",
+    "matched-sample-6-net10-layout/client.jsonl": "b9eba6257e8f42ce520546d79fdf02458602c1473a7754e78a066ff1accc03e8",
+    "matched-sample-6-net10-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-6-net10-layout/host.json": "04d02bf4062c794c0d149bbe77626bde8eba2c8310dca2702e721a2196b65014",
+    "matched-sample-9-net10-preview/preview.json": "d5451e7430e2869959e9d9bcdf070b518aad49e1286367392daacc6f30637a3a",
+    "matched-sample-9-net10-layout/client.jsonl": "ea6b22149616c74c928ce77e5620958bc6821e232354a22b8e4cca4f462ae222",
+    "matched-sample-9-net10-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-9-net10-layout/host.json": "b03ab4866bb41698e6d574e0e3329834189bcbd6255ca2d36af649825645ede3",
+    "matched-sample-10-net10-preview/preview.json": "5a55ecf296d4149e346f9a76f63e500d826afa09fa23b1bed64ee39395cda07b",
+    "matched-sample-10-net10-layout/client.jsonl": "8851f731782dab277f20ec759444c60896f2f400b51ee83e71bf1d4c128bf52f",
+    "matched-sample-10-net10-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-10-net10-layout/host.json": "5f8a5524a78a300a5304f08887a8b1d400c5d7c2c0cd8f5742317fc75e45db83",
+    "matched-sample-3-net11-preview/preview.json": "20d0aaf8c173ec0ed81cc860d3a0b71e91aabcdf67acbe5b6b1579e894baee5f",
+    "matched-sample-3-net11-layout/client.jsonl": "5a537918516f86b1916ee2dc356cbf8c5d8bea82d401cd8c2bb7fd83c92f0916",
+    "matched-sample-3-net11-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-3-net11-layout/host.json": "4500a954b6daaefc2f1d7eafcea6a33d4f477cbc9b620e6446aca26d234b9018",
+    "matched-sample-4-net11-preview/preview.json": "e16420cd187bb535b0323984f72ee182e2a1c8bff614a5841bab8ddd57b8deda",
+    "matched-sample-4-net11-layout/client.jsonl": "117a632b4cef41079f954353d32316e11b121a347964de618584c6f23be8309e",
+    "matched-sample-4-net11-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-4-net11-layout/host.json": "f657e10a6d0fbf7262ce62318de62a5fe8346cb6440a5b33d7548fcdd2aeb0de",
+    "matched-sample-7-net11-preview/preview.json": "6e3eb1e6392f0dd93f4afd4ec6846028e54f494405a569f7bef802c2d86e8f90",
+    "matched-sample-7-net11-layout/client.jsonl": "aa775f4aa4285fd6923e8cccd28e69963fa4d558cfc1ef4d04cce4a232dcdcae",
+    "matched-sample-7-net11-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-7-net11-layout/host.json": "0e136889115d13679c9c6862f252a7b9cf6a06e6976518689f36dd4d12680c69",
+    "matched-sample-8-net11-preview/preview.json": "beaefeaa690ee9f97fb4a6be3c53ee05eafe3f4e878e14a9d558ede9909e8e11",
+    "matched-sample-8-net11-layout/client.jsonl": "ea4561886166b47ee2e2b5e7e8041c17fa83ae79373c99614c9cbee19cb90acf",
+    "matched-sample-8-net11-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-8-net11-layout/host.json": "3db4e35c65b7cc2cd5413461aacfa35a620d874afbfe13a3dedd52a04bbfde73",
+    "matched-sample-11-net11-preview/preview.json": "3a19419588fe33a9f2655f8630efd5ead9da9dc0c89d0470197e41629811d94e",
+    "matched-sample-11-net11-layout/client.jsonl": "7a3ed398e3088074e81bfcd4b622f3cbb303d33516ae6ce953182671eca4e83e",
+    "matched-sample-11-net11-layout/layout.json": "6b4c11ca8fbb0032a82675502a147809315df307b7bf11949913eee6cc41d6fc",
+    "matched-sample-11-net11-layout/host.json": "aa58ae9140f275761463a68bead5968e346d2d0d59b03f065f360df1cd0eaad9",
+    "native-interop/interop-results.json": "96b2020df046609fed5445778d1db7682a79b6b0e4910b3e0e03daa64a947471",
+    "assembler9-wine-final/result.json": "cd0a46eab516d4789a95a1e43dbaa5abb665ecce59daffdf00881206beced140",
+    "assembler9-wine-final/probe.jsonl": "d363db2935a7edc298b9c2c93153d250c0f2c8054c8d685b207f3997dffdce2d",
+    "exit-hook9-wine/result.json": "fd3a7d16240bb02f235112aee5fdfb927c4122ce4a8cca99b5cc35bd193ea429",
+    "exit-hook9-wine/probe.jsonl": "c618587300063f39bf43ce2e2212a46fa8352244a1714ccf97816ea8d30d69d1",
+    "threadpool-hook9-wine/result.json": "a2e2183600d311e47fded633f34c37ec74a5916cdb48b764fb6fc5577c4679b1",
+    "threadpool-hook9-wine/probe.jsonl": "0b643b815a420cfca717902ab2b5d1965b94e8a9bfc129970047ed5da0c52a2e",
+    "assembler10-wine-final/result.json": "0c5aa59c15f51be019b1c2071ce2bd75753bb2292cc38cd902e7dfc7252104a5",
+    "assembler10-wine-final/probe.jsonl": "157bb2a230322440a83c2596851e6c7b3e9f3fce2ba6b48cafad779592adac42",
+    "exit-hook10-wine/result.json": "3dfdf30eb86ed2dce252160bb22c911e537bb96bab35457ab0ed0253dd005627",
+    "exit-hook10-wine/probe.jsonl": "24e660e0098d73b8089c650c4eab7baf1e117723bc3cb39b4ce13f0a2e31927c",
+    "threadpool-hook10-wine/result.json": "5681acf21c8c59cae980e4791161f5b3f65ba1de47f9d70d00ee5f1d2fdebaa5",
+    "threadpool-hook10-wine/probe.jsonl": "708ef742e00d5b74fc13170a0f0a50065b12246690df2bac86c399522628d860",
+    "assembler11-wine-final/result.json": "64c5ce7268c6c0b60376e41bc2ae4de9f4a13aeb9abc0d9e472a9b47ce9c2d10",
+    "assembler11-wine-final/probe.jsonl": "5bcb5151e8abeec45e3a1eb9c73e932e04e0c83c6176624232330171723c18a6",
+    "exit-hook11-wine/result.json": "88defbe941e7361a5fb59233d7408fcf7a6f6d4d80e309b957b16657a2578a6b",
+    "exit-hook11-wine/probe.jsonl": "83cab2bc4b4dd9af3c615b93585b4936bf831192f0bd47c4e626a3508c518671",
+    "threadpool-hook11-wine/result.json": "22a23879144f45a87dbcc6ee565f9fd4ea808bd6a6a2a3970553191fab5f6bfe",
+    "threadpool-hook11-wine/probe.jsonl": "9e848b0560b28781cd9f85d93af4a230a77676f49ff7de13dcb06c93b2b4be7a",
+    "p3r/runtime9-current-control/loader-profile.json": "57f416ebedc161e6067b4cd29915a937c7deea32cc688cb69f1ae2d307ec868e",
+    "p3r/runtime9-latest-control/loader-profile.json": "2870b86c4200910b472cf4925cbce25f8c2b6fdfd1802b9f543649ca49f13088",
+    "p3r/runtime10-il-control-driver.log": "9920dda2bf2d3ed4e17d26996fca13f24decdfb75230287bee94653894d205e9",
+    "p3r/runtime11-seh-confirm-driver.log": "bd508132351d50860be1e7ce90dce47a65496379fc09e806b2b9c1b959beb54c",
+    "original-backup-integrity.json": "ce3393c0d317adf3d1495fd3a04b0d11d5abdc187f8dae8ee5384b9dba3a28f0",
+    "final-prefix-audit.json": "00ca454eba0f1b81faf88edd76bd8637b5c179626a53dedf0edf07d4dbd4b5d7"
+  }
+}

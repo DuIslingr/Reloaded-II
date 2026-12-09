@@ -2,6 +2,8 @@
 
 Current validation and focused upstream review units are recorded in [the Phase 1 index](tools/performance/PHASE1-REVIEW.md). Validated changes are merged to the fork; Wine trash, shared launcher R2R, and general identity-changing export loads retain the documented compatibility limits.
 
+The [.NET 10/11 Windows and Wine comparison](tools/performance/RUNTIME-COMPARISON.md) records the later migration preflight. Both candidates pass the selected native regressions and rendered-client/real-preview checks, but both fail actual P3R/Femc startup in the assembler/process-exit-hook path. Production migration is held; modest .NET 11 Wine improvements do not waive that compatibility gate.
+
 ## Historical Phase 0 assessment
 
 Assessed 2026-12-08 against `458987f2` on branch `perf/phase-0-assessment`.
