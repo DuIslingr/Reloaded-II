@@ -22,14 +22,14 @@ public static class Startup
         return Task.CompletedTask;
     }).GetAwaiter().GetResult();
 
-    /// <summary>Handles command-line actions on the UI context, awaiting cancellable pack downloads.</summary>
+    /// <summary>Handles command-line actions on the UI context, awaiting cancellable mod and pack downloads.</summary>
     public static Task<bool> HandleCommandLineArgsAsync(CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
-        return HandleCommandLineArgsCore(url => DownloadAndOpenPackAndExitAsync(url, token));
+        return HandleCommandLineArgsCore(url => DownloadAndOpenPackAndExitAsync(url, token), url => DownloadModAndExitAsync(url, token));
     }
 
-    private static async Task<bool> HandleCommandLineArgsCore(Func<string, Task> downloadPack)
+    private static async Task<bool> HandleCommandLineArgsCore(Func<string, Task> downloadPack, Func<string, Task>? downloadMod = null)
     {
         var result = false;
         PopulateCommandLineArgs();
@@ -55,7 +55,8 @@ public static class Startup
         if (_commandLineArguments.TryGetValue(Constants.ParameterDownload, out string? downloadUrl))
         {
             InitControllerSupport();
-            DownloadModAndExit(downloadUrl);
+            if (downloadMod != null) await downloadMod(downloadUrl);
+            else DownloadModAndExit(downloadUrl); // Retain the synchronous compatibility entry point.
             result = true;
         }
 
@@ -137,6 +138,32 @@ public static class Startup
         AssertAllModsHaveAtLeastOneCompatibleApp();
 
         Actions.DisplayMessagebox(Resources.PackageDownloaderDownloadCompleteTitle.Get(), Resources.PackageDownloaderDownloadCompleteDescription.Get(), new Actions.DisplayMessageBoxParams()
+        {
+            Type = Actions.MessageBoxType.Ok,
+            StartupLocation = Actions.WindowStartupLocation.CenterScreen,
+            Timeout = TimeSpan.FromSeconds(8)
+        });
+    }
+
+    private static async Task DownloadModAndExitAsync(string downloadUrl, CancellationToken token)
+    {
+        if (downloadUrl.StartsWith($"{Constants.ReloadedProtocol}:", StringComparison.OrdinalIgnoreCase))
+            downloadUrl = downloadUrl.Substring(Constants.ReloadedProtocol.Length + 1);
+        var config = IoC.Get<LoaderConfig>();
+        await Setup.SetupServicesAsync();
+        token.ThrowIfCancellationRequested();
+        if (!IoC.IsExplicitlyBound<AggregateNugetRepository>())
+            IoC.BindToConstant(new AggregateNugetRepository(config.NuGetFeeds));
+        var mods = IoC.Get<ModConfigService>();
+        var installedBefore = mods.GetSnapshot().Select(mod => mod.Config.ModId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!await ProtocolModImport.DownloadAndResolveAsync(new WebDownloadablePackage(new Uri(downloadUrl), true), config,
+                model => Actions.ShowFetchPackageDialog(model), Update.ResolveMissingPackagesAsync, token)) return;
+
+        await Task.Run(mods.ForceRefresh, token);
+        foreach (var mod in mods.GetSnapshot())
+            if (!installedBefore.Contains(mod.Config.ModId))
+                ModValidationHelper.ValidateModAppCompatibility(mod, IoC.Get<ApplicationConfigService>(), IoC.Get<ModConfigService>());
+        Actions.DisplayMessagebox(Resources.PackageDownloaderDownloadCompleteTitle.Get(), Resources.PackageDownloaderDownloadCompleteDescription.Get(), new Actions.DisplayMessageBoxParams
         {
             Type = Actions.MessageBoxType.Ok,
             StartupLocation = Actions.WindowStartupLocation.CenterScreen,

@@ -253,7 +253,7 @@ public static class Setup
     /// <summary>
     /// Sets up services which can be used by the various viewmodels.
     /// </summary>
-    private static async Task SetupServicesAsync()
+    internal static async Task SetupServicesAsync()
     {
         var config = IoC.Get<LoaderConfig>();
         var owner = Actions.SynchronizationContext;
