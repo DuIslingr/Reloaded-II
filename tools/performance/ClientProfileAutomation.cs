@@ -41,6 +41,29 @@ internal static class ClientProfileAutomation
             await Wait(() => Find<Pages.BasePage>(window) != null);
             ClientResourceProfile.Mark("startup-base-page-rendered");
             await Task.Delay(3000);
+            if (System.Environment.GetEnvironmentVariable("RELOADED_PROFILE_LAYOUT_ONLY") == "1")
+            {
+                Find<Pages.BasePage>(window)!.ViewModel.Page = Lib.Models.Model.Pages.Page.SettingsPage;
+                await Task.Delay(2000);
+                window.UpdateLayout();
+                var dpi = VisualTreeHelper.GetDpi(window);
+                var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
+                    (int)Math.Ceiling(window.ActualWidth * dpi.DpiScaleX),
+                    (int)Math.Ceiling(window.ActualHeight * dpi.DpiScaleY),
+                    dpi.PixelsPerInchX, dpi.PixelsPerInchY, PixelFormats.Pbgra32);
+                bitmap.Render(window);
+                var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+                encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+                var directory = Path.GetDirectoryName(System.Environment.GetEnvironmentVariable("RELOADED_CLIENT_PROFILE"))!;
+                using (var output = File.Create(Path.Combine(directory, "settings.png"))) encoder.Save(output);
+                var mode = new { kind = "window-layout", dpiX = dpi.PixelsPerInchX, dpiY = dpi.PixelsPerInchY,
+                    width = window.ActualWidth, height = window.ActualHeight, bitmap.PixelWidth, bitmap.PixelHeight,
+                    window.AllowsTransparency, window.WindowStyle };
+                File.WriteAllText(Path.Combine(directory, "layout.json"), System.Text.Json.JsonSerializer.Serialize(mode));
+                ClientResourceProfile.Write(mode);
+                Application.Current.Shutdown(0);
+                return;
+            }
             Find<Pages.BasePage>(window)!.ViewModel.Page = Lib.Models.Model.Pages.Page.DownloadMods;
             await Wait(() => Find<DownloadPackagesPage>(window) != null);
             catalog = Find<DownloadPackagesPage>(window)!.ViewModel;
