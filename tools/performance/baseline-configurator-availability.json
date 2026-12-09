@@ -1,0 +1,17 @@
+{
+  "change": "Configurator availability uses four bounded metadata workers; never executes constructors or migrates settings in CanExecute. Built-in dialog disposes loader without forcing full UI GC.",
+  "validation": {
+    "nativeFocused": 9,
+    "startupRegression": 65,
+    "loaderRegression": 81,
+    "wpfBuild": "passed",
+    "testBuild": "passed",
+    "callerMillisecondsDuringBlockedInspection": 0.0132
+  },
+  "limits": [
+    "Injected blocking fixture proves caller responsiveness, not whole-client speedup.",
+    "Custom modeless configurator lifetime remains compatible; out-of-process lifecycle is a later plan phase.",
+    "No actual third-party custom configurator window was opened."
+  ],
+  "documentation": "https://learn.microsoft.com/en-us/dotnet/standard/assembly/inspect-contents-using-metadataloadcontext"
+}
