@@ -1,0 +1,170 @@
+{
+  "recordedUtc": "2026-12-09T01:13:06Z",
+  "scope": "Single-run integration diagnostics, not a statistical speed comparison or full gameplay validation.",
+  "game": {
+    "appId": 2161700,
+    "buildId": 22672075,
+    "exeSha256": "88244bade1988eafd8ababd66d4c2227091c4c6c253e6455c7097b1b1e5299b8"
+  },
+  "runtime": {
+    "proton": "1792530497 cachyos-11.0-20261015-slr",
+    "dotnetInsideProton": "9.0.10",
+    "gpu": "AMD Radeon RX 7900 XTX",
+    "mesa": "26.3.1-arch3.5",
+    "steamRuntime": "Steam Linux Runtime 4.0.20261110.268882",
+    "memoryMaxGiB": 8,
+    "swapMaxGiB": 2
+  },
+  "packages": {
+    "reloaded": "1.31.0",
+    "femcStableAssets": "2.7.0",
+    "femcArchiveSha256": "4586515bbcc851c05cefb4067da40213fd87cfeabd45838454af066c1c7024ac",
+    "ultimateAsiLoader": "10.1.2",
+    "ultimateAsiArchiveSha256": "b0ba9ddb919ea41f206c3acfbb016264bfecbb4a1683a8c3529ce02eec330c9f",
+    "mods": {
+      "p3rpc.femc": "2.7.0",
+      "p3rpc.eventframework": "1.3.0",
+      "p3rpc.nativetypes": "1.8.1",
+      "p3r.costumeframework": "1.12.1",
+      "p3r.uetoolkit": "1.0.1",
+      "p3rpc.essentials": "1.3.0",
+      "p3rpc.skins.universalskeletonfix": "3.0.1",
+      "reloaded.memory.sigscan.reloadedii": "1.2.14",
+      "reloaded.sharedlib.hooks": "1.16.3",
+      "ryo.reloaded": "2.11.5",
+      "sharedscans.reloaded": "1.3.2",
+      "ue.toolkit.reloaded": "1.10.4",
+      "unreal.objectsemitter.reloaded": "1.3.0",
+      "unreal.ue4ss.reloaded": "4.4.0",
+      "unrealessentials": "2.0.3",
+      "bgme.battlethemes": "2.2.1",
+      "bgme.framework.api": "1.0.2",
+      "bgme.framework.p3r": "4.1.1",
+      "p3rpc.asyncassetloader": "1.0.2",
+      "unreal.atlusscript.reloaded": "1.2.0",
+      "utoc.stream.emulator": "2.0.3",
+      "reloaded.universal.fileemulationframework": "2.3.0"
+    }
+  },
+  "pr448": {
+    "url": "https://github.com/MadMax1960/Femc-Reloaded-Project/pull/448",
+    "stateAtTest": "open",
+    "revision": "f663655a2f1e607fd6f7e2d67e3caea3596b948a",
+    "baseRevision": "a3406dc7ecb384636a41a362fcd7d1d3d41d7b6d",
+    "dllSha256": "d0773e2ec9ea43d3ae18cbf75d394a8488858d91359aa05614fb302e3743708d",
+    "deployment": "Release IL and build dependency DLLs on stable 2.7.0 assets; R2R paths cleared, canonical mod ID retained; prior files/settings backed up outside Mods.",
+    "build": {
+      "errors": 0,
+      "warnings": 357,
+      "hostSdk": "11.0.100"
+    },
+    "nativeColorExecutions": 36864,
+    "nativeColorTestRuntime": "Host .NET 10.0.14 via explicit Major roll-forward; initial run failed because host .NET 9 was absent.",
+    "patchSiteChecks": "passed against owned unmodified P3R executable",
+    "ciChecks": "none reported",
+    "observation": {
+      "observedUnix": 1796778786.1705394,
+      "processObservationSeconds": 214.704,
+      "newCrashes": [],
+      "scope": "ActiveState=active\nMemoryPeak=4964982784\n",
+      "loaderInitializationMs": 4418,
+      "ownerConfirmedWorks": true,
+      "screenshotVerifiedMainMenu": true,
+      "titleMenuModulesEnabled": true,
+      "gameLeftOpen": true,
+      "settings": {
+        "femc": {
+          "DeckCompatibilitySwitch": true,
+          "EnableTitleMenu": true
+        },
+        "ue4ssObjectCache": true
+      }
+    }
+  },
+  "trials": [
+    {
+      "trial": "measured-01b",
+      "loaderInitializationMs": 4436,
+      "result": "Crash entering main menu",
+      "newCrashes": [
+        {
+          "ErrorMessage": "Unhandled Exception: EXCEPTION_ACCESS_VIOLATION writing address 0x0000000000cdbc24",
+          "SecondsSinceStart": "32"
+        }
+      ]
+    },
+    {
+      "trial": "essentials-01",
+      "loaderInitializationMs": 349,
+      "result": "Main menu smoke passed",
+      "processObservationSeconds": 126.45657467842102,
+      "newCrashes": []
+    },
+    {
+      "trial": "femc-builtin-01",
+      "loaderInitializationMs": 4461,
+      "result": "Renderer crash with builtin DXGI",
+      "processObservationSeconds": null,
+      "newCrashes": [
+        {
+          "ErrorMessage": "Unhandled Exception: EXCEPTION_ACCESS_VIOLATION reading address 0x000000005652442d",
+          "SecondsSinceStart": "0"
+        }
+      ]
+    },
+    {
+      "trial": "femc-cacheoff-01",
+      "loaderInitializationMs": 4503,
+      "result": "Same main-menu crash with cache disabled",
+      "processObservationSeconds": null,
+      "newCrashes": [
+        {
+          "ErrorMessage": "Unhandled Exception: EXCEPTION_ACCESS_VIOLATION writing address 0x0000000000cdbc24",
+          "SecondsSinceStart": "60"
+        }
+      ]
+    },
+    {
+      "trial": "femc-menuoff-01",
+      "loaderInitializationMs": 4447,
+      "result": "Main menu smoke passed with title/difficulty modules disabled",
+      "processObservationSeconds": 418.743,
+      "newCrashes": []
+    },
+    {
+      "trial": "femc-pr448-01",
+      "loaderInitializationMs": 4418,
+      "result": "Main menu smoke passed with PR 448 and title/difficulty modules enabled",
+      "processObservationSeconds": 214.704,
+      "newCrashes": []
+    }
+  ],
+  "originalInstallVerification": {
+    "checkedUnix": 1796778745.5438874,
+    "gameFileCount": 980,
+    "changedGameFiles": [],
+    "addedGameFiles": [],
+    "originalBinaryHashesMatch": {
+      "P3R.exe": true,
+      "dsound.dll": true,
+      "Reloaded.Mod.Loader.Bootstrapper.asi": true,
+      "dxgi.dll": true,
+      "dwmapi.dll": true
+    },
+    "originalPrefixVersion": "CachyOS-10.1000-200",
+    "steamShaderCacheActivityExpected": true
+  },
+  "remaining": [
+    "Full gameplay, save/load and long-session testing",
+    "PR camp menus with DeckCompatibilitySwitch=false",
+    "Episode Aigis",
+    "This PR on native Windows",
+    "Real asset initialization exceeding 30 seconds"
+  ],
+  "limitations": [
+    "Initial diagnostic launch attempts changed native ASI proxy and inherited DOTNET_ROOT together; do not attribute those stalls to one factor.",
+    "Earlier vanilla diagnostic retained loose pak folders; not a pristine baseline.",
+    "Isolated game and prefix copies on host filesystem; original game is on NTFS.",
+    "No original game/prefix/mod-library changes requested; normal Steam shadercache activity occurred."
+  ]
+}

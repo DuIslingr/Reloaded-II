@@ -513,6 +513,64 @@ cleanup results remain in the raw data.
 Rendered examples: [96 DPI](tools/performance/screenshots/winboat-settings-96dpi.png),
 [144 DPI](tools/performance/screenshots/winboat-settings-144dpi.png).
 
+## Persona 3 Reload / Femc integration follow-up
+
+Tested Steam Persona 3 Reload build **22672075**, official Reloaded-II **1.31.0**,
+and Femc **2.7.0** with its resolved **22-mod** closure on CachyOS Proton 11.
+The game and Proton prefix were independently copied into ignored artifacts.
+Existing ReShade, UE4SS and loose mod overlays were removed from the copy before
+the clean trials. The original installation's **980 files** retained their sizes
+and timestamps; five key binary hashes also matched. Its prefix retained the
+CachyOS 10 version. Normal Steam shader-cache activity still occurred.
+
+The test copy uses Ultimate ASI Loader **10.1.2**, the official bootstrapper and
+Windows .NET **9.0.10**. Explicit Windows `DOTNET_ROOT` values avoid the inherited
+Linux runtime path. Early diagnostics changed both ASI proxy and runtime settings,
+so they do not isolate the cause of initial pre-CLR stalls. A preliminary vanilla
+run retained loose pak folders and is not a pristine baseline.
+
+| Single trial | Loader initialization | Observed result |
+|---|---:|---|
+| Essentials only, 6 mods | 349 ms | Main menu reached; no new crash over 126 s. |
+| Stable Femc, title-menu option enabled | 4,436 ms | Main-menu crash, game-reported uptime 32 s. |
+| Stable Femc, UE4SS cache disabled | 4,503 ms | Same main-menu write access violation at 60 s. |
+| Stable Femc, Wine builtin DXGI | 4,461 ms | Different renderer crash; override reverted. |
+| Stable Femc, title-menu option disabled | 4,447 ms | Main menu confirmed visually and by owner; no new crash over 418 s. |
+| Femc PR #448, title-menu option enabled | 4,418 ms | Main menu with pink highlight confirmed; no new crash over 214 s. |
+
+These are diagnostic runs, not timing distributions or a speed comparison.
+The menu crashes occurred **after successful initialization**, below the 30-second
+loader timeout, and do not reproduce F01's timeout mechanism. `EnableTitleMenu=false`
+omits both `TitleMenu` and `DifficultySelection`; separate pink assets remain.
+The workaround screenshot shows a blue selection highlight.
+
+The owner identified [Femc PR #448](https://github.com/MadMax1960/Femc-Reloaded-Project/pull/448),
+which replaces the implicated title-menu managed color callbacks and changes other
+Linux UI hooks. Built pinned head **f663655a2f1e607fd6f7e2d67e3caea3596b948a** in
+Release: **0 errors, 357 warnings**. The PR was open with no reported CI checks.
+Its read-only patch-site checks passed against this game executable. Its native
+color test passed **36,864 executions** using explicit host .NET 10 roll-forward;
+the initial attempt failed because host .NET 9 was absent. The game still uses
+Windows .NET 9.
+
+Deployed the built IL/dependency DLLs onto stable 2.7.0 assets in the test copy,
+retaining the canonical mod ID and backing up replaced files/settings outside Mods.
+Cleared R2R paths so the old release DLL could not be selected. Re-enabled
+`EnableTitleMenu=true`; kept `DeckCompatibilitySwitch=true`, UE4SS cache enabled
+and default DXGI. Logs confirm both title/difficulty modules registered. Visually
+verified the actual New Game / Load Game / Config menu with its pink selection
+bar, and the owner confirmed it works. This supports the PR as a fix for this
+menu failure. The working PR game is left open.
+
+Evidence: [sanitized results](tools/performance/baseline-p3r-femc.json),
+[component-disabled menu](tools/performance/screenshots/p3r-femc-menu-component-disabled.jpg),
+[PR menu](tools/performance/screenshots/p3r-femc-pr448-menu.jpg), and
+[launch procedure](tools/performance/README.md#persona-3-reload--femc-integration).
+Game files, copied prefix, saves, raw crash reports/logs, downloads and build
+outputs remain private ignored artifacts. Full gameplay, save/load, long sessions,
+Deck-disabled camp UI, Episode Aigis and this PR on Windows remain untested.
+A real game/mod asset initialization longer than 30 seconds remains unmeasured.
+
 ## Revised Phase 1 order
 
 Keep a separate branch per item. This is the Phase 1 severity/frequency order informed by the Linux and Windows baselines.
@@ -563,7 +621,7 @@ Failed checks, corrected or superseded:
 - The combined-run loopback LoadMod failure remains unresolved despite three isolated passes.
 
 Not run / remaining measurements:
-- DRM/ASI paths, process exit/failure/cancel contracts for the future fix, and a real >30-second game/mod asset workload.
+- Process exit/failure/cancel contracts for the future fix and a real >30-second game/mod asset workload. The owned P3R/ASI path above was smoke-tested.
 - Actual mod asset work and native/JIT usage tracing; the matched loader-publish timing is complete.
 - Wine first paint/DPI, opaque-window comparisons, selected-game interaction/configurator CanExecute, and external self-update/rollback.
 - Remote provider/download/publish tests; only the selected local Windows suite above ran.

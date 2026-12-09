@@ -226,3 +226,36 @@ as three isolated reruns; the passing reruns do not erase the combined-run failu
 Run guest suites sequentially: they use the same temporary profile location. The RDP wrapper's
 `--desktop-scale 150` option requests session scaling without editing DPI registry settings; always
 read the observed WPF DPI before claiming that a scaling test succeeded.
+
+## Persona 3 Reload / Femc integration
+
+`baseline-p3r-femc.json` records the owned-game smoke tests and pinned Femc PR #448
+build. These single trials locate a menu compatibility failure; they are not
+statistical startup benchmarks. The PR build reached the actual main menu with
+`EnableTitleMenu=true`, restoring the pink highlight. Its wider gameplay changes
+and native Windows behavior still need testing.
+
+`run-p3r.py` launches an already staged, independent game/prefix/Reloaded installation
+through Steam Linux Runtime 4 and CachyOS Proton. It requires an explicit owned-root
+marker, an unused trial name, and a signed-in Steam account. It does not stage game
+files or download packages. Account selection stays in memory and is excluded from
+the launch record. Run only one trial at a time; stop only its specific owned scope
+before changing binaries or settings. Example, using an existing staged root:
+
+```sh
+systemd-run --user --scope --unit=reloaded-p3r-owned-trial -p MemoryMax=8G -p MemorySwapMax=2G python tools/performance/run-p3r.py --root /absolute/path/to/owned-root --mode femc --trial unused-trial-name
+```
+
+The root contains separate `game`, `compat` and `reloaded` directories and a
+`.reloaded-p3r-owned` marker. The runner sets Windows .NET roots and the normal
+Steam/Proton app context, disables verbose tracing, and records nonprivate launch
+metadata. Its builtin-DXGI option is diagnostic: it caused a separate renderer
+crash in this setup. Default graphics were restored for successful trials.
+
+For a PR build, inspect its build/deployment targets and direct output into an
+artifact directory, preserve the canonical `p3rpc.femc` ID, back up replaced files
+outside `Mods`, and clear or replace the configured R2R paths so the release DLL
+cannot silently override the test IL. The recorded PR test used Release IL and
+stable 2.7.0 assets; it did not deploy all source-repository assets. Copied saves,
+Steam metadata, raw logs/dumps and packages stay under ignored artifacts. Associate
+crashes by trial start time because copied prefixes can contain older reports.
