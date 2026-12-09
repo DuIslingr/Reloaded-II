@@ -13,6 +13,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--root', type=pathlib.Path, required=True)
 parser.add_argument('--output', type=pathlib.Path, required=True)
 parser.add_argument('--larger-sample', action='store_true', help='One new package per game, largest below8MB, instead of two smallest.')
+parser.add_argument('--preview-only', action='store_true', help='Browse/render previews without installing additional packages.')
 args = parser.parse_args()
 root, output = args.root.resolve(), args.output.resolve()
 if not (root / '.reloaded-client-stress-owned').is_file() or output.exists():
@@ -40,6 +41,7 @@ env.update({'STEAM_COMPAT_DATA_PATH': str(compat), 'STEAM_COMPAT_CLIENT_INSTALL_
 for key in ['COREHOST_TRACE', 'COREHOST_TRACEFILE', 'DOTNET_STARTUP_HOOKS']:
     env.pop(key, None)
 env['RELOADED_PROFILE_LARGER_SAMPLE'] = '1' if args.larger_sample else '0'
+env['RELOADED_PROFILE_PREVIEW_ONLY'] = '1' if args.preview_only else '0'
 accounts = []
 for _, body in re.findall(r'"(\d+)"\s*\{([^{}]*)\}', (steam / 'config/loginusers.vdf').read_text()):
     fields = {k.lower(): v for k, v in re.findall(r'"([^"\n]+)"\s+"([^"\n]*)"', body)}

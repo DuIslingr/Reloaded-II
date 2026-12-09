@@ -73,6 +73,7 @@ internal static class ClientProfileAutomation
                         .Invoke(Find<DownloadPackagesPage>(window), new object[] { package });
                     ClientResourceProfile.Mark("preview-" + package.Id);
                     await Task.Delay(2500);
+                    if (System.Environment.GetEnvironmentVariable("RELOADED_PROFILE_PREVIEW_ONLY") == "1") continue;
                     var model = new DownloadPackageViewModel(package, Lib.IoC.Get<LoaderConfig>());
                     var state = new DownloadPackageViewModel.PackageDownloadState();
                     ClientResourceProfile.Mark("download-start-" + package.Id);
