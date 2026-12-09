@@ -1,0 +1,121 @@
+{
+  "change": "PerMonitorV2 manifest and restart-scoped nullable opaque preference (automatic enables under Wine). Theme chrome and explicit transparent choice retained.",
+  "nativeTests": {
+    "windowPolicy": 7,
+    "configuratorRegression": 9,
+    "imageRegression": 16
+  },
+  "layoutCaptures": [
+    {
+      "platform": "Windows",
+      "requestedDpi": 96,
+      "kind": "window-layout",
+      "dpiX": 96,
+      "dpiY": 96,
+      "width": 700,
+      "height": 500,
+      "PixelWidth": 700,
+      "PixelHeight": 500,
+      "AllowsTransparency": false,
+      "WindowStyle": 0
+    },
+    {
+      "platform": "Windows",
+      "requestedDpi": 144,
+      "kind": "window-layout",
+      "dpiX": 144,
+      "dpiY": 144,
+      "width": 700,
+      "height": 500,
+      "PixelWidth": 1050,
+      "PixelHeight": 750,
+      "AllowsTransparency": false,
+      "WindowStyle": 0
+    },
+    {
+      "platform": "Windows",
+      "requestedDpi": 192,
+      "kind": "window-layout",
+      "dpiX": 192,
+      "dpiY": 192,
+      "width": 700,
+      "height": 500,
+      "PixelWidth": 1400,
+      "PixelHeight": 1000,
+      "AllowsTransparency": false,
+      "WindowStyle": 0
+    },
+    {
+      "platform": "Wine",
+      "requestedDpi": 96,
+      "kind": "window-layout",
+      "dpiX": 96,
+      "dpiY": 96,
+      "width": 999,
+      "height": 600,
+      "PixelWidth": 999,
+      "PixelHeight": 600,
+      "AllowsTransparency": false,
+      "WindowStyle": 0
+    },
+    {
+      "platform": "Wine",
+      "requestedDpi": 144,
+      "kind": "window-layout",
+      "dpiX": 144,
+      "dpiY": 144,
+      "width": 1000,
+      "height": 600,
+      "PixelWidth": 1500,
+      "PixelHeight": 900,
+      "AllowsTransparency": false,
+      "WindowStyle": 0
+    },
+    {
+      "platform": "Wine",
+      "requestedDpi": 192,
+      "kind": "window-layout",
+      "dpiX": 192,
+      "dpiY": 192,
+      "width": 1000,
+      "height": 600.5,
+      "PixelWidth": 2000,
+      "PixelHeight": 1201,
+      "AllowsTransparency": false,
+      "WindowStyle": 0
+    },
+    {
+      "platform": "Windows",
+      "mode": "transparent",
+      "kind": "window-layout",
+      "dpiX": 96,
+      "dpiY": 96,
+      "width": 700,
+      "height": 500,
+      "PixelWidth": 700,
+      "PixelHeight": 500,
+      "AllowsTransparency": true,
+      "WindowStyle": 0
+    },
+    {
+      "platform": "Wine",
+      "mode": "transparent",
+      "kind": "window-layout",
+      "dpiX": 96,
+      "dpiY": 96,
+      "width": 999,
+      "height": 600,
+      "PixelWidth": 999,
+      "PixelHeight": 600,
+      "AllowsTransparency": true,
+      "WindowStyle": 0
+    }
+  ],
+  "limits": [
+    "RenderTargetBitmap captures real WPF window content, not GPU compositor timing or native decoration pixels.",
+    "No FPS, startup or whole-memory improvement claim.",
+    "Existing settings button row clips at minimum700DIP window width; broader UI redesign is outside Phase1 relief.",
+    "First Wine trial mixed a framework-dependent app with an existing self-contained test layout and displayed runtime prompt. Stopped only its owned scope; final Wine runs used matching self-contained9.0.23 publish, no runtime installed.",
+    "Only owned Wine prefix DPI/config was changed; original bytes restored after the three-run matrix."
+  ]
+}
