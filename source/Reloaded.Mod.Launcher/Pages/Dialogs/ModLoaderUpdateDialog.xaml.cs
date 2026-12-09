@@ -20,7 +20,11 @@ public partial class ModLoaderUpdateDialog : ReloadedWindow
 
     private void ViewChangelogClick(object sender, RoutedEventArgs e) => ViewModel.ViewChangelog();
 
-    private async void UpdateClick(object sender, RoutedEventArgs e) => await ViewModel.Update();
+    private async void UpdateClick(object sender, RoutedEventArgs e)
+    {
+        try { await ViewModel.Update(); }
+        catch (Exception error) { Errors.HandleException(error); }
+    }
 
     private void OpenHyperlink(object sender, System.Windows.Input.ExecutedRoutedEventArgs e) => ProcessExtensions.OpenFileWithDefaultProgram(e.Parameter.ToString()!);
 }

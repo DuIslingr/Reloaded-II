@@ -116,11 +116,13 @@ public static class DependencyInstaller
     /// <param name="token">Token allowing you to cancel the install task.</param>
     public static async Task CheckAndInstallMissingRuntimesAsync(string folderPath, string downloadDirPath, IProgress<double> progress, Action<string> setCurrentStepDescription = null, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         // Get files with runtime configurations.
         setCurrentStepDescription?.Invoke("Searching for Missing Runtimes");
-        var urlSet = await GetMissingDependencies(folderPath);
+        var urlSet = await GetMissingDependencies(folderPath).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
 
-        await DownloadAndInstallRuntimesAsync(urlSet, downloadDirPath, progress, setCurrentStepDescription, token);
+        await DownloadAndInstallRuntimesAsync(urlSet, downloadDirPath, progress, setCurrentStepDescription, token).ConfigureAwait(false);
     }
 
 
@@ -135,84 +137,158 @@ public static class DependencyInstaller
     /// <param name="token">Token allowing you to cancel the install task.</param>
     public static async Task DownloadAndInstallRuntimesAsync(IEnumerable<MissingDependency> urlSet, string downloadDirPath, IProgress<double> progress, Action<string> setCurrentStepDescription, CancellationToken token = default)
     {
-        // Download Runtimes 
-        setCurrentStepDescription?.Invoke("Downloading Runtimes...");
-        var progressSlicer = new ProgressSlicer(progress);
-        var downloadSlice = progressSlicer.Slice(0.8f);
-        var installSlice = progressSlicer.Slice(0.2f);
-
-        var downloadQueue = new ConcurrentQueue<MissingDependency>(urlSet);
-        var numItems = downloadQueue.Count;
-        var installQueue = new ConcurrentQueue<MissingDependency>();
-
-        // Start background download and install.
-        var downloadTask = DownloadAllRuntimesAsync();
-
-        async Task DownloadAllRuntimesAsync()
-        {
-            var queueElements = downloadQueue.Count;
-            var downloadSlicer = new ProgressSlicer(downloadSlice);
-            int x = 0;
-
-            while (downloadQueue.TryDequeue(out MissingDependency downloadLink))
-            {
-                var client = new WebClient();
-                var downloadProgress = downloadSlicer.Slice(1.0 / queueElements);
-                client.DownloadProgressChanged += (sender, args) =>
-                {
-                    downloadProgress.Report((float)args.BytesReceived / args.TotalBytesToReceive);
-                };
-
-                var filePath = Path.Combine(downloadDirPath, $"Framework.{x++}.exe");
-                await client.DownloadFileTaskAsync(downloadLink.Url, filePath);
-                if (token.IsCancellationRequested)
-                    throw new TaskCanceledException();
-
-                installQueue.Enqueue(new MissingDependency()
-                {
-                    FriendlyName = downloadLink.FriendlyName,
-                    Parameters = downloadLink.Parameters,
-                    Url = filePath
-                });
-            }
-        }
-
-        await Task.Run(InstallAllRuntimesAsync, token);
-        async Task InstallAllRuntimesAsync()
-        {
-            var installSlicer = new ProgressSlicer(installSlice);
-            var queueElements = numItems;
-
-            loopstart:
-            while (installQueue.TryDequeue(out MissingDependency runtimeInstallPath))
-            {
-                var installProgress = installSlicer.Slice(1.0 / queueElements);
-                setCurrentStepDescription?.Invoke("Installing Runtime: " + runtimeInstallPath.FriendlyName);
-                ExecuteAsAdmin(runtimeInstallPath.Url, runtimeInstallPath.Parameters);
-                installProgress.Report(1);
-            }
-
-            if (!downloadTask.IsCompleted)
-            {
-                await Task.Delay(100);
-                goto loopstart;
-            }
-        }
-
-        progress.Report(1);
+        using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(30) };
+        await DownloadAndInstallRuntimesCoreAsync(urlSet, downloadDirPath, progress, setCurrentStepDescription, token,
+            (dependency, path, report, cancellation) => DownloadRuntimeAsync(dependency, path, report, cancellation, client),
+            (path, arguments, cancellation) => ExecuteAsAdminAsync(path, arguments, cancellation)).ConfigureAwait(false);
     }
 
-    private static void ExecuteAsAdmin(string filePath, IEnumerable<string> arguments)
+    // Operations are injected only for controlled tests; production always uses the download/elevation adapters above.
+    internal static async Task DownloadAndInstallRuntimesCoreAsync(IEnumerable<MissingDependency> dependencies,
+        string downloadDirPath, IProgress<double> progress, Action<string> describe, CancellationToken token,
+        Func<MissingDependency, string, IProgress<double>, CancellationToken, Task> download,
+        Func<string, IEnumerable<string>, CancellationToken, Task<int>> install)
     {
-        Process proc = new Process();
+        token.ThrowIfCancellationRequested();
+        if (dependencies == null) throw new ArgumentNullException(nameof(dependencies));
+        var items = dependencies.ToArray();
+        if (items.Length == 0) { progress?.Report(1); return; }
+        if (items.Any(item => item == null)) throw new ArgumentException("A runtime dependency is null.", nameof(dependencies));
+        var directory = Path.Combine(Path.GetFullPath(downloadDirPath), "reloaded-runtimes-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        using var cancellation = CancellationTokenSource.CreateLinkedTokenSource(token);
+        using var ready = new BlockingCollection<KeyValuePair<MissingDependency, string>>(1);
+        var gate = new object();
+        double downloaded = 0;
+        var installed = 0;
+        void Report()
+        {
+            progress?.Report((0.8 * downloaded + 0.2 * installed) / items.Length);
+        }
+        try
+        {
+            describe?.Invoke("Downloading Runtimes...");
+            var producer = Task.Run(async () =>
+            {
+                try
+                {
+                    for (var i = 0; i < items.Length; i++)
+                    {
+                        cancellation.Token.ThrowIfCancellationRequested();
+                        var index = i;
+                        var report = new InlineProgress(value =>
+                        {
+                            lock (gate)
+                            {
+                                downloaded = Math.Max(downloaded, index + Math.Max(0, Math.Min(1, value)));
+                                Report();
+                            }
+                        });
+                        var path = Path.Combine(directory, $"Framework.{index}.exe");
+                        await download(items[index], path, report, cancellation.Token).ConfigureAwait(false);
+                        cancellation.Token.ThrowIfCancellationRequested();
+                        lock (gate) { downloaded = index + 1; Report(); }
+                        ready.Add(new KeyValuePair<MissingDependency, string>(items[index], path), cancellation.Token);
+                    }
+                }
+                catch { cancellation.Cancel(); throw; }
+                finally { ready.CompleteAdding(); }
+            });
+            var consumer = Task.Run(async () =>
+            {
+                try
+                {
+                    foreach (var runtime in ready.GetConsumingEnumerable(cancellation.Token))
+                    {
+                        cancellation.Token.ThrowIfCancellationRequested();
+                        describe?.Invoke("Installing Runtime: " + runtime.Key.FriendlyName);
+                        var exitCode = await install(runtime.Value, runtime.Key.Parameters ?? Array.Empty<string>(), cancellation.Token).ConfigureAwait(false);
+                        if (exitCode != 0 && exitCode != 1641 && exitCode != 3010)
+                            throw new InvalidOperationException($"Runtime installer '{runtime.Key.FriendlyName}' failed with exit code {exitCode}.");
+                        cancellation.Token.ThrowIfCancellationRequested();
+                        lock (gate) { installed++; Report(); }
+                    }
+                }
+                catch { cancellation.Cancel(); throw; }
+            });
+            // WhenAll observes both failures and does not finish while either operation still owns a file/process.
+            await Task.WhenAll(producer, consumer).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+            progress?.Report(1);
+        }
+        finally
+        {
+            // This directory belongs only to this invocation. Preserve unrelated caller files.
+            try { Directory.Delete(directory, true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+    }
+
+    internal static async Task DownloadRuntimeAsync(MissingDependency dependency, string path, IProgress<double> progress,
+        CancellationToken token, System.Net.Http.HttpClient client)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        timeout.CancelAfter(client.Timeout);
+        try
+        {
+            var uri = new Uri(dependency.Url, UriKind.Absolute);
+            if (uri.IsFile)
+            {
+                using var source = new FileStream(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read, 81920, true);
+                await CopyDownloadAsync(source, source.Length, path, progress, timeout.Token).ConfigureAwait(false);
+                return;
+            }
+            using var response = await client.GetAsync(uri, System.Net.Http.HttpCompletionOption.ResponseHeadersRead, timeout.Token).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            using var input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            await CopyDownloadAsync(input, response.Content.Headers.ContentLength, path, progress, timeout.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException error) when (!token.IsCancellationRequested)
+        {
+            throw new TimeoutException($"Runtime download timed out: {dependency.FriendlyName}", error);
+        }
+    }
+
+    private static async Task CopyDownloadAsync(Stream input, long? length, string path, IProgress<double> progress, CancellationToken token)
+    {
+        using var output = new FileStream(path, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
+        var buffer = new byte[81920];
+        long received = 0;
+        int count;
+        while ((count = await input.ReadAsync(buffer, 0, buffer.Length, token).ConfigureAwait(false)) != 0)
+        {
+            await output.WriteAsync(buffer, 0, count, token).ConfigureAwait(false);
+            received += count;
+            if (length > 0) progress?.Report(Math.Min(1, (double)received / length.Value));
+        }
+        if (length.HasValue && received != length.Value)
+            throw new IOException("The runtime download ended before its declared content length was received.");
+        progress?.Report(1);
+    }
+
+    internal static async Task<int> ExecuteAsAdminAsync(string filePath, IEnumerable<string> arguments, CancellationToken token,
+        Func<ProcessStartInfo, Process> start = null)
+    {
+        token.ThrowIfCancellationRequested();
         filePath = Path.GetFullPath(filePath);
-        proc.StartInfo.FileName = filePath;
-        proc.StartInfo.SetArguments(arguments);
-        proc.StartInfo.UseShellExecute = true;
-        proc.StartInfo.Verb = "runas";
-        proc.StartInfo.WorkingDirectory = Path.GetDirectoryName(filePath)!;
-        proc.Start();
-        proc.WaitForExit();
+        var info = new ProcessStartInfo
+        {
+            FileName = filePath, UseShellExecute = true, Verb = "runas", WorkingDirectory = Path.GetDirectoryName(filePath)
+        };
+        info.SetArguments(arguments);
+        using var process = (start ?? Process.Start)(info) ?? throw new InvalidOperationException("The runtime installer did not start.");
+        // Do not abandon or forcibly interrupt an installer which may be changing system state.
+        await Task.Run(() => process.WaitForExit()).ConfigureAwait(false);
+        token.ThrowIfCancellationRequested();
+        return process.ExitCode;
+    }
+
+    private sealed class InlineProgress : IProgress<double>
+    {
+        private readonly Action<double> _report;
+        public InlineProgress(Action<double> report) => _report = report;
+        public void Report(double value) => _report(value);
     }
 
     private static void SetArguments(this ProcessStartInfo processStartInfo, IEnumerable<string> args)

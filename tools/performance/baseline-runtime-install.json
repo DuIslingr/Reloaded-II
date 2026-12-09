@@ -1,0 +1,869 @@
+{
+  "scope": "F04 narrow runtime-installer reliability. No actual runtime install, global runtime changes, self-update replacement, rollback or game changes.",
+  "baseCommit": "a0c5c68bb40098138bb7113487cc3b004e312c9a",
+  "branch": "codex/fix-runtime-installation",
+  "sourceHashes": {
+    "source/Reloaded.Mod.Installer.DependencyInstaller/DependencyInstaller.cs": "203609b458f5617493008b16d1080247c712676bb57ab9916390156f81c9688c",
+    "source/Reloaded.Mod.Installer.DependencyInstaller/AssemblyInfo.cs": "6a7ba081321c10aed47b5e474753c2c9ebfc4c19fde59573cdbaf62b08d216f9",
+    "source/Reloaded.Mod.Launcher.Lib/Models/ViewModel/Dialog/ModLoaderUpdateDialogViewModel.cs": "c6a7a19aba8ba27abdd21ea771328d4ce02ef670ad8232cc2e131ce224976d5e",
+    "source/Reloaded.Mod.Launcher/Pages/Dialogs/MissingCoreDependencyDialog.xaml.cs": "85ae858b990bec40514a688a12e8c93a52f0c01f5cf557c0f9287719f7448ff4",
+    "source/Reloaded.Mod.Launcher/Pages/Dialogs/ModLoaderUpdateDialog.xaml.cs": "cd3eb1b7d3c6b352de99d19bee1d4d68570e0f319c3cfce889ef3e4ec845b5aa",
+    "source/Reloaded.Mod.Installer.DependencyInstaller.Tests/RuntimeInstallationTests.cs": "b73a00bae95216bfc909155361dd67afdccd0acb318d04490298229dacf49534",
+    "source/Reloaded.Mod.Installer.DependencyInstaller.Tests/Reloaded.Mod.Installer.DependencyInstaller.Tests.csproj": "3be5d923c1984710224275810d38bbaf6194332461f5e9a957401e2263422686",
+    "source/Reloaded.Mod.Performance.Fixtures/Installer/Installer.csproj": "9126480d84c34b9a7f9022d170bd593fe7ddd22cfe4203fa0f9171cc9980b65b",
+    "source/Reloaded.Mod.Performance.Fixtures/Installer/Program.cs": "6991ff532bc0f2df1059382dac3e04b61339a78bedf20f234a1499d76164d49a",
+    "tools/performance/prepare-runtime-install-tests.py": "998c398fa6b41f620bda910486bafa8e5551e378a7fdf8159ea535fdadc05888",
+    "tools/performance/run-windows-runtime-install.ps1": "10bfa61f4097c911e853dab55a2b51c767dfaa02f34e8f05fad64a9fafda0d77"
+  },
+  "builds": {
+    "dependencyInstaller": "netstandard2.0: success, zero warnings/errors",
+    "isolatedTests": "net9.0: success, zero warnings/errors",
+    "launcher": "net9.0-windows x64: success, existing warnings",
+    "installerLib": "net472 and net9.0-windows: success, existing warnings"
+  },
+  "linuxTests": {
+    "runtime": ".NET 10.0.14 x64; net9.0 test/worker with explicit DOTNET_ROLL_FORWARD=Major",
+    "counters": {
+      "total": 28,
+      "executed": 28,
+      "passed": 28,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "cases": [
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.AcceptedInstallerExitCodesComplete(code: 0)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0004852"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.AcceptedInstallerExitCodesComplete(code: 1641)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0002840"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.AcceptedInstallerExitCodesComplete(code: 3010)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0055587"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.BodyReadUsesTimeoutAndCancellationToken",
+        "outcome": "Passed",
+        "duration": "00:00:00.0515274"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CallbackFailureIsObservedAndOwnedDirectoryRemoved",
+        "outcome": "Passed",
+        "duration": "00:00:00.0004261"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CancellationDrainsCurrentInstallerAndStartsNoNextInstaller",
+        "outcome": "Passed",
+        "duration": "00:00:00.0013235"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CancellationDuringDownloadStopsAndCleansPartialFile",
+        "outcome": "Passed",
+        "duration": "00:00:00.0015390"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CancellingRealHttpBodyReadDoesNotInstallPartialDownload",
+        "outcome": "Passed",
+        "duration": "00:00:00.0136902"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CancellingStartedProcessDoesNotAbandonIt",
+        "outcome": "Passed",
+        "duration": "00:00:00.0205370"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ConsumerFailureWaitsForProducerToStopWriting",
+        "outcome": "Passed",
+        "duration": "00:00:00.0023742"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.EmptyWorkloadReportsCompletionWithoutStartingOperations",
+        "outcome": "Passed",
+        "duration": "00:00:00.0006505"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.FailedInstallerDoesNotReportSuccess(code: -1)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0005323"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.FailedInstallerDoesNotReportSuccess(code: 1)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0025733"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.FailedInstallerDoesNotReportSuccess(code: 1603)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0003405"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.HttpFailureIsNotQueuedForInstallation(code: InternalServerError)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0005475"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.HttpFailureIsNotQueuedForInstallation(code: NotFound)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0013533"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.LoopbackHttpDownloadCompletesBeforeInstallerReadsIt",
+        "outcome": "Passed",
+        "duration": "00:00:00.0052421"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.PreCancellationStartsNoWork",
+        "outcome": "Passed",
+        "duration": "00:00:00.0004736"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.PreCancelledDependencyCheckDoesNotEnumerateOrResolveRuntimes",
+        "outcome": "Passed",
+        "duration": "00:00:00.0012806"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProcessAdapterWaitsForOwnedChildAndReadsExitCode(code: 0)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0204290"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProcessAdapterWaitsForOwnedChildAndReadsExitCode(code: 7)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0099314"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProcessStartFailureIsNotSuccess",
+        "outcome": "Passed",
+        "duration": "00:00:00.0004262"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProducerFailureWaitsForActiveInstallerBeforeCleaningUp",
+        "outcome": "Passed",
+        "duration": "00:00:00.0021710"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProgressIsMonotonicAndFinishesOnlyAfterAllInstalls",
+        "outcome": "Passed",
+        "duration": "00:00:00.0088746"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.PublicEmptyWorkloadAcceptsNullCallbacks",
+        "outcome": "Passed",
+        "duration": "00:00:00.0005805"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.PublicFileUriPathInstallsThroughControlledCoreAdapter",
+        "outcome": "Passed",
+        "duration": "00:00:00.0101050"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.TruncatedBodyIsRejectedBeforeInstallation",
+        "outcome": "Passed",
+        "duration": "00:00:00.0012864"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.UnknownContentLengthNeverReportsInvalidProgress",
+        "outcome": "Passed",
+        "duration": "00:00:00.0009704"
+      }
+    ]
+  },
+  "windowsTests": {
+    "runtime": "private .NET 9.0.23 x64, TestPlatform 17.11.1",
+    "counters": {
+      "total": 28,
+      "executed": 28,
+      "passed": 28,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "cases": [
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.AcceptedInstallerExitCodesComplete(code: 0)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0034282"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.AcceptedInstallerExitCodesComplete(code: 1641)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0036770"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.AcceptedInstallerExitCodesComplete(code: 3010)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0110099"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.BodyReadUsesTimeoutAndCancellationToken",
+        "outcome": "Passed",
+        "duration": "00:00:00.0646009"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CallbackFailureIsObservedAndOwnedDirectoryRemoved",
+        "outcome": "Passed",
+        "duration": "00:00:00.0019400"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CancellationDrainsCurrentInstallerAndStartsNoNextInstaller",
+        "outcome": "Passed",
+        "duration": "00:00:00.0117950"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CancellationDuringDownloadStopsAndCleansPartialFile",
+        "outcome": "Passed",
+        "duration": "00:00:00.0042035"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CancellingRealHttpBodyReadDoesNotInstallPartialDownload",
+        "outcome": "Passed",
+        "duration": "00:00:00.0246448"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.CancellingStartedProcessDoesNotAbandonIt",
+        "outcome": "Passed",
+        "duration": "00:00:00.8329270"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ConsumerFailureWaitsForProducerToStopWriting",
+        "outcome": "Passed",
+        "duration": "00:00:00.0047234"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.EmptyWorkloadReportsCompletionWithoutStartingOperations",
+        "outcome": "Passed",
+        "duration": "00:00:00.0015624"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.FailedInstallerDoesNotReportSuccess(code: -1)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0029975"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.FailedInstallerDoesNotReportSuccess(code: 1)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0052592"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.FailedInstallerDoesNotReportSuccess(code: 1603)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0027707"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.HttpFailureIsNotQueuedForInstallation(code: InternalServerError)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0024275"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.HttpFailureIsNotQueuedForInstallation(code: NotFound)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0033855"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.LoopbackHttpDownloadCompletesBeforeInstallerReadsIt",
+        "outcome": "Passed",
+        "duration": "00:00:00.0119134"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.PreCancellationStartsNoWork",
+        "outcome": "Passed",
+        "duration": "00:00:00.0012787"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.PreCancelledDependencyCheckDoesNotEnumerateOrResolveRuntimes",
+        "outcome": "Passed",
+        "duration": "00:00:00.0027350"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProcessAdapterWaitsForOwnedChildAndReadsExitCode(code: 0)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0777290"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProcessAdapterWaitsForOwnedChildAndReadsExitCode(code: 7)",
+        "outcome": "Passed",
+        "duration": "00:00:00.0531657"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProcessStartFailureIsNotSuccess",
+        "outcome": "Passed",
+        "duration": "00:00:00.0013291"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProducerFailureWaitsForActiveInstallerBeforeCleaningUp",
+        "outcome": "Passed",
+        "duration": "00:00:00.0056393"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.ProgressIsMonotonicAndFinishesOnlyAfterAllInstalls",
+        "outcome": "Passed",
+        "duration": "00:00:00.0128503"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.PublicEmptyWorkloadAcceptsNullCallbacks",
+        "outcome": "Passed",
+        "duration": "00:00:00.0014364"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.PublicFileUriPathInstallsThroughControlledCoreAdapter",
+        "outcome": "Passed",
+        "duration": "00:00:00.0203175"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.TruncatedBodyIsRejectedBeforeInstallation",
+        "outcome": "Passed",
+        "duration": "00:00:00.0034050"
+      },
+      {
+        "testName": "Reloaded.Mod.Installer.DependencyInstaller.Tests.RuntimeInstallationTests.UnknownContentLengthNeverReportsInvalidProgress",
+        "outcome": "Passed",
+        "duration": "00:00:00.0033612"
+      }
+    ],
+    "host": "WinBoat Windows 11 build 26200; two vCPUs, 4 GiB VM allocation",
+    "completion": {
+      "success": true,
+      "manifest": {
+        "sha256": "9d976b3f962650597b2a4979bb95d09b2d7120ef6c8b4d60bb5c100b085498b8",
+        "testAssemblySha256": "1e5a10d9ca7ad7714497f0548284f26c99140fae09a8b5ded8500e69e04e9800",
+        "installerAssemblySha256": "5f69d3236351c72a550af2532b87a23675dac8ba59f242e1ae78a754a583189f",
+        "workerSha256": "d4e7ab6660310834dd207d7cad085f1527432c85cb6796d2c6261c6563d47b7b",
+        "privateRuntime": "9.0.23"
+      },
+      "exitCode": 0,
+      "leftoverOwnedProcesses": 0,
+      "leftoverWorkerDirectories": 0,
+      "scratchAbsentAfter": true
+    }
+  },
+  "linuxBaselineRerun": {
+    "timestampUtc": "2026-12-09T03:05:32.186028+00:00",
+    "sdk": "11.0.100",
+    "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+    "machine": "x86_64",
+    "method": "Fresh child process per sample. Stopwatch excludes process launch, fixture generation and case setup; first measured call includes remaining JIT/type initialization. Generated fixtures warm filesystem caches. No cache flushing or forced GC. Allocation is process-wide managed bytes, not peak RSS.",
+    "fixtureStorage": "artifacts/performance/fixtures",
+    "samplesPerCase": 5,
+    "missingOpenProbe": {
+      "timedOut": true,
+      "timeoutSeconds": 2,
+      "childTerminated": true
+    },
+    "runtimeInstallerNullProbe": {
+      "result": {
+        "scenario": "runtime-install-null",
+        "elapsedMs": 26.276,
+        "allocatedBytes": 12296,
+        "gen0": 0,
+        "gen1": 0,
+        "gen2": 0,
+        "resultCount": 0,
+        "notifications": 0,
+        "runtime": ".NET 10.0.14",
+        "os": "CachyOS",
+        "architecture": "X64",
+        "ioAssembly": "2.8.0.0"
+      },
+      "exception": ""
+    },
+    "rows": [
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "discovery",
+        "fixtureFiles": 104,
+        "medianMs": 9.2156,
+        "minMs": 8.9702,
+        "maxMs": 9.6278,
+        "medianAllocatedBytes": 789472
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "double-discovery",
+        "fixtureFiles": 104,
+        "medianMs": 10.4011,
+        "minMs": 10.1915,
+        "maxMs": 10.5574,
+        "medianAllocatedBytes": 1532048
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "dependencies",
+        "fixtureFiles": 104,
+        "medianMs": 1.2976,
+        "minMs": 1.2534,
+        "maxMs": 1.328,
+        "medianAllocatedBytes": 489664
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "sort",
+        "fixtureFiles": 104,
+        "medianMs": 0.7036,
+        "minMs": 0.6919,
+        "maxMs": 0.7123,
+        "medianAllocatedBytes": 31232
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "app-list",
+        "fixtureFiles": 104,
+        "medianMs": 0.6863,
+        "minMs": 0.6805,
+        "maxMs": 0.773,
+        "medianAllocatedBytes": 8808
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 104,
+        "medianMs": 1.5,
+        "minMs": 1.4913,
+        "maxMs": 1.5038,
+        "medianAllocatedBytes": 59544
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "services",
+        "fixtureFiles": 104,
+        "medianMs": 35.5221,
+        "minMs": 33.7187,
+        "maxMs": 40.8135,
+        "medianAllocatedBytes": 7120240
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 104,
+        "medianMs": 1.686,
+        "minMs": 1.6789,
+        "maxMs": 1.821,
+        "medianAllocatedBytes": 124904
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "discovery",
+        "fixtureFiles": 104,
+        "medianMs": 10.2998,
+        "minMs": 9.7629,
+        "maxMs": 10.6654,
+        "medianAllocatedBytes": 851672
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 104,
+        "medianMs": 1.9834,
+        "minMs": 1.9358,
+        "maxMs": 2.1127,
+        "medianAllocatedBytes": 82416
+      },
+      {
+        "mods": 50,
+        "profile": "malformed",
+        "case": "discovery",
+        "fixtureFiles": 105,
+        "medianMs": 2029.1387,
+        "minMs": 2028.8024,
+        "maxMs": 2034.9776,
+        "medianAllocatedBytes": 948904
+      },
+      {
+        "mods": 50,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "fixtureFiles": 105,
+        "medianMs": 4053.1017,
+        "minMs": 4052.1632,
+        "maxMs": 4058.2519,
+        "medianAllocatedBytes": 1831720
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "discovery",
+        "fixtureFiles": 3432,
+        "medianMs": 11.3074,
+        "minMs": 10.8772,
+        "maxMs": 11.3956,
+        "medianAllocatedBytes": 1132608
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "services",
+        "fixtureFiles": 3432,
+        "medianMs": 90.3586,
+        "minMs": 89.4572,
+        "maxMs": 94.277,
+        "medianAllocatedBytes": 21538368
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 3432,
+        "medianMs": 3.8274,
+        "minMs": 3.6864,
+        "maxMs": 4.0455,
+        "medianAllocatedBytes": 3163808
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "discovery",
+        "fixtureFiles": 404,
+        "medianMs": 10.9184,
+        "minMs": 10.7817,
+        "maxMs": 11.0365,
+        "medianAllocatedBytes": 2993352
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "double-discovery",
+        "fixtureFiles": 404,
+        "medianMs": 14.291,
+        "minMs": 14.1986,
+        "maxMs": 14.821,
+        "medianAllocatedBytes": 5968296
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "dependencies",
+        "fixtureFiles": 404,
+        "medianMs": 4.2227,
+        "minMs": 4.1555,
+        "maxMs": 4.2997,
+        "medianAllocatedBytes": 8008536
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "sort",
+        "fixtureFiles": 404,
+        "medianMs": 0.8131,
+        "minMs": 0.7994,
+        "maxMs": 0.814,
+        "medianAllocatedBytes": 367640
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "app-list",
+        "fixtureFiles": 404,
+        "medianMs": 0.7114,
+        "minMs": 0.7004,
+        "maxMs": 0.7268,
+        "medianAllocatedBytes": 37296
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 404,
+        "medianMs": 1.9251,
+        "minMs": 1.9166,
+        "maxMs": 1.9404,
+        "medianAllocatedBytes": 235224
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "services",
+        "fixtureFiles": 404,
+        "medianMs": 72.8522,
+        "minMs": 70.2366,
+        "maxMs": 74.6186,
+        "medianAllocatedBytes": 20937392
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 404,
+        "medianMs": 2.6166,
+        "minMs": 2.5564,
+        "maxMs": 2.7991,
+        "medianAllocatedBytes": 455848
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "discovery",
+        "fixtureFiles": 404,
+        "medianMs": 11.663,
+        "minMs": 11.4689,
+        "maxMs": 12.6654,
+        "medianAllocatedBytes": 3239744
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 404,
+        "medianMs": 2.5516,
+        "minMs": 2.3997,
+        "maxMs": 2.663,
+        "medianAllocatedBytes": 322416
+      },
+      {
+        "mods": 200,
+        "profile": "malformed",
+        "case": "discovery",
+        "fixtureFiles": 405,
+        "medianMs": 2031.0868,
+        "minMs": 2030.4837,
+        "maxMs": 2031.3131,
+        "medianAllocatedBytes": 3326320
+      },
+      {
+        "mods": 200,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "fixtureFiles": 405,
+        "medianMs": 4059.1629,
+        "minMs": 4057.4183,
+        "maxMs": 4062.7552,
+        "medianAllocatedBytes": 6639712
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "discovery",
+        "fixtureFiles": 7572,
+        "medianMs": 13.0377,
+        "minMs": 13.0097,
+        "maxMs": 13.4991,
+        "medianAllocatedBytes": 3520960
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "services",
+        "fixtureFiles": 7572,
+        "medianMs": 186.3071,
+        "minMs": 184.2963,
+        "maxMs": 192.0829,
+        "medianAllocatedBytes": 52494720
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 7572,
+        "medianMs": 7.9467,
+        "minMs": 7.825,
+        "maxMs": 9.1043,
+        "medianAllocatedBytes": 7485072
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "discovery",
+        "fixtureFiles": 1004,
+        "medianMs": 14.9547,
+        "minMs": 14.6932,
+        "maxMs": 15.0582,
+        "medianAllocatedBytes": 7391536
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "double-discovery",
+        "fixtureFiles": 1004,
+        "medianMs": 21.3086,
+        "minMs": 21.0024,
+        "maxMs": 22.5396,
+        "medianAllocatedBytes": 14810488
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "dependencies",
+        "fixtureFiles": 1004,
+        "medianMs": 20.412,
+        "minMs": 20.1963,
+        "maxMs": 20.8102,
+        "medianAllocatedBytes": 45527696
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "sort",
+        "fixtureFiles": 1004,
+        "medianMs": 1.2547,
+        "minMs": 1.2436,
+        "maxMs": 1.4005,
+        "medianAllocatedBytes": 2108744
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "app-list",
+        "fixtureFiles": 1004,
+        "medianMs": 0.7698,
+        "minMs": 0.7613,
+        "maxMs": 0.9068,
+        "medianAllocatedBytes": 83120
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 1004,
+        "medianMs": 2.589,
+        "minMs": 2.561,
+        "maxMs": 2.7639,
+        "medianAllocatedBytes": 580344
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "services",
+        "fixtureFiles": 1004,
+        "medianMs": 138.8079,
+        "minMs": 136.3082,
+        "maxMs": 140.3124,
+        "medianAllocatedBytes": 47796440
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 1004,
+        "medianMs": 4.6586,
+        "minMs": 4.3238,
+        "maxMs": 4.8438,
+        "medianAllocatedBytes": 1103656
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "discovery",
+        "fixtureFiles": 1004,
+        "medianMs": 18.0979,
+        "minMs": 16.5508,
+        "maxMs": 19.2087,
+        "medianAllocatedBytes": 8007096
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 1004,
+        "medianMs": 3.2063,
+        "minMs": 3.1408,
+        "maxMs": 3.2986,
+        "medianAllocatedBytes": 796176
+      },
+      {
+        "mods": 500,
+        "profile": "malformed",
+        "case": "discovery",
+        "fixtureFiles": 1005,
+        "medianMs": 2035.6175,
+        "minMs": 2034.9221,
+        "maxMs": 2035.6888,
+        "medianAllocatedBytes": 8095984
+      },
+      {
+        "mods": 500,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "fixtureFiles": 1005,
+        "medianMs": 4070.1147,
+        "minMs": 4067.3365,
+        "maxMs": 4071.0391,
+        "medianAllocatedBytes": 16224864
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "discovery",
+        "fixtureFiles": 15852,
+        "medianMs": 17.9539,
+        "minMs": 17.6051,
+        "maxMs": 18.1393,
+        "medianAllocatedBytes": 8285776
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "services",
+        "fixtureFiles": 15852,
+        "medianMs": 380.834,
+        "minMs": 376.9821,
+        "maxMs": 402.2333,
+        "medianAllocatedBytes": 113919928
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 15852,
+        "medianMs": 14.2815,
+        "minMs": 14.1539,
+        "maxMs": 14.4139,
+        "medianAllocatedBytes": 16107424
+      }
+    ]
+  },
+  "beforeNullCallbackProbe": {
+    "result": {
+      "scenario": "runtime-install-null",
+      "elapsedMs": 38.4549,
+      "allocatedBytes": 76296,
+      "gen0": 0,
+      "gen1": 0,
+      "gen2": 0,
+      "resultCount": 1,
+      "notifications": 0,
+      "runtime": ".NET 10.0.14",
+      "os": "CachyOS",
+      "architecture": "X64",
+      "ioAssembly": "2.8.0.0"
+    },
+    "exception": "System.NullReferenceException: Object reference not set to an instance of an object.\n   at Reloaded.Mod.Installer.DependencyInstaller.DependencyInstaller.DownloadAndInstallRuntimesAsync(IEnumerable`1 urlSet, String downloadDirPath, IProgress`1 progress, Action`1 setCurrentStepDescription, CancellationToken token) in <repo>/source/Reloaded.Mod.Installer.DependencyInstaller/DependencyInstaller.cs:line 202\n   at Program.<Main>$(String[] args) in <repo>/source/Reloaded.Mod.Performance/Program.cs:line 105\n"
+  },
+  "limits": [
+    "Functional baseline rerun; no installer speed claim or controlled timing comparison.",
+    "No real UAC, system installer or reboot. Harmless child uses an internal start factory; production runas is asserted before substitution.",
+    "Started installers drain on cancellation; runtime discovery is only cancellation-checked before/after its existing work.",
+    "Exit 1641/3010 accepted without new reboot/rollback or post-reboot verification.",
+    "Launcher error UI/retry paths build-checked only; external self-update and synchronous callback boundary remain outside this fix.",
+    "Known combined watcher-thread/loopback failures from baseline-readiness.json remain unresolved; these isolated results are not a clean full-suite pass.",
+    "x86 execution not tested."
+  ],
+  "correctedHarnessFailure": "Initial Windows extraction exceeded legacy path limit before tests. Shortened scratch prefix to rti-; final 28/28 passed with zero owned leftovers.",
+  "upstreamReview": {
+    "checked": "2026-12-08",
+    "openPullRequests": [
+      983,
+      976,
+      960,
+      750,
+      668
+    ],
+    "relatedIssues": [
+      692,
+      820
+    ],
+    "conclusion": "No overlapping runtime-installer fix identified in open PR list. Does not claim to solve all updater failures."
+  }
+}

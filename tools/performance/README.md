@@ -327,3 +327,67 @@ policy, build/run commands and validation limits. [baseline-readiness.json](base
 records the final 12-case native matrix, 15 new Windows unit tests, the broader
 suite's failures and isolated follow-ups, and the Linux/P3R baseline reruns.
 The original Phase 0 files remain the before measurements.
+
+## F04 runtime-installer reliability
+
+[baseline-runtime-install.json](baseline-runtime-install.json) records the final
+28-case suite on Linux and native Windows, source/binary hashes, cleanup inventory,
+and the 225-sample Linux baseline rerun. The empty-workload public API now accepts
+null progress/status callbacks. No public signature or shipping target framework
+changed.
+
+The installer downloads serially while a second worker installs completed files,
+with a bounded queue. Both workers are awaited before returning or cleaning up.
+HTTP errors, truncated declared lengths, download timeouts, process-start failures
+and unsuccessful installer exits propagate to the caller. Downloads use HTTP(S)
+or file URLs and a 30-minute per-file budget including the response body;
+[`ResponseHeadersRead`](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpcompletionoption)
+alone does not bound body reads. Unknown-length downloads report completion
+without dividing by an absent size. Overall progress weights downloads 80% and
+installations 20% and reaches completion after all installations succeed.
+
+Each invocation owns only its `reloaded-runtimes-<GUID>` child directory below the
+caller-supplied download directory. Cleanup is best effort after both workers stop;
+unrelated caller files are preserved. Cancellation stops pending work and downloads.
+A started installer is allowed to exit before cancellation returns, to avoid
+abandoning an installer changing system state. Installer success codes are 0, 1641
+and 3010 ([Windows Installer meanings](https://learn.microsoft.com/en-us/windows/win32/msi/error-codes));
+the latter two can require a reboot. This method does not implement rollback or
+post-reboot runtime verification. Dependency discovery checks cancellation before
+and after its existing work; it is not cancellable in flight.
+
+The isolated test project references only DependencyInstaller. It uses controlled
+HTTP handlers, actual loopback TCP/HTTP, and a harmless marked-directory child
+fixture. An internal process factory substitutes that child and disables elevation
+in tests. No actual .NET/VC installer, global runtime installation, updater package
+replacement, UAC interaction or reboot occurs. Production still uses `runas`.
+The launcher error-handler/retry changes were build-checked, not exercised through
+a real self-update. The earlier watcher/loopback regression failures remain recorded
+in [READINESS.md](READINESS.md); these isolated passes do not establish a clean full
+launcher suite. x86 execution and external updater rollback remain separate work.
+
+From the repository root on this host:
+
+```sh
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G dotnet build source/Reloaded.Mod.Performance.Fixtures/Installer/Installer.csproj -c Release -o artifacts/performance/runtime-install/worker
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G env DOTNET_ROLL_FORWARD=Major RELOADED_INSTALLER_FIXTURE="$PWD/artifacts/performance/runtime-install/worker/Installer.dll" RELOADED_INSTALLER_DOTNET=/usr/bin/dotnet dotnet test source/Reloaded.Mod.Installer.DependencyInstaller.Tests/Reloaded.Mod.Installer.DependencyInstaller.Tests.csproj -c Release --logger 'trx;LogFileName=linux-tests-final.trx' --results-directory artifacts/performance/runtime-install
+```
+
+The test/worker targets net9.0; this host explicitly rolls forward to its installed
+.NET 10.0.14. For Windows, first stage the private .NET 9.0.23 host and TestPlatform
+17.11.1 described in the existing Windows test setup above. The bundle helper reuses
+`artifacts/performance/windows-remaining/{dotnet,test-platform}`; it does not install
+runtimes. Then:
+
+```sh
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/prepare-runtime-install-tests.py --completion windows-tests-final.json
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/winboat.py --share artifacts/performance/runtime-install --script run-windows-runtime-install.ps1 --completion windows-tests-final.json --timeout 300
+```
+
+The authenticated RDP runner writes TRX/logs and completion JSON to the shared
+artifact directory. Guest tests run within WinBoat's existing 4 GiB allocation;
+the driver bounds VSTest to 180 seconds and removes owned scratch/processes.
+Use a short guest scratch prefix: the first attempt stopped before tests because
+legacy `Expand-Archive` exceeded its path limit with a longer prefix.
+Rebuild `Reloaded.Mod.Performance` and rerun `run.py` as above for the baseline
+probe; the pre-fix null probe is retained in `baseline-linux.json`.

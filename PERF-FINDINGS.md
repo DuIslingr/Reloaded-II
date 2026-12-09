@@ -124,6 +124,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Startup:** Conditional, when an update needs runtimes. An empty-workload call with the same null arguments reproduced NullReferenceException at line 202 without downloading or installing anything. The status-callback and producer/exit-code issues are source-confirmed, not exercised.
 **Caveat:** This demonstrates a reachable failure mechanism, not the cause of every reported self-update failure. The external updater's replacement/rollback guarantees were not audited.
 
+**Resolution (F04):** Optional callbacks are null-safe; download and install workers are both awaited, peer work stops on failure, and installer exit codes are checked. The final isolated suite passed 28/28 cases on Linux and native Windows. See [contract and reproduction](tools/performance/README.md#f04-runtime-installer-reliability) and [sanitized results](tools/performance/baseline-runtime-install.json).
+
 #### F05. Hooks discovery and application loading independently scan mods
 **Impact:** The normal EntryPoint path parses installed mod configs twice; malformed-file penalties multiply.
 **Files:** source/Reloaded.Mod.Loader/EntryPoint.cs:70, source/Reloaded.Mod.Loader/Loader.cs:115, source/Reloaded.Mod.Loader/Loader.cs:133, source/Reloaded.Mod.Loader.IO/Config/ApplicationConfig.cs:121.
@@ -697,8 +699,43 @@ Evidence: [sanitized baseline](tools/performance/baseline-readiness.json),
 Limits include legacy loaders' lack of distinct failure reporting, no managed
 status for some pre-CLR/bootstrapper failures, synthetic rather than real DRM
 deferred-path coverage, and no x86 runtime matrix or real >30-second asset load.
-The next planned item is the narrow F04 installer/null-callback reliability fix,
-on a separate branch; the remaining Phase 1 order below is unchanged.
+The next item, F04 installer reliability, is completed below on its own branch.
+
+## F04 runtime-installer implementation and validation
+
+`codex/fix-runtime-installation` fixes the reproduced null-callback failure and
+the download/install completion contract. The bounded producer/consumer pipeline
+keeps download/install overlap, observes both workers, rejects incomplete or failed
+HTTP downloads, and propagates installer failures. Each invocation owns a unique
+temporary subdirectory; cleanup waits until its operations stop and preserves
+unrelated caller files. Progress is finite and monotonic. Update failures restore
+the retry state, detach the update event handler and reach the existing error UI.
+
+The final isolated suite passed **28/28 on Linux** (.NET 10.0.14 roll-forward) and
+**28/28 on native WinBoat Windows** (private .NET 9.0.23). Cases cover empty/null
+callbacks, success and failing exit codes, producer/consumer failures, cancellation,
+partial downloads, HTTP errors and body timeout, unknown length, file URLs, actual
+loopback HTTP, and owned child-process completion. The child is a harmless fixture;
+the test factory disables elevation. No system runtime was installed. Windows left
+zero owned processes or worker directories and removed its scratch directory.
+The first Windows attempt stopped before tests because of a legacy extraction path
+limit; shortening the harness scratch path fixed it. Launcher and both Installer.Lib
+target frameworks build successfully with existing warnings.
+
+The Linux baseline rerun passed **45 cases × five samples = 225 measurements**.
+The empty/null-callback probe now completes (`resultCount=0`); the original baseline
+recorded `NullReferenceException`. The missing-file probe still exceeds its two-second
+bound, as expected before the next IO fix. These runs establish behavior, not an
+installer speed improvement. The broader watcher/loopback regression failures recorded
+in Phase 1.1 remain unresolved; this isolated suite does not supersede them.
+
+Cancellation stops pending work and downloads; an already-started installer is allowed
+to finish before cancellation returns. Exit codes 0, 1641 and 3010 are accepted vendor
+success results; reboot handling and post-reboot availability are not redesigned.
+The external updater's replacement/rollback, the synchronous self-update callback
+boundary, in-flight dependency discovery and x86 execution remain outside this fix.
+Source/binary hashes, per-case outcomes and baseline rows are in the
+[sanitized results](tools/performance/baseline-runtime-install.json).
 
 ## Revised Phase 1 order
 
@@ -706,8 +743,8 @@ Keep a separate branch per item. This is the Phase 1 severity/frequency order in
 
 | Order | Plan item | Evidence / acceptance gate |
 |---:|---|---|
-| 1 | 1.1 readiness/cancel/failure + mapping ownership | Correctness; test slow initialization beyond threshold, process exit, failure, cancel, DRM delay and stable handle counts. No speed baseline required. |
-| 2 | New narrow updater reliability item (F04) | Reproduced null callback crash; test empty/success/failure/cancel with controlled installers and downloads before broad Phase 3 work. |
+| 1 | 1.1 readiness/cancel/failure + mapping ownership — completed | Corrected final 12-case native matrix and 15 new unit cases passed; broader regression failures and real DRM coverage limits remain recorded above. |
+| 2 | Narrow updater reliability item (F04) — completed | Final 28/28 isolated cases passed on Linux and Windows with controlled downloads and harmless owned installers. |
 | 3 | 1.4 bounded IO and fail-fast JSON | Measured multi-second stalls; test missing/denied/sharing/malformed/cancel and preserve atomic writes. |
 | 4 | 1.7 config snapshots, refresh batching and UI ownership | Measured metadata event storms plus synchronous UI source path; count scans, notifications and view-model rebuilds. |
 | 5 | 1.3 export/ALC/type discovery | Real managed fixtures now exercise this path; repeated export assembly loads are observed. Profile/match the shipping R2R build before redesigning type sharing. |
@@ -728,7 +765,7 @@ remain separate design projects; their time estimates and rollback behavior have
 
 ## Validation and resume state
 
-Completed checks:
+Completed Phase 0 checks (later implementation results are recorded above):
 - Linux Release x64 harness build and original 45 cases × five measured samples.
 - Native Windows self-contained test publishes, with existing NU1603/unsupported-TFM warnings and no errors on the corrected build.
 - Corrected Windows smoke: all 13 cases, actual mod Start validation and list rebuild counts.
@@ -738,7 +775,7 @@ Completed checks:
 - Corrected GUI transition probes: six normal/proxy cases at 96 DPI, two at 144 DPI, and one scoped outbound-block case reached BasePage after its entry animation, with rendered captures inspected.
 - Selected existing Windows tests: 62/63 initially passed; the one failed loopback LoadMod test passed 3/3 isolated reruns. This is not a clean combined-suite pass.
 - Windows mapped-handle and null-callback installer probes; those probes did not download or install runtimes.
-- Corrected UI/launch fixture and runner source hashes verified against the executed outbound-test manifest; earlier instrumentation is retained with its caveats. Production source remains unchanged.
+- Corrected UI/launch fixture and runner source hashes verified against the executed outbound-test manifest; earlier instrumentation is retained with its caveats. Production source was unchanged at that Phase 0 checkpoint.
 - Final guest inventory verified: zero owned processes/scratch directories/firewall rules, absent roaming/local profiles and association keys, null user RELOADEDIIMODS, and no system .NET/VC DLL installation. Raw inventory is retained in baseline-windows-ui.json.
 
 Failed checks, corrected or superseded:
@@ -750,14 +787,15 @@ Failed checks, corrected or superseded:
 - The combined-run loopback LoadMod failure remains unresolved despite three isolated passes.
 
 Not run / remaining measurements:
-- Process exit/failure/cancel contracts for the future fix and a real >30-second game/mod asset workload. The owned P3R/ASI path above was smoke-tested.
+- A real >30-second game/mod asset workload and real DRM deferred-startup validation. Synthetic process exit/failure/cancel contracts were subsequently tested in Phase 1.1; the owned P3R/ASI path was also exercised as recorded above.
 - Native/JIT stack-sampling traces and deeper asset-library internals; top-level real-workload loader/callback/GC attribution and the matched loader-publish timing are complete.
 - Wine first paint/DPI, opaque-window comparisons, selected-game interaction/configurator CanExecute, and external self-update/rollback.
 - Remote provider/download/publish tests; only the selected local Windows suite above ran.
 
 Phase 1.1's ready/failure/cancel/exit contract and mapping ownership are implemented
 and validated as described above. Keep the noted regression failures and real DRM
-coverage limitation visible. Next use a separate branch for the narrow F04 fix.
+coverage limitation visible. F04 is also implemented and validated above. Next use
+a separate branch for 1.4 bounded IO and fail-fast JSON (F02/F03).
 The default Wine prefix was not used or changed.
 
 Claude's latest execution-order section is authoritative for subsequent work: finish Phase 0, then
@@ -770,7 +808,7 @@ plan's upstream issue/PR references before each fix and avoid duplicating existi
 | Severity | Count | Top issue |
 |---|---:|---|
 | Critical (original assessment) | 2 | F01 addressed in Phase 1.1; unbounded file retries remain |
-| High | 9 | Reproduced installer crash, refresh rebuild storm and repeated loader/startup work |
+| High (original assessment) | 9 | F04 addressed; refresh rebuild storm and repeated loader/startup work remain |
 | Medium | 10 | Conditional source findings; F21 remains an external-matcher follow-up candidate |
 | Low | 1 | Deployment/rendering hypotheses |
 

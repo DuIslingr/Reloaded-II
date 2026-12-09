@@ -15,7 +15,11 @@ public partial class MissingCoreDependencyDialog : ReloadedWindow
 
     private async void DownloadButtonClick(object sender, RoutedEventArgs e)
     {
-        if (await ViewModel.DownloadAndInstallMissingDependenciesAsync())
-            this.Close();
+        try
+        {
+            if (await ViewModel.DownloadAndInstallMissingDependenciesAsync())
+                this.Close();
+        }
+        catch (Exception error) { Errors.HandleException(error); }
     }
 }

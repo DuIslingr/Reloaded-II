@@ -69,28 +69,37 @@ public class ModLoaderUpdateDialogViewModel : ObservableObject
     /// </summary>
     public async Task Update()
     {
+        if (!CanStartUpdate) return;
         CanStartUpdate = false;
-        if (ApplicationInstanceTracker.GetAllProcesses(out var processes))
+        try
         {
-            ActionWrappers.ExecuteWithApplicationDispatcher(() =>
+            if (ApplicationInstanceTracker.GetAllProcesses(out var processes))
             {
-                // Accumulate list of processes.
-                string allProcessString = $"\n{Resources.UpdateLoaderProcessList.Get()}:";
-                foreach (var process in processes)
-                    allProcessString += $"\n({process.Id}) {process.ProcessName}";
-
-                Actions.DisplayMessagebox.Invoke(Resources.UpdateLoaderRunningTitle.Get(), Resources.UpdateLoaderRunningMessage.Get() + allProcessString, new Actions.DisplayMessageBoxParams()
+                ActionWrappers.ExecuteWithApplicationDispatcher(() =>
                 {
-                    StartupLocation = Actions.WindowStartupLocation.CenterScreen
+                    // Accumulate list of processes.
+                    string allProcessString = $"\n{Resources.UpdateLoaderProcessList.Get()}:";
+                    foreach (var process in processes)
+                        allProcessString += $"\n({process.Id}) {process.ProcessName}";
+
+                    Actions.DisplayMessagebox.Invoke(Resources.UpdateLoaderRunningTitle.Get(), Resources.UpdateLoaderRunningMessage.Get() + allProcessString, new Actions.DisplayMessageBoxParams()
+                    {
+                        StartupLocation = Actions.WindowStartupLocation.CenterScreen
+                    });
                 });
-            });
+            }
+            else
+            {
+                _manager.OnApplySelfUpdate += OnApplySelfUpdate;
+                await _manager.PrepareUpdateAsync(_targetVersion, new Progress<double>(d => { Progress = d * 100; }));
+                await _manager.StartUpdateAsync(_targetVersion, new OutOfProcessOptions() { Restart = true }, new UpdateOptions() { CleanupAfterUpdate = true });
+                Environment.Exit(0);
+            }
         }
-        else
+        finally
         {
-            _manager.OnApplySelfUpdate += OnApplySelfUpdate;
-            await _manager.PrepareUpdateAsync(_targetVersion, new Progress<double>(d => { Progress = d * 100; }));
-            await _manager.StartUpdateAsync(_targetVersion, new OutOfProcessOptions() { Restart = true }, new UpdateOptions() { CleanupAfterUpdate = true });
-            Environment.Exit(0);
+            _manager.OnApplySelfUpdate -= OnApplySelfUpdate;
+            CanStartUpdate = true;
         }
     }
 
@@ -108,7 +117,7 @@ public class ModLoaderUpdateDialogViewModel : ObservableObject
             // Display runtime invoke info.
             Actions.DisplayMessagebox.Invoke(Resources.RuntimeUpdateRequiredTitle.Get(), Resources.RuntimeUpdateRequiredDescription.Get(), new Actions.DisplayMessageBoxParams { StartupLocation = Actions.WindowStartupLocation.CenterScreen });
 
-            Task.Run(() => DependencyInstaller.DownloadAndInstallRuntimesAsync(updates, tempFolder.FolderPath, null, null)).Wait();
+            Task.Run(() => DependencyInstaller.DownloadAndInstallRuntimesAsync(updates, tempFolder.FolderPath, null, null)).GetAwaiter().GetResult();
         });
     }
 
