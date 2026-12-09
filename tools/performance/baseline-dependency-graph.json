@@ -1,0 +1,75 @@
+{
+  "scope": "F06 shared dependency graph and stable iterative DFS",
+  "method": "Fresh host process per sample; five samples/case. Entire portable225-sample matrix rerun. Stopwatch includes first-call JIT, not process launch. Before is the preceding Phase1 type-discovery run.",
+  "linuxComparison": [
+    {
+      "mods": 50,
+      "case": "dependencies",
+      "beforeMedianMs": 1.2516,
+      "afterMedianMs": 0.9724,
+      "beforeAllocatedBytes": 489664,
+      "afterAllocatedBytes": 22536
+    },
+    {
+      "mods": 50,
+      "case": "sort",
+      "beforeMedianMs": 0.7017,
+      "afterMedianMs": 1.2074,
+      "beforeAllocatedBytes": 31232,
+      "afterAllocatedBytes": 17432
+    },
+    {
+      "mods": 200,
+      "case": "dependencies",
+      "beforeMedianMs": 4.2723,
+      "afterMedianMs": 0.9202,
+      "beforeAllocatedBytes": 8008536,
+      "afterAllocatedBytes": 86696
+    },
+    {
+      "mods": 200,
+      "case": "sort",
+      "beforeMedianMs": 0.8085,
+      "afterMedianMs": 1.2114,
+      "beforeAllocatedBytes": 367640,
+      "afterAllocatedBytes": 72560
+    },
+    {
+      "mods": 500,
+      "case": "dependencies",
+      "beforeMedianMs": 20.0953,
+      "afterMedianMs": 1.0339,
+      "beforeAllocatedBytes": 45527696,
+      "afterAllocatedBytes": 224544
+    },
+    {
+      "mods": 500,
+      "case": "sort",
+      "beforeMedianMs": 1.2191,
+      "afterMedianMs": 1.3162,
+      "beforeAllocatedBytes": 2108744,
+      "afterAllocatedBytes": 171104
+    }
+  ],
+  "shippingTargets": {
+    "net7": "Linux71passed+4Windows-onlyskips;Windows79/79",
+    "net5": "Linux71passed+4Windows-onlyskips;Windows79/79"
+  },
+  "compatibility": [
+    "Required dependencies only; optional dependency ordering remains unchanged (upstream#176).",
+    "Last duplicate ID wins case-insensitively and retains first insertion position.",
+    "Cycles/self references keep legacy DFS order; supplied roots may differ from installed configs.",
+    "Missing IDs retain case-sensitive set semantics; empty roots do not enumerate the supplied catalog.",
+    "10,000-node chain handled without process-stack recursion."
+  ],
+  "limits": [
+    "Sort first-call medians are slightly higher at these small sizes despite far fewer allocations.",
+    "No deep ModConfig keys in loader path lookup; public ModDependencySet and config equality contracts retained."
+  ],
+  "nativeExistingRegression": {
+    "passed": 76,
+    "failed": 0,
+    "profileAbsentAfter": true,
+    "localCacheAbsentAfter": true
+  }
+}
