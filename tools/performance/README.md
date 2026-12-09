@@ -233,7 +233,22 @@ read the observed WPF DPI before claiming that a scaling test succeeded.
 build. These single trials locate a menu compatibility failure; they are not
 statistical startup benchmarks. The PR build reached the actual main menu with
 `EnableTitleMenu=true`, restoring the pink highlight. Its wider gameplay changes
-and native Windows behavior still need testing.
+were not assessed: Femc is a workload for loader stress, and further mod gameplay
+or UI validation is outside this project's scope.
+
+Extract existing loader timings without modifying the game or loader:
+
+```sh
+python tools/performance/summarize-p3r.py --root /absolute/path/to/owned-root --trial existing-trial-name --output loader-summary.json
+```
+
+The extractor matches one UTC log filename within 30 seconds of the trial launch,
+requires completed initialization and unique loaded mod IDs, and emits mod IDs,
+timers and a log hash without raw paths. It separates the Hooks preparation timer
+from the main loading region. The region's remaining time includes final mod
+callbacks and is not attributed to loader overhead. Asynchronous timers overlap;
+do not sum them. The recorded total excludes CLR startup and the forced GC after
+initialization. See the JSON's interpretation notes before comparing workloads.
 
 `run-p3r.py` launches an already staged, independent game/prefix/Reloaded installation
 through Steam Linux Runtime 4 and CachyOS Proton. It requires an explicit owned-root

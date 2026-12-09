@@ -515,6 +515,11 @@ Rendered examples: [96 DPI](tools/performance/screenshots/winboat-settings-96dpi
 
 ## Persona 3 Reload / Femc integration follow-up
 
+**Scope:** Femc is an asset-heavy workload for stressing Reloaded-II. Its gameplay,
+menu correctness, save/load behavior and other mod defects are outside this
+project. The PR setup below made the workload usable; further mod validation is
+not an acceptance gate for loader work.
+
 Tested Steam Persona 3 Reload build **22672075**, official Reloaded-II **1.31.0**,
 and Femc **2.7.0** with its resolved **22-mod** closure on CachyOS Proton 11.
 The game and Proton prefix were independently copied into ignored artifacts.
@@ -567,9 +572,32 @@ Evidence: [sanitized results](tools/performance/baseline-p3r-femc.json),
 [PR menu](tools/performance/screenshots/p3r-femc-pr448-menu.jpg), and
 [launch procedure](tools/performance/README.md#persona-3-reload--femc-integration).
 Game files, copied prefix, saves, raw crash reports/logs, downloads and build
-outputs remain private ignored artifacts. Full gameplay, save/load, long sessions,
-Deck-disabled camp UI, Episode Aigis and this PR on Windows remain untested.
+outputs remain private ignored artifacts. Broader mod behavior is outside scope.
 A real game/mod asset initialization longer than 30 seconds remains unmeasured.
+
+### Loader stress timing breakdown
+
+Extracted the official loader's existing timers without modifying production
+code or repeating gameplay tests. In the 22-mod PR workload, `Create Loader` took
+**36 ms**, asynchronous hook setup **124 ms**, and `Loading Mods (Total)`
+**4,360 ms**, within **4,418 ms** total initialization. The 21 per-mod timers
+inside that region sum to **2,489 ms**, including **1,711 ms** preparing/starting
+Femc. Shared Hooks is prepared separately before the region. Its asynchronous
+setup overlaps other work and must not be added to the wall-clock total.
+
+The remaining **1,871 ms** inside `Loading Mods (Total)` needs attribution. It
+includes discovery/dependency work and synchronous final initialized callbacks,
+which may perform mod asset work; it is **not** proven loader-only overhead.
+The Essentials diagnostic logged 282 ms in that region, with 226 ms in its five
+per-mod timers and 56 ms remaining. These different workloads are descriptive
+single runs, not a controlled before/after comparison.
+
+`Total Loader Initialization` excludes bootstrapper/CoreCLR startup and the forced
+GC performed after the initialized signal. Whole-game scope memory likewise
+includes game, graphics, Proton and mod allocations and is not loader-only memory.
+The next loader measurement should attribute the remaining region and observe
+readiness/GC separately. The saved breakdowns include timer semantics and source
+log hashes; `tools/performance/summarize-p3r.py` reproduces the extraction.
 
 ## Revised Phase 1 order
 

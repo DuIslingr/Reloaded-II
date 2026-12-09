@@ -1,6 +1,6 @@
 {
   "recordedUtc": "2026-12-09T01:13:06Z",
-  "scope": "Single-run integration diagnostics, not a statistical speed comparison or full gameplay validation.",
+  "scope": "Loader stress workload using Persona 3 Reload and Femc; single-run integration diagnostics, not a statistical speed comparison. Mod gameplay correctness is outside this project.",
   "game": {
     "appId": 2161700,
     "buildId": 22672075,
@@ -155,16 +155,180 @@
     "steamShaderCacheActivityExpected": true
   },
   "remaining": [
-    "Full gameplay, save/load and long-session testing",
-    "PR camp menus with DeckCompatibilitySwitch=false",
-    "Episode Aigis",
-    "This PR on native Windows",
-    "Real asset initialization exceeding 30 seconds"
+    "Attribute loader startup cost with managed/native profiling",
+    "Measure asset-heavy initialization and readiness beyond 30 seconds",
+    "Validate loader exit/failure/cancel and handle ownership in Phase 1.1"
   ],
   "limitations": [
     "Initial diagnostic launch attempts changed native ASI proxy and inherited DOTNET_ROOT together; do not attribute those stalls to one factor.",
     "Earlier vanilla diagnostic retained loose pak folders; not a pristine baseline.",
     "Isolated game and prefix copies on host filesystem; original game is on NTFS.",
     "No original game/prefix/mod-library changes requested; normal Steam shadercache activity occurred."
+  ],
+  "excludedScope": [
+    "Femc gameplay, menus, save/load, long-session mod stability and Episode Aigis",
+    "Fixing Femc or validating its PR across all gameplay paths"
+  ],
+  "loaderBreakdowns": [
+    {
+      "trial": "essentials-01",
+      "logSha256": "52866abaca6bf28c2e65b9066d1e583fa721407510acd9631bdfb64bedf49eca",
+      "mode": "essentials",
+      "modCount": 6,
+      "timingsMs": {
+        "Create Loader": 46,
+        "Setting Up Hooks (Async)": 131,
+        "Loading Mods (Total)": 282,
+        "Total Loader Initialization": 349
+      },
+      "modPreparationAndStart": [
+        {
+          "modId": "reloaded.sharedlib.hooks",
+          "prepareAndStartMs": 4
+        },
+        {
+          "modId": "Reloaded.Memory.SigScan.ReloadedII",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "reloaded.universal.fileemulationframework",
+          "prepareAndStartMs": 110
+        },
+        {
+          "modId": "UTOC.Stream.Emulator",
+          "prepareAndStartMs": 11
+        },
+        {
+          "modId": "UnrealEssentials",
+          "prepareAndStartMs": 93
+        },
+        {
+          "modId": "p3rpc.essentials",
+          "prepareAndStartMs": 6
+        }
+      ],
+      "sumPrepareAndStartInsideLoadingModsMs": 226,
+      "loadingModsRegionRemainderMs": 56,
+      "interpretation": [
+        "Per-mod timers include preparation, assembly/native loading, Start and synchronous mod-loading notifications.",
+        "Hooks setup is asynchronous and overlaps other work; do not add its timer to the total.",
+        "The remainder includes discovery, dependency work and final initialized callbacks; it is not isolated loader overhead.",
+        "The total excludes bootstrapper/CoreCLR startup and the forced GC after the initialized signal.",
+        "Whole-game/scope memory includes native game, graphics and Proton allocations; it is not loader-only memory.",
+        "Single diagnostic run, not a statistical performance comparison."
+      ]
+    },
+    {
+      "trial": "femc-pr448-01",
+      "logSha256": "2f8d777f0823f372b9fd959593d39c2d5669be6859a12a2a19d9112478f4b1ca",
+      "mode": "femc",
+      "modCount": 22,
+      "timingsMs": {
+        "Create Loader": 36,
+        "Setting Up Hooks (Async)": 124,
+        "Loading Mods (Total)": 4360,
+        "Total Loader Initialization": 4418
+      },
+      "modPreparationAndStart": [
+        {
+          "modId": "reloaded.sharedlib.hooks",
+          "prepareAndStartMs": 4
+        },
+        {
+          "modId": "Reloaded.Memory.SigScan.ReloadedII",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "reloaded.universal.fileemulationframework",
+          "prepareAndStartMs": 106
+        },
+        {
+          "modId": "UTOC.Stream.Emulator",
+          "prepareAndStartMs": 10
+        },
+        {
+          "modId": "UnrealEssentials",
+          "prepareAndStartMs": 83
+        },
+        {
+          "modId": "UE.Toolkit.Reloaded",
+          "prepareAndStartMs": 52
+        },
+        {
+          "modId": "P3R.UEToolkit",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "p3rpc.essentials",
+          "prepareAndStartMs": 4
+        },
+        {
+          "modId": "SharedScans.Reloaded",
+          "prepareAndStartMs": 14
+        },
+        {
+          "modId": "p3rpc.eventframework",
+          "prepareAndStartMs": 88
+        },
+        {
+          "modId": "p3rpc.nativetypes",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "BGME.Framework.API",
+          "prepareAndStartMs": 8
+        },
+        {
+          "modId": "BGME.BattleThemes",
+          "prepareAndStartMs": 44
+        },
+        {
+          "modId": "Ryo.Reloaded",
+          "prepareAndStartMs": 28
+        },
+        {
+          "modId": "Unreal.ObjectsEmitter.Reloaded",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "BGME.Framework.P3R",
+          "prepareAndStartMs": 65
+        },
+        {
+          "modId": "p3rpc.asyncassetloader",
+          "prepareAndStartMs": 33
+        },
+        {
+          "modId": "p3rpc.skins.universalskeletonfix",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "Unreal.UE4SS.Reloaded",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "Unreal.AtlusScript.Reloaded",
+          "prepareAndStartMs": 109
+        },
+        {
+          "modId": "P3R.CostumeFramework",
+          "prepareAndStartMs": 72
+        },
+        {
+          "modId": "p3rpc.femc",
+          "prepareAndStartMs": 1711
+        }
+      ],
+      "sumPrepareAndStartInsideLoadingModsMs": 2489,
+      "loadingModsRegionRemainderMs": 1871,
+      "interpretation": [
+        "Per-mod timers include preparation, assembly/native loading, Start and synchronous mod-loading notifications.",
+        "Hooks setup is asynchronous and overlaps other work; do not add its timer to the total.",
+        "The remainder includes discovery, dependency work and final initialized callbacks; it is not isolated loader overhead.",
+        "The total excludes bootstrapper/CoreCLR startup and the forced GC after the initialized signal.",
+        "Whole-game/scope memory includes native game, graphics and Proton allocations; it is not loader-only memory.",
+        "Single diagnostic run, not a statistical performance comparison."
+      ]
+    }
   ]
 }
