@@ -214,37 +214,28 @@ public static class Setup
     }
 
     private static void RegisterReloadedProtocol()
-    {            
-        // Get the user classes subkey.
-        var classesSubKey = Registry.CurrentUser.OpenSubKey("Software", true)?.OpenSubKey("Classes", true);
-
-        // Add a Reloaded Key.
-        var reloadedProtocolKey = classesSubKey?.CreateSubKey($"{Constants.ReloadedProtocol}")!;
-        reloadedProtocolKey?.SetValue("", $"URL:{Constants.ReloadedProtocol}");
-        reloadedProtocolKey?.SetValue("URL Protocol", "");
-        reloadedProtocolKey?.CreateSubKey(@"shell\open\command")?.SetValue("", $"\"{Path.ChangeExtension(Assembly.GetEntryAssembly()!.Location, ".exe")}\" {Constants.ParameterDownload} %1");
+    {
+        var path = $@"Software\Classes\{Constants.ReloadedProtocol}";
+        StartupWrites.SetStringValueIfChanged(Registry.CurrentUser, path, "", $"URL:{Constants.ReloadedProtocol}");
+        StartupWrites.SetStringValueIfChanged(Registry.CurrentUser, path, "URL Protocol", "");
+        StartupWrites.SetStringValueIfChanged(Registry.CurrentUser, path + @"\shell\open\command", "",
+            $"\"{Path.ChangeExtension(Assembly.GetEntryAssembly()!.Location, ".exe")}\" {Constants.ParameterDownload} %1");
     }
 
     private static void RegisterR2PackProtocol()
     {
-        // Get the user classes subkey.
-        var classesSubKey = Registry.CurrentUser.OpenSubKey("Software", true)?.OpenSubKey("Classes", true);
-
-        // Add a Reloaded Key.
-        var reloadedProtocolKey = classesSubKey?.CreateSubKey($"{Constants.ReloadedPackProtocol}")!;
-        reloadedProtocolKey?.SetValue("", $"URL:{Constants.ReloadedPackProtocol}");
-        reloadedProtocolKey?.SetValue("URL Protocol", "");
-        reloadedProtocolKey?.CreateSubKey(@"shell\open\command")?.SetValue("", $"\"{Path.ChangeExtension(Assembly.GetEntryAssembly()!.Location, ".exe")}\" {Constants.ParameterR2PackDownload} %1");
+        var path = $@"Software\Classes\{Constants.ReloadedPackProtocol}";
+        StartupWrites.SetStringValueIfChanged(Registry.CurrentUser, path, "", $"URL:{Constants.ReloadedPackProtocol}");
+        StartupWrites.SetStringValueIfChanged(Registry.CurrentUser, path, "URL Protocol", "");
+        StartupWrites.SetStringValueIfChanged(Registry.CurrentUser, path + @"\shell\open\command", "",
+            $"\"{Path.ChangeExtension(Assembly.GetEntryAssembly()!.Location, ".exe")}\" {Constants.ParameterR2PackDownload} %1");
     }
 
     private static void RegisterR2Pack()
     {
-        // Get the user classes subkey.
-        var classesKey = Registry.CurrentUser.OpenSubKey("Software", true)?.OpenSubKey("Classes", true);
-
-        // Add an R2 Key.
-        var reloadedPackKey = classesKey?.CreateSubKey(Loader.Update.Packs.Constants.Extension);
-        reloadedPackKey?.CreateSubKey(@"shell\open\command")?.SetValue("", $"\"{Path.ChangeExtension(Assembly.GetEntryAssembly()!.Location, ".exe")}\" {Constants.ParameterR2Pack} \"%1\"");
+        StartupWrites.SetStringValueIfChanged(Registry.CurrentUser,
+            $@"Software\Classes\{Loader.Update.Packs.Constants.Extension}\shell\open\command", "",
+            $"\"{Path.ChangeExtension(Assembly.GetEntryAssembly()!.Location, ".exe")}\" {Constants.ParameterR2Pack} \"%1\"");
     }
 
     private static void CurrentDomainOnUnhandledException(object sender, UnhandledExceptionEventArgs e) => Errors.HandleException((Exception) e.ExceptionObject);
@@ -256,7 +247,7 @@ public static class Setup
     {
         var config = IoC.Get<LoaderConfig>();
         SetLoaderPaths(config, Paths.CurrentProgramFolder);
-        await IConfig<LoaderConfig>.ToPathAsync(config, Paths.LoaderConfigPath).ConfigureAwait(false);
+        await StartupWrites.SaveLoaderConfigIfChangedAsync(config, Paths.LoaderConfigPath).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -317,7 +308,12 @@ public static class Setup
         config.UpdatePaths(launcherDirectory, Resources.ErrorLoaderNotFound.Get());
         
         // Update Environment Variables
-        Task.Run(() => Environment.SetEnvironmentVariable("RELOADEDIIMODS", config.GetModConfigDirectory(), EnvironmentVariableTarget.User));
+        Task.Run(() =>
+        {
+            var directory = config.GetModConfigDirectory();
+            if (!string.Equals(Environment.GetEnvironmentVariable("RELOADEDIIMODS", EnvironmentVariableTarget.User), directory, StringComparison.Ordinal))
+                Environment.SetEnvironmentVariable("RELOADEDIIMODS", directory, EnvironmentVariableTarget.User);
+        });
     }
 
     /// <summary>
