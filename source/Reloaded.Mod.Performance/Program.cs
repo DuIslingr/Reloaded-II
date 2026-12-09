@@ -113,9 +113,17 @@ switch (scenario)
         }
         break;
     case "missing-open":
-        // Must be killed by the driver's timeout on the current implementation.
-        using (IOEx.OpenFile(Path.Combine(root, "does-not-exist.json"), FileMode.Open, FileAccess.Read))
-            resultCount = 0;
+        // The original implementation exceeds the driver's bound. The fix must surface not-found.
+        try
+        {
+            using var missing = IOEx.OpenFile(Path.Combine(root, "does-not-exist.json"), FileMode.Open, FileAccess.Read);
+            throw new InvalidOperationException("Opening a missing file unexpectedly succeeded.");
+        }
+        catch (FileNotFoundException)
+        {
+            Console.Error.WriteLine("System.IO.FileNotFoundException");
+            resultCount = 1;
+        }
         break;
     default:
         throw new ArgumentException($"Unknown case: {scenario}");

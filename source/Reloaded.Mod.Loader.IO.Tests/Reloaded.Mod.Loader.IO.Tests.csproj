@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IOTestTargetFramework Condition="'$(IOTestTargetFramework)' == ''">net7.0</IOTestTargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.4.5" PrivateAssets="all" />
+    <!-- Match the legacy IO target's existing dependency when explicitly testing that target. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.0" Condition="'$(IOTestTargetFramework)' == 'net5.0'" />
+    <ProjectReference Include="../Reloaded.Mod.Loader.IO/Reloaded.Mod.Loader.IO.csproj" SetTargetFramework="TargetFramework=$(IOTestTargetFramework)" />
+  </ItemGroup>
+</Project>

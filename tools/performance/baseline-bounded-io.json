@@ -1,0 +1,1540 @@
+{
+  "scope": "Phase1.4 (F02/F03): bounded IO retries, fail-fast JSON, diagnostics, cancellation and atomic-write preservation.",
+  "branch": "codex/fix-bounded-config-io",
+  "baseCommit": "78b5d5a2bfa5a240e73aa2bd2773071ad493c723",
+  "sourceHashes": {
+    "source/Reloaded.Mod.Loader.IO/Utility/IOEx.cs": "275b183dff72a9f0d9a883eef89cb186850cc97a7dffc09a06077b85cb0d4644",
+    "source/Reloaded.Mod.Loader.IO/Config/IConfig.cs": "0ae4fa611aaed9ee3d14dc45e58e6a335df3ded13425b32216dab7a29247bfeb",
+    "source/Reloaded.Mod.Loader.IO/ConfigReader.cs": "0e4f5ee1300989e83a0a7909cce094c7cee9cb04d77b54920af20104c3b412a7",
+    "source/Reloaded.Mod.Loader.IO/ConfigReadDiagnostics.cs": "66341c2a1f661cbb57fbc9df84a85ab7679fdffa97e1ed15eee24e6b4a408e1b",
+    "source/Reloaded.Mod.Loader/EntryPoint.cs": "7093dc35d3f541d17766fe1645687bfb60948ad490a14d2b68088741e837b0ee",
+    "source/Reloaded.Mod.Launcher/App.xaml.cs": "9a09562609a6db4aac770a37b6971a1a80086719df003eaee2ee5f20e4df5271",
+    "source/Reloaded.Mod.Loader.IO.Tests/Reloaded.Mod.Loader.IO.Tests.csproj": "983c2bef6ebc47983f1158b1ec6b01258de42abb64f5033487f84f413bb53cba",
+    "source/Reloaded.Mod.Loader.IO.Tests/BoundedConfigIOTests.cs": "6f26519922094710ee82a985d62e0bd3bdc6cb048c9a6be56803682deff89dd1",
+    "source/Reloaded.Mod.Performance/Program.cs": "c38e162e637bfcc75f4dc59e6a894a3d32386a49959449c11dfabf4e2c12e925",
+    "tools/performance/run.py": "1153b2d8198d4b65b8426f0c087368672b08949ed911abdea1117d69fa28ad07",
+    "tools/performance/prepare-bounded-io-tests.py": "259d7c9ccac3b2084df4d3e41df7e2bee5a79dd9bc71bd46c2d47877aaf4d974",
+    "tools/performance/run-windows-bounded-io.ps1": "a6464ad8ae54e37ea714c8b25cdc0b509c19ea391bd97b8c00115ae1df91e145"
+  },
+  "builds": {
+    "io": "Both shipping net5.0/net7.0 variants compiled and tested; shipping TFMs/packages unchanged.",
+    "launcher": "Release x64 success; existing warnings.",
+    "loader": "Release x64 and post-build x86 success; existing warnings.",
+    "performanceHarness": "Release x64 success."
+  },
+  "linux": {
+    "runtime": ".NET10.0.14 x64; explicit major roll-forward for net9 test host",
+    "net7": {
+      "counters": {
+        "total": 39,
+        "executed": 35,
+        "passed": 35,
+        "failed": 0
+      },
+      "skipped": 4,
+      "cases": [
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancellationInterruptsSharingWaitAndDoesNotReturnNull(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0757365"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancellationInterruptsSharingWaitAndDoesNotReturnNull(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0772099"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledMoveSourceWaitPreservesBothFiles",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0010000"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledSerializationCleansTempAndPreservesOriginal",
+          "outcome": "Passed",
+          "duration": "00:00:00.0018232"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ConverterFailureIsNotRetried(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0002698"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ConverterFailureIsNotRetried(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0033695"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DeniedReplacementFailsFastAndPreservesOriginal",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0010000"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiagnosticObserverFailureDoesNotDiscardValidConfigs",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004253"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DirectoryScanHonorsDepthAndRecursionPolicy",
+          "outcome": "Passed",
+          "duration": "00:00:00.0039897"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryCancellationReachesLockedConfigRead",
+          "outcome": "Passed",
+          "duration": "00:00:00.0753863"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryCancellationThrowsInsteadOfReturningPartialResults",
+          "outcome": "Passed",
+          "duration": "00:00:00.0040129"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryReportsBadPathAndPreservesValidConfigs",
+          "outcome": "Passed",
+          "duration": "00:00:00.0019716"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FailedReplacementCleansTemporaryFileAndPreservesDestination(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0144316"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FailedReplacementCleansTemporaryFileAndPreservesDestination(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0065630"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FallbackAndGeneratedConfigsRoundTripAndSanitize(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0003414"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FallbackAndGeneratedConfigsRoundTripAndSanitize(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0145107"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.HeldSharingConflictIsBounded(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0013237"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.HeldSharingConflictIsBounded(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0013200"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"[]\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000427"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"null\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000837"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"{\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000545"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"{\\\"Number\\\":\\\"bad\\\"}\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0025141"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"[]\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0055371"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"null\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0003934"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"{\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0009644"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"{\\\"Number\\\":\\\"bad\\\"}\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004149"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.LockedMoveSourceIsBoundedAndPreserved",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0010000"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingDefaultsAreSanitizedButAccessErrorsAreNotDefaults(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0005253"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingDefaultsAreSanitizedButAccessErrorsAreNotDefaults(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0007393"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingOpenAndMoveFailImmediately(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004010"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingOpenAndMoveFailImmediately(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0016928"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.PreCancellationDoesNotCreateFilesOrClaimMoveSuccess",
+          "outcome": "Passed",
+          "duration": "00:00:00.0006940"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReadOnlyFileWriteIsDeniedImmediately(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0002342"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReadOnlyFileWriteIsDeniedImmediately(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004496"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedMoveSourceConflictCommitsWholeFile",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0010000"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedSharingConflictSucceeds(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1129876"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedSharingConflictSucceeds(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1133662"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.SerializationFailureNeverReplacesOriginalAndCleansTemp(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0009993"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.SerializationFailureNeverReplacesOriginalAndCleansTemp(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0006020"
+        }
+      ]
+    },
+    "net5": {
+      "counters": {
+        "total": 39,
+        "executed": 35,
+        "passed": 35,
+        "failed": 0
+      },
+      "skipped": 4,
+      "cases": [
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancellationInterruptsSharingWaitAndDoesNotReturnNull(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0757354"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancellationInterruptsSharingWaitAndDoesNotReturnNull(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0765668"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledMoveSourceWaitPreservesBothFiles",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0010000"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledSerializationCleansTempAndPreservesOriginal",
+          "outcome": "Passed",
+          "duration": "00:00:00.0019603"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ConverterFailureIsNotRetried(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0003061"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ConverterFailureIsNotRetried(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0032342"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DeniedReplacementFailsFastAndPreservesOriginal",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0010000"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiagnosticObserverFailureDoesNotDiscardValidConfigs",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004362"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DirectoryScanHonorsDepthAndRecursionPolicy",
+          "outcome": "Passed",
+          "duration": "00:00:00.0039211"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryCancellationReachesLockedConfigRead",
+          "outcome": "Passed",
+          "duration": "00:00:00.0753135"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryCancellationThrowsInsteadOfReturningPartialResults",
+          "outcome": "Passed",
+          "duration": "00:00:00.0039998"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryReportsBadPathAndPreservesValidConfigs",
+          "outcome": "Passed",
+          "duration": "00:00:00.0037465"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FailedReplacementCleansTemporaryFileAndPreservesDestination(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0130799"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FailedReplacementCleansTemporaryFileAndPreservesDestination(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0058499"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FallbackAndGeneratedConfigsRoundTripAndSanitize(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004594"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FallbackAndGeneratedConfigsRoundTripAndSanitize(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0171018"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.HeldSharingConflictIsBounded(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0016421"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.HeldSharingConflictIsBounded(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0019807"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"[]\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000494"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"null\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000749"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"{\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0000556"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"{\\\"Number\\\":\\\"bad\\\"}\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0025652"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"[]\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0145867"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"null\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004343"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"{\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0009703"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"{\\\"Number\\\":\\\"bad\\\"}\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004367"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.LockedMoveSourceIsBoundedAndPreserved",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0010000"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingDefaultsAreSanitizedButAccessErrorsAreNotDefaults(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0005233"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingDefaultsAreSanitizedButAccessErrorsAreNotDefaults(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0007856"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingOpenAndMoveFailImmediately(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004568"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingOpenAndMoveFailImmediately(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0016568"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.PreCancellationDoesNotCreateFilesOrClaimMoveSuccess",
+          "outcome": "Passed",
+          "duration": "00:00:00.0007747"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReadOnlyFileWriteIsDeniedImmediately(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0002609"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReadOnlyFileWriteIsDeniedImmediately(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0004701"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedMoveSourceConflictCommitsWholeFile",
+          "outcome": "NotExecuted",
+          "duration": "00:00:00.0010000"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedSharingConflictSucceeds(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1128872"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedSharingConflictSucceeds(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1140662"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.SerializationFailureNeverReplacesOriginalAndCleansTemp(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010061"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.SerializationFailureNeverReplacesOriginalAndCleansTemp(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0006027"
+        }
+      ]
+    },
+    "leftoverOwnedTestRoots": 0
+  },
+  "windows": {
+    "host": "WinBoat Windows11 build26200; 2vCPU,4GiB RAM; owned local NTFS scratch",
+    "runtime": "Private .NET9.0.23 x64, TestPlatform17.11.1; net5 IO uses its existing System.Text.Json10.0.0 dependency",
+    "net7": {
+      "counters": {
+        "total": 43,
+        "executed": 43,
+        "passed": 43,
+        "failed": 0
+      },
+      "skipped": 0,
+      "cases": [
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancellationInterruptsSharingWaitAndDoesNotReturnNull(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0899728"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancellationInterruptsSharingWaitAndDoesNotReturnNull(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0804445"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledMoveSourceWaitPreservesBothFiles(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0777007"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledMoveSourceWaitPreservesBothFiles(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0942692"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledSerializationCleansTempAndPreservesOriginal",
+          "outcome": "Passed",
+          "duration": "00:00:00.0044363"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ConverterFailureIsNotRetried(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0012107"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ConverterFailureIsNotRetried(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0050345"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DeniedReplacementFailsFastAndPreservesOriginal(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0023009"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DeniedReplacementFailsFastAndPreservesOriginal(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0042327"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiagnosticObserverFailureDoesNotDiscardValidConfigs",
+          "outcome": "Passed",
+          "duration": "00:00:00.0041625"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DirectoryScanHonorsDepthAndRecursionPolicy",
+          "outcome": "Passed",
+          "duration": "00:00:00.0063064"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryCancellationReachesLockedConfigRead",
+          "outcome": "Passed",
+          "duration": "00:00:00.0892971"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryCancellationThrowsInsteadOfReturningPartialResults",
+          "outcome": "Passed",
+          "duration": "00:00:00.0068779"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryReportsBadPathAndPreservesValidConfigs",
+          "outcome": "Passed",
+          "duration": "00:00:00.0041276"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FailedReplacementCleansTemporaryFileAndPreservesDestination(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0151979"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FailedReplacementCleansTemporaryFileAndPreservesDestination(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0216665"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FallbackAndGeneratedConfigsRoundTripAndSanitize(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0027559"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FallbackAndGeneratedConfigsRoundTripAndSanitize(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0170220"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.HeldSharingConflictIsBounded(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0077538"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.HeldSharingConflictIsBounded(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0168080"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"[]\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010414"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"null\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0009021"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"{\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010777"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"{\\\"Number\\\":\\\"bad\\\"}\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0039801"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"[]\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0047209"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"null\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0027526"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"{\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0047003"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"{\\\"Number\\\":\\\"bad\\\"}\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0025839"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.LockedMoveSourceIsBoundedAndPreserved(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0147624"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.LockedMoveSourceIsBoundedAndPreserved(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0147921"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingDefaultsAreSanitizedButAccessErrorsAreNotDefaults(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010945"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingDefaultsAreSanitizedButAccessErrorsAreNotDefaults(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0013232"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingOpenAndMoveFailImmediately(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0009838"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingOpenAndMoveFailImmediately(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0023586"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.PreCancellationDoesNotCreateFilesOrClaimMoveSuccess",
+          "outcome": "Passed",
+          "duration": "00:00:00.0012960"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReadOnlyFileWriteIsDeniedImmediately(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0013132"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReadOnlyFileWriteIsDeniedImmediately(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0017138"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedMoveSourceConflictCommitsWholeFile(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1580858"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedMoveSourceConflictCommitsWholeFile(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1468858"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedSharingConflictSucceeds(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1595783"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedSharingConflictSucceeds(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1512645"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.SerializationFailureNeverReplacesOriginalAndCleansTemp(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0022971"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.SerializationFailureNeverReplacesOriginalAndCleansTemp(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0019473"
+        }
+      ]
+    },
+    "net5": {
+      "counters": {
+        "total": 43,
+        "executed": 43,
+        "passed": 43,
+        "failed": 0
+      },
+      "skipped": 0,
+      "cases": [
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancellationInterruptsSharingWaitAndDoesNotReturnNull(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0862738"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancellationInterruptsSharingWaitAndDoesNotReturnNull(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0809411"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledMoveSourceWaitPreservesBothFiles(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0773504"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledMoveSourceWaitPreservesBothFiles(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0783969"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.CancelledSerializationCleansTempAndPreservesOriginal",
+          "outcome": "Passed",
+          "duration": "00:00:00.0071701"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ConverterFailureIsNotRetried(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0013640"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ConverterFailureIsNotRetried(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0062379"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DeniedReplacementFailsFastAndPreservesOriginal(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0035983"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DeniedReplacementFailsFastAndPreservesOriginal(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0056054"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiagnosticObserverFailureDoesNotDiscardValidConfigs",
+          "outcome": "Passed",
+          "duration": "00:00:00.0058885"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DirectoryScanHonorsDepthAndRecursionPolicy",
+          "outcome": "Passed",
+          "duration": "00:00:00.0059287"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryCancellationReachesLockedConfigRead",
+          "outcome": "Passed",
+          "duration": "00:00:00.0890726"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryCancellationThrowsInsteadOfReturningPartialResults",
+          "outcome": "Passed",
+          "duration": "00:00:00.0072829"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.DiscoveryReportsBadPathAndPreservesValidConfigs",
+          "outcome": "Passed",
+          "duration": "00:00:00.0041767"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FailedReplacementCleansTemporaryFileAndPreservesDestination(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0265651"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FailedReplacementCleansTemporaryFileAndPreservesDestination(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0102795"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FallbackAndGeneratedConfigsRoundTripAndSanitize(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0028069"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.FallbackAndGeneratedConfigsRoundTripAndSanitize(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0226782"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.HeldSharingConflictIsBounded(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0046523"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.HeldSharingConflictIsBounded(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0154134"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"[]\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010685"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"null\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0008656"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"{\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010070"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: False, contents: \"{\\\"Number\\\":\\\"bad\\\"}\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0051567"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"[]\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0098096"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"null\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0023708"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"{\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0031820"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.InvalidJsonFailsFastWithPath(async: True, contents: \"{\\\"Number\\\":\\\"bad\\\"}\")",
+          "outcome": "Passed",
+          "duration": "00:00:00.0025853"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.LockedMoveSourceIsBoundedAndPreserved(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0117367"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.LockedMoveSourceIsBoundedAndPreserved(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:01.0151422"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingDefaultsAreSanitizedButAccessErrorsAreNotDefaults(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0011144"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingDefaultsAreSanitizedButAccessErrorsAreNotDefaults(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0015512"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingOpenAndMoveFailImmediately(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0010183"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.MissingOpenAndMoveFailImmediately(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0025122"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.PreCancellationDoesNotCreateFilesOrClaimMoveSuccess",
+          "outcome": "Passed",
+          "duration": "00:00:00.0018217"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReadOnlyFileWriteIsDeniedImmediately(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0018228"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReadOnlyFileWriteIsDeniedImmediately(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0025358"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedMoveSourceConflictCommitsWholeFile(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1583908"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedMoveSourceConflictCommitsWholeFile(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1587529"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedSharingConflictSucceeds(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1578685"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.ReleasedSharingConflictSucceeds(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.1476535"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.SerializationFailureNeverReplacesOriginalAndCleansTemp(async: False)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0030665"
+        },
+        {
+          "testName": "Reloaded.Mod.Loader.IO.Tests.BoundedConfigIOTests.SerializationFailureNeverReplacesOriginalAndCleansTemp(async: True)",
+          "outcome": "Passed",
+          "duration": "00:00:00.0025055"
+        }
+      ]
+    },
+    "completion": {
+      "success": true,
+      "manifest": {
+        "sha256": "d64e83fe98f84037c60bb02e9237e7540c6363b4a69b9c2f08c214afd69ae60c",
+        "privateRuntime": "9.0.23",
+        "testPlatform": "17.11.1",
+        "variants": {
+          "tests-net7": {
+            "ioTarget": ".NETCoreApp,Version=v7.0",
+            "ioSha256": "fe9d82986839fd54a0c8a3c402f512d054ab5b482917637079624b14c716dd72",
+            "testsSha256": "9e2603b69c000a0255790764ffdd3d8a4e47c2c3c7fb494a09955ce1de96ae24"
+          },
+          "tests-net5": {
+            "ioTarget": ".NETCoreApp,Version=v5.0",
+            "ioSha256": "5e3b27388d8a929fefba905bfe34ba2dd27b9060a85a43c9fd068a610ef26498",
+            "testsSha256": "0004465a638205b555d040b0017d5dcf5776400b41236d2841cc7f0d528f4b7f"
+          }
+        }
+      },
+      "variants": [
+        {
+          "variant": "tests-net7",
+          "exitCode": 0
+        },
+        {
+          "variant": "tests-net5",
+          "exitCode": 0
+        }
+      ],
+      "leftoverOwnedProcesses": 0,
+      "leftoverTestDirectories": 0,
+      "scratchAbsentAfter": true
+    }
+  },
+  "linuxBaselineRerun": {
+    "timestampUtc": "2026-12-09T10:34:05.001404+00:00",
+    "sdk": "11.0.100",
+    "cpu": "AMD Ryzen 7 9800X3D 8-Core Processor",
+    "platform": "Linux-7.3.8-1-cachyos-x86_64-with-glibc2.44",
+    "machine": "x86_64",
+    "method": "Fresh child process per sample. Stopwatch excludes process launch, fixture generation and case setup; first measured call includes remaining JIT/type initialization. Generated fixtures warm filesystem caches. No cache flushing or forced GC. Allocation is process-wide managed bytes, not peak RSS.",
+    "fixtureStorage": "artifacts/performance/fixtures",
+    "samplesPerCase": 5,
+    "missingOpenProbe": {
+      "timedOut": false,
+      "exitCode": 0,
+      "exception": "System.IO.FileNotFoundException",
+      "childTerminated": true,
+      "result": {
+        "scenario": "missing-open",
+        "elapsedMs": 2.4457,
+        "allocatedBytes": 11536,
+        "gen0": 0,
+        "gen1": 0,
+        "gen2": 0,
+        "resultCount": 1,
+        "notifications": 0,
+        "runtime": ".NET 10.0.14",
+        "os": "CachyOS",
+        "architecture": "X64",
+        "ioAssembly": "2.8.0.0"
+      }
+    },
+    "runtimeInstallerNullProbe": {
+      "result": {
+        "scenario": "runtime-install-null",
+        "elapsedMs": 15.3268,
+        "allocatedBytes": 12296,
+        "gen0": 0,
+        "gen1": 0,
+        "gen2": 0,
+        "resultCount": 0,
+        "notifications": 0,
+        "runtime": ".NET 10.0.14",
+        "os": "CachyOS",
+        "architecture": "X64",
+        "ioAssembly": "2.8.0.0"
+      },
+      "exception": ""
+    },
+    "rows": [
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "discovery",
+        "fixtureFiles": 104,
+        "medianMs": 9.3401,
+        "minMs": 9.2043,
+        "maxMs": 9.9897,
+        "medianAllocatedBytes": 791472
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "double-discovery",
+        "fixtureFiles": 104,
+        "medianMs": 10.6302,
+        "minMs": 10.541,
+        "maxMs": 12.3831,
+        "medianAllocatedBytes": 1548384
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "dependencies",
+        "fixtureFiles": 104,
+        "medianMs": 1.2713,
+        "minMs": 1.2531,
+        "maxMs": 1.4793,
+        "medianAllocatedBytes": 489664
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "sort",
+        "fixtureFiles": 104,
+        "medianMs": 0.6978,
+        "minMs": 0.6842,
+        "maxMs": 0.7202,
+        "medianAllocatedBytes": 31232
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "app-list",
+        "fixtureFiles": 104,
+        "medianMs": 0.6929,
+        "minMs": 0.6819,
+        "maxMs": 0.7434,
+        "medianAllocatedBytes": 8808
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 104,
+        "medianMs": 1.548,
+        "minMs": 1.5093,
+        "maxMs": 1.8248,
+        "medianAllocatedBytes": 59544
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "services",
+        "fixtureFiles": 104,
+        "medianMs": 39.6711,
+        "minMs": 38.1019,
+        "maxMs": 43.3504,
+        "medianAllocatedBytes": 7122040
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 104,
+        "medianMs": 2.0622,
+        "minMs": 1.9168,
+        "maxMs": 2.8314,
+        "medianAllocatedBytes": 124904
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "discovery",
+        "fixtureFiles": 104,
+        "medianMs": 10.5516,
+        "minMs": 10.3601,
+        "maxMs": 11.0415,
+        "medianAllocatedBytes": 853672
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 104,
+        "medianMs": 1.9822,
+        "minMs": 1.9284,
+        "maxMs": 2.3068,
+        "medianAllocatedBytes": 82416
+      },
+      {
+        "mods": 50,
+        "profile": "malformed",
+        "case": "discovery",
+        "fixtureFiles": 105,
+        "medianMs": 23.4072,
+        "minMs": 18.8276,
+        "maxMs": 24.513,
+        "medianAllocatedBytes": 890088
+      },
+      {
+        "mods": 50,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "fixtureFiles": 105,
+        "medianMs": 28.0304,
+        "minMs": 23.5992,
+        "maxMs": 36.0969,
+        "medianAllocatedBytes": 1712008
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "discovery",
+        "fixtureFiles": 3432,
+        "medianMs": 12.8394,
+        "minMs": 11.3272,
+        "maxMs": 14.5393,
+        "medianAllocatedBytes": 1134608
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "services",
+        "fixtureFiles": 3432,
+        "medianMs": 92.2288,
+        "minMs": 89.3317,
+        "maxMs": 102.8569,
+        "medianAllocatedBytes": 21541832
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 3432,
+        "medianMs": 3.6696,
+        "minMs": 3.5829,
+        "maxMs": 3.7788,
+        "medianAllocatedBytes": 3163808
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "discovery",
+        "fixtureFiles": 404,
+        "medianMs": 10.8837,
+        "minMs": 10.858,
+        "maxMs": 10.9091,
+        "medianAllocatedBytes": 3001352
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "double-discovery",
+        "fixtureFiles": 404,
+        "medianMs": 14.5663,
+        "minMs": 14.4872,
+        "maxMs": 14.7092,
+        "medianAllocatedBytes": 5996632
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "dependencies",
+        "fixtureFiles": 404,
+        "medianMs": 4.3126,
+        "minMs": 4.272,
+        "maxMs": 4.8957,
+        "medianAllocatedBytes": 8008536
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "sort",
+        "fixtureFiles": 404,
+        "medianMs": 0.8041,
+        "minMs": 0.7994,
+        "maxMs": 0.869,
+        "medianAllocatedBytes": 367640
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "app-list",
+        "fixtureFiles": 404,
+        "medianMs": 0.7148,
+        "minMs": 0.6988,
+        "maxMs": 0.7319,
+        "medianAllocatedBytes": 37296
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 404,
+        "medianMs": 1.9329,
+        "minMs": 1.915,
+        "maxMs": 2.0855,
+        "medianAllocatedBytes": 235224
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "services",
+        "fixtureFiles": 404,
+        "medianMs": 69.9824,
+        "minMs": 68.075,
+        "maxMs": 77.0926,
+        "medianAllocatedBytes": 20942392
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 404,
+        "medianMs": 2.3828,
+        "minMs": 2.3465,
+        "maxMs": 2.5668,
+        "medianAllocatedBytes": 455848
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "discovery",
+        "fixtureFiles": 404,
+        "medianMs": 11.8528,
+        "minMs": 11.6702,
+        "maxMs": 12.3867,
+        "medianAllocatedBytes": 3247744
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 404,
+        "medianMs": 2.3375,
+        "minMs": 2.3138,
+        "maxMs": 2.3467,
+        "medianAllocatedBytes": 322416
+      },
+      {
+        "mods": 200,
+        "profile": "malformed",
+        "case": "discovery",
+        "fixtureFiles": 405,
+        "medianMs": 20.3575,
+        "minMs": 19.9596,
+        "maxMs": 30.7857,
+        "medianAllocatedBytes": 3285856
+      },
+      {
+        "mods": 200,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "fixtureFiles": 405,
+        "medianMs": 28.3718,
+        "minMs": 23.189,
+        "maxMs": 33.0786,
+        "medianAllocatedBytes": 6519696
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "discovery",
+        "fixtureFiles": 7572,
+        "medianMs": 13.5363,
+        "minMs": 13.3321,
+        "maxMs": 14.2898,
+        "medianAllocatedBytes": 3541296
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "services",
+        "fixtureFiles": 7572,
+        "medianMs": 185.3787,
+        "minMs": 180.6727,
+        "maxMs": 190.1169,
+        "medianAllocatedBytes": 52509608
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 7572,
+        "medianMs": 8.5824,
+        "minMs": 7.7504,
+        "maxMs": 23.9962,
+        "medianAllocatedBytes": 7485072
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "discovery",
+        "fixtureFiles": 1004,
+        "medianMs": 15.916,
+        "minMs": 15.4194,
+        "maxMs": 15.9985,
+        "medianAllocatedBytes": 7411536
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "double-discovery",
+        "fixtureFiles": 1004,
+        "medianMs": 21.0989,
+        "minMs": 20.8777,
+        "maxMs": 21.1319,
+        "medianAllocatedBytes": 14850488
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "dependencies",
+        "fixtureFiles": 1004,
+        "medianMs": 20.4955,
+        "minMs": 20.1328,
+        "maxMs": 21.3949,
+        "medianAllocatedBytes": 45527696
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "sort",
+        "fixtureFiles": 1004,
+        "medianMs": 1.3171,
+        "minMs": 1.2726,
+        "maxMs": 1.3936,
+        "medianAllocatedBytes": 2108744
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "app-list",
+        "fixtureFiles": 1004,
+        "medianMs": 0.78,
+        "minMs": 0.7655,
+        "maxMs": 0.9115,
+        "medianAllocatedBytes": 83120
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "refresh",
+        "fixtureFiles": 1004,
+        "medianMs": 2.6058,
+        "minMs": 2.5878,
+        "maxMs": 2.6128,
+        "medianAllocatedBytes": 580344
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "services",
+        "fixtureFiles": 1004,
+        "medianMs": 136.7086,
+        "minMs": 131.9506,
+        "maxMs": 141.764,
+        "medianAllocatedBytes": 47836768
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 1004,
+        "medianMs": 4.234,
+        "minMs": 4.2143,
+        "maxMs": 4.5792,
+        "medianAllocatedBytes": 1103656
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "discovery",
+        "fixtureFiles": 1004,
+        "medianMs": 15.8688,
+        "minMs": 15.7191,
+        "maxMs": 16.3347,
+        "medianAllocatedBytes": 8027096
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "refresh",
+        "fixtureFiles": 1004,
+        "medianMs": 3.2747,
+        "minMs": 3.1975,
+        "maxMs": 3.3686,
+        "medianAllocatedBytes": 796176
+      },
+      {
+        "mods": 500,
+        "profile": "malformed",
+        "case": "discovery",
+        "fixtureFiles": 1005,
+        "medianMs": 25.4765,
+        "minMs": 23.7788,
+        "maxMs": 28.7601,
+        "medianAllocatedBytes": 8067520
+      },
+      {
+        "mods": 500,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "fixtureFiles": 1005,
+        "medianMs": 34.7491,
+        "minMs": 33.9937,
+        "maxMs": 44.7959,
+        "medianAllocatedBytes": 16141184
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "discovery",
+        "fixtureFiles": 15852,
+        "medianMs": 16.965,
+        "minMs": 16.9062,
+        "maxMs": 17.2236,
+        "medianAllocatedBytes": 8305776
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "services",
+        "fixtureFiles": 15852,
+        "medianMs": 406.6634,
+        "minMs": 393.6933,
+        "maxMs": 472.9029,
+        "medianAllocatedBytes": 113958960
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "fixtureFiles": 15852,
+        "medianMs": 12.417,
+        "minMs": 12.2278,
+        "maxMs": 12.9553,
+        "medianAllocatedBytes": 16107424
+      }
+    ],
+    "ioAssemblySha256": "71d4083dfe670a4ec4b7676bd8701804d24cde474e664e93041fd11963cbe706"
+  },
+  "beforeBaseline": "tools/performance/baseline-runtime-install.json linuxBaselineRerun; prior F04 run, same host/runtime/fixture method, unchanged IO parsing code.",
+  "malformedComparisons": [
+    {
+      "mods": 50,
+      "case": "discovery",
+      "beforeMedianMs": 2029.1387,
+      "afterMedianMs": 23.4072,
+      "beforeRangeMs": [
+        2028.8024,
+        2034.9776
+      ],
+      "afterRangeMs": [
+        18.8276,
+        24.513
+      ]
+    },
+    {
+      "mods": 50,
+      "case": "double-discovery",
+      "beforeMedianMs": 4053.1017,
+      "afterMedianMs": 28.0304,
+      "beforeRangeMs": [
+        4052.1632,
+        4058.2519
+      ],
+      "afterRangeMs": [
+        23.5992,
+        36.0969
+      ]
+    },
+    {
+      "mods": 200,
+      "case": "discovery",
+      "beforeMedianMs": 2031.0868,
+      "afterMedianMs": 20.3575,
+      "beforeRangeMs": [
+        2030.4837,
+        2031.3131
+      ],
+      "afterRangeMs": [
+        19.9596,
+        30.7857
+      ]
+    },
+    {
+      "mods": 200,
+      "case": "double-discovery",
+      "beforeMedianMs": 4059.1629,
+      "afterMedianMs": 28.3718,
+      "beforeRangeMs": [
+        4057.4183,
+        4062.7552
+      ],
+      "afterRangeMs": [
+        23.189,
+        33.0786
+      ]
+    },
+    {
+      "mods": 500,
+      "case": "discovery",
+      "beforeMedianMs": 2035.6175,
+      "afterMedianMs": 25.4765,
+      "beforeRangeMs": [
+        2034.9221,
+        2035.6888
+      ],
+      "afterRangeMs": [
+        23.7788,
+        28.7601
+      ]
+    },
+    {
+      "mods": 500,
+      "case": "double-discovery",
+      "beforeMedianMs": 4070.1147,
+      "afterMedianMs": 34.7491,
+      "beforeRangeMs": [
+        4067.3365,
+        4071.0391
+      ],
+      "afterRangeMs": [
+        33.9937,
+        44.7959
+      ]
+    }
+  ],
+  "correctedFailures": [
+    "Initial legacy test-host build CS1705: selected net5 IO referenced existing System.Text.Json10 but host referenced9. Added matching test-only package reference for that variant; shipping dependency unchanged.",
+    "Initial Windows suites each passed32/37. Four tests wrongly expected destination replacement access-denied to be a sharing error; one compared mixed path separators literally. Corrected expectations/normalization, added actual locked-source moves and cancellation during serialization. Final43/43 per target.",
+    "Initial failures retained in local artifacts windows-net7-initial.trx and windows-net5-initial.trx, not counted as passing runs."
+  ],
+  "upstreamReview": {
+    "openPullRequests": [
+      983,
+      976,
+      960,
+      750,
+      668
+    ],
+    "conclusion": "No overlapping bounded IO/config retry fix in reviewed open PR list."
+  },
+  "limits": [
+    "Retry waiting is bounded; individual OS calls on hung/network filesystems cannot be preempted by this policy.",
+    "Compiled net5/net7 branches tested on host10/privateWindows9, not legacy runtimes. macOS errno35 classification is source-based, not executed.",
+    "Launcher rendered error dialogs/loader-log subscriptions build-checked only. Diagnostic delivery/observer isolation tested; launcher reports each path once per session.",
+    "No new crash-durability, cross-volume atomicity, ACL preservation or network-filesystem guarantees. Cleanup is best effort; cancellation cannot undo an OS rename already committed.",
+    "Comparison measures removal of backoff waits, not full-game startup. VM validation/build work overlapped parts of host rerun; unrelated small timing differences not attributed to fix.",
+    "Earlier broader combined watcher/loopback failures remain unresolved. Isolated passes do not imply a clean full-suite run."
+  ]
+}

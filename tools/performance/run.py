@@ -32,14 +32,14 @@ result = {
     "method": "Fresh child process per sample. Stopwatch excludes process launch, fixture generation and case setup; first measured call includes remaining JIT/type initialization. Generated fixtures warm filesystem caches. No cache flushing or forced GC. Allocation is process-wide managed bytes, not peak RSS.",
     "samplesPerCase": args.samples, "smokeOnly": args.smoke, "rows": []
 }
-def run(arguments, root, timeout=30):
+def run(arguments, root, timeout=30, check=True):
     env = os.environ.copy()
     # Keep any path defaults inside our owned fixture, never the user's Reloaded config.
     env["XDG_CONFIG_HOME"] = str(root / "isolated-config")
     env["APPDATA"] = str(root / "isolated-config")
     env["LOCALAPPDATA"] = str(root / "isolated-local")
     return subprocess.run(["dotnet", str(args.dll.resolve()), *arguments], env=env,
-                          text=True, capture_output=True, check=True, timeout=timeout)
+                          text=True, capture_output=True, check=check, timeout=timeout)
 
 args.fixture_parent.mkdir(parents=True, exist_ok=True)
 result["fixtureStorage"] = str(args.fixture_parent.relative_to(ROOT)) if args.fixture_parent.is_relative_to(ROOT) else str(args.fixture_parent)
@@ -72,8 +72,12 @@ with tempfile.TemporaryDirectory(prefix="reloaded-phase0-", dir=args.fixture_par
                 print(f"{n:3} {profile:9} {case:20} {row['medianMs']:10.3f} ms  {row['medianAllocatedBytes']:12,.0f} B", flush=True)
     # A separate bounded repro for the unbounded not-found retry. Never leave the child alive.
     try:
-        probe = run(["measure", str(fixture), "missing-open"], fixture, timeout=2)
-        result["missingOpenProbe"] = {"timedOut": False, "stdout": probe.stdout}
+        probe = run(["measure", str(fixture), "missing-open"], fixture, timeout=2, check=False)
+        if probe.returncode != 0 or "System.IO.FileNotFoundException" not in probe.stderr or json.loads(probe.stdout)["resultCount"] != 1:
+            raise AssertionError(("Expected missing-file failure", probe.returncode, probe.stderr))
+        result["missingOpenProbe"] = {"timedOut": False, "exitCode": probe.returncode,
+                                      "exception": "System.IO.FileNotFoundException", "childTerminated": True,
+                                      "result": json.loads(probe.stdout)}
     except subprocess.TimeoutExpired:
         result["missingOpenProbe"] = {"timedOut": True, "timeoutSeconds": 2, "childTerminated": True}
     probe = run(["measure", str(fixture), "runtime-install-null"], fixture)

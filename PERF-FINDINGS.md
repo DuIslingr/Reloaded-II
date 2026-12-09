@@ -109,6 +109,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Fix:** Bound retries to transient sharing errors; propagate permanent errors and cancellation rather than returning null or apparent success.
 **Startup:** Config reads and writes; also updates. Missing-file OpenFile remained running at the two-second probe limit and was terminated by the harness. The other paths are source-confirmed.
 
+**Resolution (Phase 1.4):** Open/move helpers now retry only sharing/lock conflicts with a one-second retry budget; permanent errors and cancellation propagate. The final missing-file probe returns `FileNotFoundException` in 2.45 ms. Native Windows source-lock timeout/release/cancel and file-preservation tests passed. See [contract and reproduction](tools/performance/README.md#phase-14-bounded-io-and-fail-fast-json).
+
 ### High
 
 #### F03. Malformed configs incur six useless backoffs (2 readers)
@@ -116,6 +118,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Files:** source/Reloaded.Mod.Loader.IO/Config/IConfig.cs:53, source/Reloaded.Mod.Loader.IO/Config/IConfig.cs:102, source/Reloaded.Mod.Loader.IO/ConfigReader.cs:52.
 **Fix:** Fail fast on JSON/schema errors, retry bounded transient IO only, and surface the offending path; propagate cancellation through scan/read.
 **Startup:** Loader and launcher scans. Measured at approximately 2.03 seconds for one scan and 4.06 seconds for two across the tested sizes.
+
+**Resolution (Phase 1.4):** Both readers parse once, reject a null config with a path-bearing `JsonException`, preserve generated/reflection serialization and sanitization, and propagate cancellation through discovery/read. Tolerant discovery reports skipped paths to diagnostics, the launcher error UI and loader logging. Final malformed-scan medians are 20.4–25.5 ms (one scan) and 28.0–34.7 ms (two); rendered error dialogs were not tested. See [sanitized evidence](tools/performance/baseline-bounded-io.json).
 
 #### F04. Runtime installation can crash on the updater's null callbacks
 **Impact:** OnApplySelfUpdate supplies null progress/status callbacks; the installer calls them directly, and it does not await its download producer or check installer exit codes.
@@ -737,6 +741,65 @@ boundary, in-flight dependency discovery and x86 execution remain outside this f
 Source/binary hashes, per-case outcomes and baseline rows are in the
 [sanitized results](tools/performance/baseline-runtime-install.json).
 
+## Phase 1.4 bounded IO and fail-fast JSON validation
+
+`codex/fix-bounded-config-io` completes F02/F03. Sharing/lock failures get bounded,
+cancellable retries; missing/access/other permanent errors fail immediately. JSON
+is parsed once, and discovery retains valid configs while reporting each skipped
+path/error. Cancellation throws instead of returning a partial config list, null
+stream or apparent move success. Existing method signatures remain available with
+additive cancellation overloads. Recursive Unix directory calls now retain the
+requested recursion policy. Shipping target frameworks, packages and config schemas
+are unchanged.
+
+Writes preserve the existing same-directory temporary-file/rename sequence, clean
+up owned temporary files on failure and propagate cancellation. `CreateNew` and an
+ownership flag prevent cleanup from deleting a colliding file this call did not
+create. Native Windows tests verify source sharing retries, cancellation/release,
+timeout, and original-file preservation. Replacing an open destination returned
+access denied in the tested Windows cases and correctly fails immediately. The
+initial Windows suite had four incorrect retry expectations and one path-separator
+comparison failure per target; those test expectations were corrected, not counted
+as passing. A test-host System.Text.Json version mismatch for the legacy target was
+also corrected without changing shipping dependencies.
+
+The final isolated suite passed **35 portable cases per IO target on Linux**, with
+four Windows-only theories explicitly skipped, and **43/43 cases per target on
+native Windows**, with no skips. Both `net7.0` and `net5.0` compiled IO branches ran
+on the host's .NET 10.0.14 and private Windows .NET 9.0.23 respectively; old runtime
+versions themselves were not tested. These cases include malformed/type/null JSON,
+one converter invocation on failure, generated/reflection round trips, sanitization,
+missing/default/denied files, bounded sharing waits, cancellation during discovery
+and serialization, diagnostic observer isolation, and temporary/original-file
+preservation. Windows left zero owned processes or test directories and removed its
+scratch tree. Linux left zero owned test roots. Loader x64/x86 and launcher x64
+Release builds succeeded with existing warnings.
+
+The final Linux baseline passed **45 cases × five samples = 225 measurements**.
+Before values below come from the preceding F04 rerun on the same host/runtime and
+fixture method; its IO parser/retry code was unchanged. Each malformed fixture has
+one extra invalid config. The result demonstrates removal of blind backoffs, not a
+full-game startup speedup. VM/build work overlapped parts of this rerun; do not
+attribute unrelated small timing differences to this change.
+
+| Mods | One scan before / after (median ms) | Two scans before / after (median ms) |
+|---:|---:|---:|
+| 50 | 2029.1 / 23.4 | 4053.1 / 28.0 |
+| 200 | 2031.1 / 20.4 | 4059.2 / 28.4 |
+| 500 | 2035.6 / 25.5 | 4070.1 / 34.7 |
+
+The missing-open probe previously exceeded two seconds; it now records the expected
+`FileNotFoundException` in **2.45 ms**. F04's empty/null-callback installer probe still
+passes. [Sanitized results](tools/performance/baseline-bounded-io.json) include hashes,
+per-case outcomes, cleanup, ranges, all baseline rows and corrected failure history.
+[Reproduction and contract](tools/performance/README.md#phase-14-bounded-io-and-fail-fast-json)
+describe intentional behavior changes and limits. In particular, the retry budget
+cannot interrupt a single hung OS filesystem call, cleanup is best effort, and
+cancellation cannot undo a committed rename. macOS, network filesystems, new
+crash-durability guarantees and rendered launcher-error dialogs were not tested.
+The diagnostic delivery is tested; UI/logger subscriptions were build-checked.
+The earlier broader combined watcher/loopback regression failures remain unresolved.
+
 ## Revised Phase 1 order
 
 Keep a separate branch per item. This is the Phase 1 severity/frequency order informed by the Linux and Windows baselines.
@@ -745,7 +808,7 @@ Keep a separate branch per item. This is the Phase 1 severity/frequency order in
 |---:|---|---|
 | 1 | 1.1 readiness/cancel/failure + mapping ownership — completed | Corrected final 12-case native matrix and 15 new unit cases passed; broader regression failures and real DRM coverage limits remain recorded above. |
 | 2 | Narrow updater reliability item (F04) — completed | Final 28/28 isolated cases passed on Linux and Windows with controlled downloads and harmless owned installers. |
-| 3 | 1.4 bounded IO and fail-fast JSON | Measured multi-second stalls; test missing/denied/sharing/malformed/cancel and preserve atomic writes. |
+| 3 | 1.4 bounded IO and fail-fast JSON — completed | Both shipping IO targets: Linux 35 portable cases each, Windows 43/43 each; 225 baseline samples passed. Malformed-file backoffs removed; cancellation and original-file preservation verified. |
 | 4 | 1.7 config snapshots, refresh batching and UI ownership | Measured metadata event storms plus synchronous UI source path; count scans, notifications and view-model rebuilds. |
 | 5 | 1.3 export/ALC/type discovery | Real managed fixtures now exercise this path; repeated export assembly loads are observed. Profile/match the shipping R2R build before redesigning type sharing. |
 | 6 | 1.5 dependency graph reuse | Measured 45.5 MB at N=500; preserve dependency ordering, cycles, missing IDs and duplicate-ID behavior. |
@@ -794,8 +857,8 @@ Not run / remaining measurements:
 
 Phase 1.1's ready/failure/cancel/exit contract and mapping ownership are implemented
 and validated as described above. Keep the noted regression failures and real DRM
-coverage limitation visible. F04 is also implemented and validated above. Next use
-a separate branch for 1.4 bounded IO and fail-fast JSON (F02/F03).
+coverage limitation visible. F04 and Phase 1.4 are also implemented and validated above. Next use
+a separate branch for 1.7 config snapshots, refresh batching and UI ownership.
 The default Wine prefix was not used or changed.
 
 Claude's latest execution-order section is authoritative for subsequent work: finish Phase 0, then
@@ -807,8 +870,8 @@ plan's upstream issue/PR references before each fix and avoid duplicating existi
 
 | Severity | Count | Top issue |
 |---|---:|---|
-| Critical (original assessment) | 2 | F01 addressed in Phase 1.1; unbounded file retries remain |
-| High (original assessment) | 9 | F04 addressed; refresh rebuild storm and repeated loader/startup work remain |
+| Critical (original assessment) | 2 | F01 addressed in Phase 1.1; F02 addressed in Phase 1.4 |
+| High (original assessment) | 9 | F03/F04 addressed; refresh rebuild storm and repeated loader/startup work remain |
 | Medium | 10 | Conditional source findings; F21 remains an external-matcher follow-up candidate |
 | Low | 1 | Deployment/rendering hypotheses |
 

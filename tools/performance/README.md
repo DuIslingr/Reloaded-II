@@ -391,3 +391,86 @@ Use a short guest scratch prefix: the first attempt stopped before tests because
 legacy `Expand-Archive` exceeded its path limit with a longer prefix.
 Rebuild `Reloaded.Mod.Performance` and rerun `run.py` as above for the baseline
 probe; the pre-fix null probe is retained in `baseline-linux.json`.
+
+## Phase 1.4 bounded IO and fail-fast JSON
+
+[baseline-bounded-io.json](baseline-bounded-io.json) records the final Linux and
+WinBoat results for both shipping IO targets (`net7.0` and `net5.0`), hashes,
+corrected harness failures, and the 225-sample baseline rerun. The test host runs
+on .NET 10.0.14 on Linux (explicit major roll-forward) and private .NET 9.0.23 on
+Windows. This tests both compiled serialization branches, not those old runtimes.
+No shipping framework/package versions or config schemas changed.
+
+`IOEx.OpenFile[Async]` and `MoveFile[Async]` retry only sharing/lock conflicts.
+The budget is one second per call, with 16/32/64/128 ms waits capped by the
+remaining budget. Windows HRESULTs `0x80070020`/`0x80070021` identify the allowed
+conflicts; Unix `FileShare.None` exposes Linux errno 11 or macOS errno 35.
+See [Microsoft's IO error guidance](https://learn.microsoft.com/en-us/dotnet/standard/io/handling-io-errors)
+and the [runtime's Unix file-open implementation](https://github.com/dotnet/runtime/blob/main/src/libraries/System.Private.CoreLib/src/Microsoft/Win32/SafeHandles/SafeFileHandle.Unix.cs).
+The raw Unix codes are recognized only on their respective OS. macOS was not tested.
+This bounds retries; it cannot interrupt an individual OS call on a hung network
+filesystem. Cancellation is checked before attempts and interrupts retry waits.
+Cancellation throws, rather than returning a null stream or apparent move success.
+
+Missing files/directories, access denied, invalid paths, existing-file creation
+errors and other permanent errors propagate immediately. The single-attempt
+`TryOpenOrCreateFileStream`/`TryMoveFile` return null/false only for sharing/lock
+conflicts; permanent errors and cancellation propagate. `CheckFileAccess` keeps
+its boolean result for expected IO/access failures. In native Windows tests, an
+open destination's replacement returned access denied, so it fails immediately.
+Locked-source moves exercised actual retry, timeout, cancellation and release.
+
+Config readers deserialize once. Invalid JSON, incompatible JSON types and a null
+document throw `JsonException` with the file path and original exception; no blind
+parse backoffs remain. Generated and reflection serialization and sanitization
+remain supported. `FromPath[Async]OrDefault` supplies a sanitized default only for
+missing files/directories; access errors propagate. Additive cancellation overloads
+preserve existing binary signatures. Config discovery checks cancellation during
+directory traversal and file reads and throws instead of returning a partial list.
+Recursive calls now also retain the requested `recurseOnFound` policy on Unix.
+
+Tolerant discovery still skips an unreadable config while keeping valid configs.
+`ConfigReadDiagnostics.ReadFailed` supplies its path/error on the reading thread,
+and observer failures cannot discard valid results. The loader entry point routes
+these diagnostics to its logger; the launcher posts them to its existing error UI,
+once per path per launcher session. Those UI/logging subscriptions were build-checked;
+the final suite tests diagnostic delivery and observer isolation, not rendered dialogs.
+Unexpected programmer exceptions are no longer silently swallowed by `TryReadConfiguration`.
+
+Writes retain a closed temporary file in the destination directory followed by an
+overwriting move. There is no delete/copy replacement sequence. `CreateNew` avoids
+overwriting a colliding temp name; cleanup only attempts deletion after this call
+created the file. Failure/cancellation cleans up best effort and propagates. Tests
+verify original-file preservation on serialization failure, denied replacement,
+move cancellation, and cancellation after temporary-file creation. Cancellation
+cannot undo a rename already committed by the OS. This is not a new crash-durability,
+cross-volume atomicity, ACL preservation or network-filesystem guarantee; see
+[File.Move semantics](https://learn.microsoft.com/en-us/dotnet/api/system.io.file.move).
+
+The final suite passed 35 portable cases per target on Linux (four Windows-only
+theories explicitly skipped), and 43/43 per target on Windows with no skips.
+Both guest suites used local owned NTFS scratch and left no owned processes/test
+directories; the entire scratch tree was removed. Existing combined watcher/loopback
+regression failures from [READINESS.md](READINESS.md) remain separate unresolved work.
+
+To reproduce from the repository root, build/test and stage each target separately:
+
+```sh
+for io_variant in net7 net5; do
+  systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G env DOTNET_ROLL_FORWARD=Major dotnet test source/Reloaded.Mod.Loader.IO.Tests/Reloaded.Mod.Loader.IO.Tests.csproj -c Release -p:GeneratePackageOnBuild=false -p:IOTestTargetFramework="${io_variant}.0" --logger "trx;LogFileName=linux-${io_variant}.trx" --results-directory artifacts/performance/bounded-io
+  mkdir -p "artifacts/performance/bounded-io/tests-${io_variant}"
+  cp -a source/Reloaded.Mod.Loader.IO.Tests/bin/Release/net9.0/. "artifacts/performance/bounded-io/tests-${io_variant}/"
+done
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/prepare-bounded-io-tests.py --completion windows-tests-new.json
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G python3 tools/performance/winboat.py --share artifacts/performance/bounded-io --script run-windows-bounded-io.ps1 --completion windows-tests-new.json --timeout 450
+```
+
+The legacy test-host variant explicitly references the shipping net5 library's
+existing System.Text.Json 10.0.0 dependency. The bundle reuses the private Windows
+runtime/TestPlatform staged for earlier tests; no global runtime is installed.
+Use an unused completion filename. Guest VSTest has a 180-second bound per target.
+Rebuild the baseline harness and run `run.py` using the initial commands above.
+Its missing-open probe now records expected `FileNotFoundException` normally;
+the pre-fix DLL still exceeds the driver's two-second bound. The original baselines
+remain untouched. After the fix, malformed scans no longer pay the six backoff waits;
+the baseline is not a full game-startup or filesystem-throughput benchmark.
