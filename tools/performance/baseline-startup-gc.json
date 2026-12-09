@@ -1,0 +1,835 @@
+{
+  "scope": "Matched current-source owned P3R/Femc loader startup GC comparison; three fresh game processes per policy, balanced order after one excluded warmup",
+  "order": [
+    "legacy02",
+    "normal01",
+    "normal02",
+    "legacy03",
+    "legacy04",
+    "normal03"
+  ],
+  "groups": {
+    "legacy": {
+      "rows": [
+        {
+          "trial": "gc-current-legacy-02",
+          "gcRegion": {
+            "kind": "span",
+            "name": "Post-signal GC region",
+            "owner": null,
+            "startedMs": 4432.2597,
+            "elapsedMs": 48.7367,
+            "allocatedBytes": 0,
+            "heapBeforeBytes": 60042720,
+            "heapAfterBytes": 45356576,
+            "gen0": 3,
+            "gen1": 2,
+            "gen2": 2,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "initializeSpan": {
+            "kind": "span",
+            "name": "Initialize total",
+            "owner": null,
+            "startedMs": 0.2219,
+            "elapsedMs": 4480.8461,
+            "allocatedBytes": 154504776,
+            "heapBeforeBytes": 85976,
+            "heapAfterBytes": 45364800,
+            "gen0": 10,
+            "gen1": 9,
+            "gen2": 7,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "points": [
+            {
+              "kind": "point",
+              "name": "Initialize entered",
+              "atMs": 0.2032,
+              "allocatedBytes": 85832,
+              "heapBytes": 85976,
+              "gen0": 0,
+              "gen1": 0,
+              "gen2": 0
+            },
+            {
+              "kind": "point",
+              "name": "Initialized signal set",
+              "atMs": 4432.2525,
+              "allocatedBytes": 154590608,
+              "heapBytes": 60042720,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Initialize work complete",
+              "atMs": 4481.0664,
+              "allocatedBytes": 154590608,
+              "heapBytes": 45364800,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 1s",
+              "atMs": 5494.3508,
+              "allocatedBytes": 154823856,
+              "heapBytes": 45670672,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 5s",
+              "atMs": 9494.8591,
+              "allocatedBytes": 154934840,
+              "heapBytes": 45782136,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 15s",
+              "atMs": 19495.842,
+              "allocatedBytes": 155121784,
+              "heapBytes": 45970088,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 30s",
+              "atMs": 34496.9564,
+              "allocatedBytes": 155424440,
+              "heapBytes": 46274280,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Observation complete",
+              "atMs": 34496.9613,
+              "allocatedBytes": 155424440,
+              "heapBytes": 46274280,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            }
+          ],
+          "gameProcessLastSamples": [
+            {
+              "cpuSeconds": 11.59,
+              "rssBytes": 726921216,
+              "io": {
+                "rchar": 571134272,
+                "wchar": 34855404,
+                "syscr": 321082,
+                "syscw": 219587,
+                "read_bytes": 250015744,
+                "write_bytes": 2621440,
+                "cancelled_write_bytes": 0
+              }
+            }
+          ],
+          "loaderSha256": "7cbebe898bdf1a1108fce0413bc42f20d5fe7dc6688404f0b130f438b3bfeb13"
+        },
+        {
+          "trial": "gc-current-legacy-03",
+          "gcRegion": {
+            "kind": "span",
+            "name": "Post-signal GC region",
+            "owner": null,
+            "startedMs": 4309.2402,
+            "elapsedMs": 43.4586,
+            "allocatedBytes": 0,
+            "heapBeforeBytes": 59774264,
+            "heapAfterBytes": 45037472,
+            "gen0": 3,
+            "gen1": 2,
+            "gen2": 2,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "initializeSpan": {
+            "kind": "span",
+            "name": "Initialize total",
+            "owner": null,
+            "startedMs": 0.2164,
+            "elapsedMs": 4352.5281,
+            "allocatedBytes": 154450928,
+            "heapBeforeBytes": 85976,
+            "heapAfterBytes": 45045696,
+            "gen0": 10,
+            "gen1": 9,
+            "gen2": 7,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "points": [
+            {
+              "kind": "point",
+              "name": "Initialize entered",
+              "atMs": 0.1965,
+              "allocatedBytes": 85832,
+              "heapBytes": 85976,
+              "gen0": 0,
+              "gen1": 0,
+              "gen2": 0
+            },
+            {
+              "kind": "point",
+              "name": "Initialized signal set",
+              "atMs": 4309.2321,
+              "allocatedBytes": 154536760,
+              "heapBytes": 59774264,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Initialize work complete",
+              "atMs": 4352.7431,
+              "allocatedBytes": 154536760,
+              "heapBytes": 45045696,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 1s",
+              "atMs": 5366.3679,
+              "allocatedBytes": 154776968,
+              "heapBytes": 45351568,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 5s",
+              "atMs": 9368.0031,
+              "allocatedBytes": 154887632,
+              "heapBytes": 45462712,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 15s",
+              "atMs": 19369.881,
+              "allocatedBytes": 155074576,
+              "heapBytes": 45650664,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 30s",
+              "atMs": 34371.1751,
+              "allocatedBytes": 155377232,
+              "heapBytes": 45954856,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Observation complete",
+              "atMs": 34371.1808,
+              "allocatedBytes": 155377232,
+              "heapBytes": 45954856,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            }
+          ],
+          "gameProcessLastSamples": [
+            {
+              "cpuSeconds": 11.49,
+              "rssBytes": 717131776,
+              "io": {
+                "rchar": 571159532,
+                "wchar": 34909881,
+                "syscr": 321513,
+                "syscw": 220018,
+                "read_bytes": 209969152,
+                "write_bytes": 2629632,
+                "cancelled_write_bytes": 0
+              }
+            }
+          ],
+          "loaderSha256": "7cbebe898bdf1a1108fce0413bc42f20d5fe7dc6688404f0b130f438b3bfeb13"
+        },
+        {
+          "trial": "gc-current-legacy-04",
+          "gcRegion": {
+            "kind": "span",
+            "name": "Post-signal GC region",
+            "owner": null,
+            "startedMs": 4253.6563,
+            "elapsedMs": 40.6279,
+            "allocatedBytes": 0,
+            "heapBeforeBytes": 60030520,
+            "heapAfterBytes": 45241112,
+            "gen0": 3,
+            "gen1": 2,
+            "gen2": 2,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "initializeSpan": {
+            "kind": "span",
+            "name": "Initialize total",
+            "owner": null,
+            "startedMs": 0.2042,
+            "elapsedMs": 4294.1461,
+            "allocatedBytes": 153978944,
+            "heapBeforeBytes": 85976,
+            "heapAfterBytes": 45249336,
+            "gen0": 10,
+            "gen1": 9,
+            "gen2": 7,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "points": [
+            {
+              "kind": "point",
+              "name": "Initialize entered",
+              "atMs": 0.1845,
+              "allocatedBytes": 85832,
+              "heapBytes": 85976,
+              "gen0": 0,
+              "gen1": 0,
+              "gen2": 0
+            },
+            {
+              "kind": "point",
+              "name": "Initialized signal set",
+              "atMs": 4253.6481,
+              "allocatedBytes": 154064776,
+              "heapBytes": 60030520,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Initialize work complete",
+              "atMs": 4294.3488,
+              "allocatedBytes": 154064776,
+              "heapBytes": 45249336,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 1s",
+              "atMs": 5306.6415,
+              "allocatedBytes": 154300592,
+              "heapBytes": 45555208,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 5s",
+              "atMs": 9308.9671,
+              "allocatedBytes": 154411256,
+              "heapBytes": 45666352,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 15s",
+              "atMs": 19309.7912,
+              "allocatedBytes": 154598200,
+              "heapBytes": 45854304,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 30s",
+              "atMs": 34336.0921,
+              "allocatedBytes": 154900920,
+              "heapBytes": 46166696,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            },
+            {
+              "kind": "point",
+              "name": "Observation complete",
+              "atMs": 34336.098,
+              "allocatedBytes": 154900920,
+              "heapBytes": 46166696,
+              "gen0": 10,
+              "gen1": 9,
+              "gen2": 7
+            }
+          ],
+          "gameProcessLastSamples": [
+            {
+              "cpuSeconds": 11.49,
+              "rssBytes": 720646144,
+              "io": {
+                "rchar": 571119828,
+                "wchar": 34817838,
+                "syscr": 320623,
+                "syscw": 219077,
+                "read_bytes": 181379072,
+                "write_bytes": 2629632,
+                "cancelled_write_bytes": 0
+              }
+            }
+          ],
+          "loaderSha256": "7cbebe898bdf1a1108fce0413bc42f20d5fe7dc6688404f0b130f438b3bfeb13"
+        }
+      ],
+      "medianPostSignalMs": 43.4586,
+      "medianHeap30Bytes": 46166696,
+      "heap30RangeBytes": [
+        45954856,
+        46274280
+      ]
+    },
+    "normal": {
+      "rows": [
+        {
+          "trial": "gc-current-normal-01",
+          "gcRegion": {
+            "kind": "span",
+            "name": "Post-signal GC region",
+            "owner": null,
+            "startedMs": 4126.4665,
+            "elapsedMs": 0.0354,
+            "allocatedBytes": 0,
+            "heapBeforeBytes": 59650528,
+            "heapAfterBytes": 59650528,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "initializeSpan": {
+            "kind": "span",
+            "name": "Initialize total",
+            "owner": null,
+            "startedMs": 0.2225,
+            "elapsedMs": 4126.2855,
+            "allocatedBytes": 154053768,
+            "heapBeforeBytes": 85976,
+            "heapAfterBytes": 59650528,
+            "gen0": 7,
+            "gen1": 7,
+            "gen2": 5,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "points": [
+            {
+              "kind": "point",
+              "name": "Initialize entered",
+              "atMs": 0.2032,
+              "allocatedBytes": 85832,
+              "heapBytes": 85976,
+              "gen0": 0,
+              "gen1": 0,
+              "gen2": 0
+            },
+            {
+              "kind": "point",
+              "name": "Initialized signal set",
+              "atMs": 4126.4596,
+              "allocatedBytes": 154139600,
+              "heapBytes": 59650528,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Initialize work complete",
+              "atMs": 4126.5071,
+              "allocatedBytes": 154139600,
+              "heapBytes": 59650528,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 1s",
+              "atMs": 5140.3934,
+              "allocatedBytes": 154436280,
+              "heapBytes": 59950016,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 5s",
+              "atMs": 9142.439,
+              "allocatedBytes": 154603952,
+              "heapBytes": 60118096,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 15s",
+              "atMs": 19143.1857,
+              "allocatedBytes": 154815304,
+              "heapBytes": 60330528,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 30s",
+              "atMs": 34144.4962,
+              "allocatedBytes": 155072456,
+              "heapBytes": 60634704,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Observation complete",
+              "atMs": 34144.5023,
+              "allocatedBytes": 155072456,
+              "heapBytes": 60634704,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            }
+          ],
+          "gameProcessLastSamples": [
+            {
+              "cpuSeconds": 11.48,
+              "rssBytes": 746672128,
+              "io": {
+                "rchar": 571184729,
+                "wchar": 34927066,
+                "syscr": 321674,
+                "syscw": 220127,
+                "read_bytes": 152797184,
+                "write_bytes": 2621440,
+                "cancelled_write_bytes": 0
+              }
+            }
+          ],
+          "loaderSha256": "0a23db0972d5fb9dc1e892cadc052603850cc2623237deab8a3cf1f50acb0bac"
+        },
+        {
+          "trial": "gc-current-normal-02",
+          "gcRegion": {
+            "kind": "span",
+            "name": "Post-signal GC region",
+            "owner": null,
+            "startedMs": 4286.3189,
+            "elapsedMs": 0.0523,
+            "allocatedBytes": 0,
+            "heapBeforeBytes": 59892984,
+            "heapAfterBytes": 59892984,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "initializeSpan": {
+            "kind": "span",
+            "name": "Initialize total",
+            "owner": null,
+            "startedMs": 0.2107,
+            "elapsedMs": 4286.1676,
+            "allocatedBytes": 154201200,
+            "heapBeforeBytes": 85976,
+            "heapAfterBytes": 59892984,
+            "gen0": 7,
+            "gen1": 7,
+            "gen2": 5,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "points": [
+            {
+              "kind": "point",
+              "name": "Initialize entered",
+              "atMs": 0.1905,
+              "allocatedBytes": 85832,
+              "heapBytes": 85976,
+              "gen0": 0,
+              "gen1": 0,
+              "gen2": 0
+            },
+            {
+              "kind": "point",
+              "name": "Initialized signal set",
+              "atMs": 4286.3103,
+              "allocatedBytes": 154287032,
+              "heapBytes": 59892984,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Initialize work complete",
+              "atMs": 4286.3774,
+              "allocatedBytes": 154287032,
+              "heapBytes": 59892984,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 1s",
+              "atMs": 5299.8677,
+              "allocatedBytes": 154583408,
+              "heapBytes": 60192720,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 5s",
+              "atMs": 9301.3247,
+              "allocatedBytes": 154694064,
+              "heapBytes": 60303856,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 15s",
+              "atMs": 19303.0108,
+              "allocatedBytes": 154881000,
+              "heapBytes": 60491800,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 30s",
+              "atMs": 34304.6033,
+              "allocatedBytes": 155119192,
+              "heapBytes": 60795984,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Observation complete",
+              "atMs": 34304.6088,
+              "allocatedBytes": 155119192,
+              "heapBytes": 60795984,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            }
+          ],
+          "gameProcessLastSamples": [
+            {
+              "cpuSeconds": 11.52,
+              "rssBytes": 760569856,
+              "io": {
+                "rchar": 571141024,
+                "wchar": 34851232,
+                "syscr": 320999,
+                "syscw": 219462,
+                "read_bytes": 206106624,
+                "write_bytes": 2621440,
+                "cancelled_write_bytes": 0
+              }
+            }
+          ],
+          "loaderSha256": "0a23db0972d5fb9dc1e892cadc052603850cc2623237deab8a3cf1f50acb0bac"
+        },
+        {
+          "trial": "gc-current-normal-03",
+          "gcRegion": {
+            "kind": "span",
+            "name": "Post-signal GC region",
+            "owner": null,
+            "startedMs": 4307.9854,
+            "elapsedMs": 0.0392,
+            "allocatedBytes": 0,
+            "heapBeforeBytes": 60290424,
+            "heapAfterBytes": 60290424,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "initializeSpan": {
+            "kind": "span",
+            "name": "Initialize total",
+            "owner": null,
+            "startedMs": 0.2093,
+            "elapsedMs": 4307.8221,
+            "allocatedBytes": 154775032,
+            "heapBeforeBytes": 85976,
+            "heapAfterBytes": 60290424,
+            "gen0": 7,
+            "gen1": 7,
+            "gen2": 5,
+            "startThread": 2,
+            "endThread": 2
+          },
+          "points": [
+            {
+              "kind": "point",
+              "name": "Initialize entered",
+              "atMs": 0.1892,
+              "allocatedBytes": 85832,
+              "heapBytes": 85976,
+              "gen0": 0,
+              "gen1": 0,
+              "gen2": 0
+            },
+            {
+              "kind": "point",
+              "name": "Initialized signal set",
+              "atMs": 4307.9766,
+              "allocatedBytes": 154860864,
+              "heapBytes": 60290424,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Initialize work complete",
+              "atMs": 4308.0304,
+              "allocatedBytes": 154860864,
+              "heapBytes": 60290424,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 1s",
+              "atMs": 5321.4284,
+              "allocatedBytes": 155157984,
+              "heapBytes": 60590904,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 5s",
+              "atMs": 9321.8337,
+              "allocatedBytes": 155268640,
+              "heapBytes": 60702040,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 15s",
+              "atMs": 19323.5122,
+              "allocatedBytes": 155455576,
+              "heapBytes": 60889984,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Post-startup 30s",
+              "atMs": 34324.0236,
+              "allocatedBytes": 155705840,
+              "heapBytes": 61194168,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            },
+            {
+              "kind": "point",
+              "name": "Observation complete",
+              "atMs": 34324.0298,
+              "allocatedBytes": 155705840,
+              "heapBytes": 61194168,
+              "gen0": 7,
+              "gen1": 7,
+              "gen2": 5
+            }
+          ],
+          "gameProcessLastSamples": [
+            {
+              "cpuSeconds": 11.53,
+              "rssBytes": 760913920,
+              "io": {
+                "rchar": 571214241,
+                "wchar": 34957426,
+                "syscr": 322139,
+                "syscw": 220601,
+                "read_bytes": 205799424,
+                "write_bytes": 2621440,
+                "cancelled_write_bytes": 0
+              }
+            }
+          ],
+          "loaderSha256": "0a23db0972d5fb9dc1e892cadc052603850cc2623237deab8a3cf1f50acb0bac"
+        }
+      ],
+      "medianPostSignalMs": 0.0392,
+      "medianHeap30Bytes": 60795984,
+      "heap30RangeBytes": [
+        60634704,
+        61194168
+      ]
+    }
+  },
+  "managedHeap30IncreaseBytes": 14629288,
+  "decision": "Remove fabricated maximum memory pressure and forced startup compaction; let the runtime choose collections. Existing unload collections remain unchanged.",
+  "limits": [
+    "Post-signal region timing is the supported latency claim; overall initialization varies and is not attributed solely to GC.",
+    "Normal collection retains roughly14.6MB more managed heap through30seconds; no startup memory reduction claimed.",
+    "Whole-game CPU/RSS include game, graphics, mods and Proton. No gameplay FPS or first-frame claim.",
+    "Initial legacy warmup excluded; no concurrent builds/native tests during the six comparison trials.",
+    "Initial diagnostic publish with Platform=x64 recursively requested x86 for win-x64 and failed; both final arms used AnyCPU/PlatformTarget=x64 with identical R2R/Robust-trim settings.",
+    "A duplicate request to start an already-created trial was refused; the original trial completed and is included once."
+  ],
+  "nativeLoaderRegressionPassed": 81,
+  "unchangedCompatibilityDecisions": [
+    "Unload GC retained.",
+    "WindowsDesktop runtime reference retained because WinForms/WPF mods/configurators depend on the shared framework.",
+    "ShowConsole=false already returns before ConsoleAllocator.Alloc; Wine allocator behavior applies only when console is enabled. Existing default/logging contracts retained."
+  ]
+}
