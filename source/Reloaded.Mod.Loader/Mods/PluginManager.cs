@@ -227,24 +227,30 @@ public class PluginManager : IDisposable
             // Find exports in assemblies that were just loaded into the shared context.
             // If we use the ones from the other mods' ALCs, the other ALC will stay loaded
             // because we are still holding a reference to the exports.
-            var assemblyToTypes = new Dictionary<Assembly, Type[]>();
-            foreach (var asm in assemblies)
-            {
-                if (!assemblyToTypes.ContainsKey(asm)) 
-                    assemblyToTypes[asm] = asm.GetTypes();
-            }
-
+            var requiresReload = false;
             for (int x = 0; x < assemblies.Length; x++)
             {
-                var target        = typesList[x];
-                var assemblyTypes = assemblyToTypes[assemblies[x]];
-                exports[x]        = assemblyTypes.First(y => y.FullName == target.FullName);
+                var target = typesList[x];
+                exports[x] = assemblies[x].GetType(target.FullName!, throwOnError: true)!;
+                requiresReload |= exports[x] != target;
             }
-            
+
             config.HasExports = true;
             _modIdToExports[config.ModId] = exports;
-            loadContext.Dispose();
-            loadContext = LoadModPlugin(mod, dllPath, false, out entryPointType, out _);
+            // If every export already has its shared identity, the first context is valid.
+            // Otherwise keep the two-stage load: retaining its private API types would pin
+            // a collectible provider through consumers and break cross-mod type identity.
+            if (requiresReload)
+            {
+                loadContext.Dispose();
+                loadContext = LoadModPlugin(mod, dllPath, false, out entryPointType, out _);
+            }
+            else
+            {
+                // The old entrypoint-only second pass chose the first concrete match.
+                entryPointType = loadContext.GetDefaultAssemblyTypes()
+                    .FirstOrDefault(type => !type.IsAbstract && typeof(IModV1).IsAssignableFrom(type));
+            }
         }
         else
         {
@@ -270,8 +276,7 @@ public class PluginManager : IDisposable
             var loadContext = LoadContext.BuildModLoadContext(dllPath,
                 config.HasExports.GetValueOrDefault(true) | config.CanUnload.GetValueOrDefault(false),
                 GetExportsForModConfig(mod.Config), _sharedContext.Context);
-            var defaultAssembly = loadContext.LoadDefaultAssembly();
-            var types = defaultAssembly.GetTypes();
+            var types = loadContext.GetDefaultAssemblyTypes();
 
             // Find entry point and exports.
             entryPointType = null;

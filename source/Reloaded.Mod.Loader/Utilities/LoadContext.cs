@@ -2,6 +2,10 @@ namespace Reloaded.Mod.Loader.Utilities;
 
 public class LoadContext : IDisposable
 {
+    private readonly object _typeGate = new();
+    private Type[] _defaultTypes;
+    private bool _disposed;
+
     /// <summary>
     /// The context itself.
     /// </summary>
@@ -21,6 +25,12 @@ public class LoadContext : IDisposable
     /// <inheritdoc />
     public void Dispose()
     {
+        lock (_typeGate)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            _defaultTypes = null;
+        }
         if (Context.IsCollectible)
             Context.Unload();
     }
@@ -29,6 +39,16 @@ public class LoadContext : IDisposable
     /// Loads the default assembly assigned to this <see cref="AssemblyLoadContext"/>
     /// </summary>
     public Assembly LoadDefaultAssembly() => Context.LoadFromAssemblyPath(DefaultAssemblyPath);
+
+    // Keep reflection results with their owning context, never in a process-wide type cache.
+    internal Type[] GetDefaultAssemblyTypes()
+    {
+        lock (_typeGate)
+        {
+            if (_disposed) throw new ObjectDisposedException(nameof(LoadContext));
+            return _defaultTypes ??= LoadDefaultAssembly().GetTypes();
+        }
+    }
 
     /// <summary>
     /// Creates a new empty Shared <see cref="LoadContext"/> used for storing plugin shared interfaces.

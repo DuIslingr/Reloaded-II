@@ -75,4 +75,29 @@ public class LoaderApiTests : IDisposable
         // Weak reference in TestModB (Plugin from TestModA) should be invalid now.
         Assert.Throws<NullReferenceException>(() => testModB.UsePluginFromTestModA(0));
     }
+
+    [Fact]
+    public void RepeatedInterfaceDiscoveryCreatesFreshInstances()
+    {
+        var first = _loader.Manager.LoaderApi.MakeInterfaces<ITestModAPlugin>();
+        var second = _loader.Manager.LoaderApi.MakeInterfaces<ITestModAPlugin>();
+        Assert.NotEmpty(first);
+        Assert.Equal(first.Length, second.Length);
+        for (var i = 0; i < first.Length; i++)
+        {
+            Assert.True(first[i].TryGetTarget(out var a));
+            Assert.True(second[i].TryGetTarget(out var b));
+            Assert.NotSame(a, b);
+        }
+    }
+
+    [Fact]
+    public void RepeatedInterfaceDiscoveryDoesNotRetainUnloadedPlugins()
+    {
+        var first = _loader.Manager.LoaderApi.MakeInterfaces<ITestModAPlugin>();
+        var second = _loader.Manager.LoaderApi.MakeInterfaces<ITestModAPlugin>();
+        Assert.NotEmpty(first);
+        _loader.UnloadMod(_testEnvironmoent.TestModConfigA.ModId);
+        Assert.All(first.Concat(second), reference => Assert.False(reference.TryGetTarget(out _)));
+    }
 }

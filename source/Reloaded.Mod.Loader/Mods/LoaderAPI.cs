@@ -89,8 +89,7 @@ public class LoaderAPI : IModLoader
 
         foreach (var mod in modifications)
         {
-            var defaultAssembly = mod.Context?.LoadDefaultAssembly();
-            var entryPoints = defaultAssembly?.GetTypes().Where(t => typeof(T).IsAssignableFrom(t) && !t.IsAbstract);
+            var entryPoints = mod.Context?.GetDefaultAssemblyTypes().Where(t => typeof(T).IsAssignableFrom(t) && !t.IsAbstract);
             if (entryPoints == null) 
                 continue;
 
