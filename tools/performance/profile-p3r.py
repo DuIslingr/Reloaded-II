@@ -16,6 +16,7 @@ parser.add_argument('--root', type=pathlib.Path, required=True)
 parser.add_argument('--loader-directory', type=pathlib.Path, required=True)
 parser.add_argument('--trial', required=True)
 parser.add_argument('--mode', choices=['femc', 'essentials'], default='femc')
+parser.add_argument('--observe-startup-gc', action='store_true', help='Wait for the GC probe\'s bounded30-second observation, rather than stopping at initialization.')
 args = parser.parse_args()
 root = args.root.resolve()
 loader = args.loader_directory.resolve() / 'Reloaded.Mod.Loader.dll'
@@ -103,6 +104,9 @@ try:
                 success = any(e['name'] == 'Initialize work complete' for e in data['events'])
                 if not success:
                     raise RuntimeError('Trace did not complete loader initialization.')
+                if args.observe_startup_gc and not any(e['name'] == 'Observation complete' for e in data['events']):
+                    time.sleep(0.1)
+                    continue
                 # The ordinary logger flushes every 250 ms. Keep this delay
                 # outside the trace/resource window to retain its final lines.
                 time.sleep(1.2)
@@ -130,6 +134,7 @@ finally:
             'loaderSha256': hashlib.sha256(loader.read_bytes()).hexdigest(),
             'profileRunnerSha256': hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
             'pollIntervalSeconds': 0.1, 'samples': samples,
+            'observedStartupGc': args.observe_startup_gc,
             'postTraceLogFlushWaitSeconds': 1.2,
             'caveat': 'Whole game/scope counters include Proton, graphics and mod work; not loader-only resource usage.'
         }, indent=2) + '\n')
