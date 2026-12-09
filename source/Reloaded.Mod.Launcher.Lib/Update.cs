@@ -49,9 +49,10 @@ public static class Update
     /* Strings */
 
     /// <summary>
-    /// True if the user has an internet connection, else false.
+    /// Advisory switch for network operations. Starts optimistic: actual requests report their own failures.
+    /// Reading this property never starts a connectivity probe.
     /// </summary>
-    public static bool HasInternetConnection { get; set; } = CheckForInternetConnection();
+    public static bool HasInternetConnection { get; set; } = true;
         
     /// <summary>
     /// Checks if there are any updates for the mod loader.
@@ -347,10 +348,13 @@ public static class Update
     }
 
     /// <summary>
-    /// Checks if the user is connected to the internet using the same method Chromium OS does.
+    /// Explicit legacy synchronous check. Prefer the asynchronous overload on UI-bound paths.
     /// </summary>
     /// <returns></returns>
-    public static bool CheckForInternetConnection()
+    public static bool CheckForInternetConnection() => CheckForInternetConnectionAsync().GetAwaiter().GetResult();
+
+    /// <summary>Checks known endpoints in parallel with a shared three-second budget, without type-initialization IO.</summary>
+    public static async Task<bool> CheckForInternetConnectionAsync(CancellationToken token = default)
     {
         var urls = new List<string>()
         {
@@ -363,21 +367,8 @@ public static class Update
             "https://baidu.com" // In case of Firewall of People's Republic of China.
         };
 
-        foreach (var url in urls)
-        {
-            try
-            {
-                using var client = new WebClient();
-                using (client.OpenRead(url))
-                    return true;
-            }
-            catch
-            {
-                // ignored
-            }
-        }
-
-        return false;
+        using var client = new System.Net.Http.HttpClient();
+        return await ConnectivityProbe.CheckAsync(client, urls, TimeSpan.FromSeconds(3), token).ConfigureAwait(false);
     }
 
     // TODO: This is a temporary hack to get people unstuck.

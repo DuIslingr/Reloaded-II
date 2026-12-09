@@ -325,6 +325,11 @@ public static class Setup
     /// </summary>
     private static async Task CheckForUpdatesAsync()
     {
+        // This optional background task does not gate the splash or type initialization.
+        // Preserve quiet offline startup without caching a failed probe for the whole session.
+        if (!Update.HasInternetConnection || !await Update.CheckForInternetConnectionAsync().ConfigureAwait(false))
+            return;
+
         // The action below is destructive.
         // It may remove update metadata for missing dependencies.
         // Don't run this unless we have all the mods.
