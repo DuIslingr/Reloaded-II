@@ -1,0 +1,35 @@
+{
+  "change": "Shared safe deletion planning, all-game transitive dependency warnings, recycle/trash default, explicit permanent option, cleanup of every application enabled/sort list. Per-game extended selection, Delete key, context menu and detail button.",
+  "validation": {
+    "nativeDeletionPassed": 11,
+    "nativeRegressionDistinctPassed": 228,
+    "nativeLinuxOnlySkipped": 4,
+    "linuxTrashPassed": 4,
+    "standaloneX86UnicodeRecycleRestore": {
+      "architecture": "X86",
+      "unicodeRestored": true,
+      "size32": 30,
+      "size64": 56
+    },
+    "builds": "WPF and Windows tests passed; initial nonexistent async-refresh and missing namespace errors corrected."
+  },
+  "behavior": [
+    "Nested installed mods are listed and cleaned; parent folders move once. Mods root, outside paths and stale selections rejected.",
+    "Only folders actually gone contribute cleanup IDs. Shell cancellation stops the remaining batch; no automatic permanent fallback.",
+    "Application cleanup continues after an individual save error and reports its path; failed in-memory config mutation rolls back.",
+    "Frontend waits pending mod-list saves and blocks input without disabling controls; disabling the page had emptied the list after cancellation in Wine.",
+    "Shell ABI follows shellapi.h: x86 pack1 size30, x64 natural size56; UTF16 doubleNUL pinned source, pointer-width fields, abortion and status checked."
+  ],
+  "limits": [
+    "Wine trash is explicitly unavailable. Host-mapped Z folders could not enter Wine Recycle Bin; the experimental host-trash rename failed with access denied. User requested stopping this investigation because nativeLinux is planned. Experiments removed from shipping code.",
+    "Linux helper uses home trash on the same filesystem; unsupported/cross-device moves fail without erasing the source. Full platform integration belongs to the native frontend phase.",
+    "A disk/save failure after removal may leave references in the failing config; error reports the path, other apps still cleaned. There is no multi-file atomic transaction claim.",
+    "Native core and recovery tests passed; rendered Wine cancel/multiselection/warnings exercised, but successful Wine trash is not claimed.",
+    "The initial portable Linux test host lacked net9 and aborted; final4 tests passed with DOTNET_ROLL_FORWARD=Major."
+  ],
+  "interopSources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/shellapi/ns-shellapi-shfileopstructw",
+    "https://github.com/mingw-w64/mingw-w64/blob/master/mingw-w64-headers/include/shellapi.h"
+  ],
+  "sourceOriginalBackup": "Final integrity audit is recorded separately."
+}
