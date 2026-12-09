@@ -87,6 +87,12 @@ record = {'mode': args.mode, 'startedUnix': time.time(), 'startedMonotonic': tim
           'verboseHostTrace': False, 'protonLog': False,
           'protonVersion': (proton.parent / 'version').read_text().strip(),
           'runnerSha256': hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest()}
+record['diagnosticLoaderTrace'] = bool(env.get('RELOADED_PERF_LOADER_TRACE'))
+loader_path = config.get('LoaderPath64', '')
+if loader_path.lower().startswith('z:'):
+    host_loader_path = pathlib.Path(loader_path[2:].replace('\\', '/'))
+    if host_loader_path.is_file() and host_loader_path.resolve().is_relative_to(root):
+        record['loaderSha256'] = hashlib.sha256(host_loader_path.read_bytes()).hexdigest()
 femc_config = install / 'User/Mods/p3rpc.femc/Config.json'
 ue_config = install / 'User/Mods/Unreal.UE4SS.Reloaded/Config.json'
 record['modSettings'] = {

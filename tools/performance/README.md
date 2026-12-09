@@ -242,7 +242,8 @@ Extract existing loader timings without modifying the game or loader:
 python tools/performance/summarize-p3r.py --root /absolute/path/to/owned-root --trial existing-trial-name --output loader-summary.json
 ```
 
-The extractor matches one UTC log filename within 30 seconds of the trial launch,
+The extractor matches one UTC log filename within 30 seconds of the trial launch
+and before the next recorded launch,
 requires completed initialization and unique loaded mod IDs, and emits mod IDs,
 timers and a log hash without raw paths. It separates the Hooks preparation timer
 from the main loading region. The region's remaining time includes final mod
@@ -274,3 +275,47 @@ cannot silently override the test IL. The recorded PR test used Release IL and
 stable 2.7.0 assets; it did not deploy all source-repository assets. Copied saves,
 Steam metadata, raw logs/dumps and packages stay under ignored artifacts. Associate
 crashes by trial start time because copied prefixes can contain older reports.
+
+### Loader startup attribution
+
+`baseline-p3r-loader-profile.json` records five diagnostic startup captures with
+stage, callback, assembly-load and GC observations. The complete diagnostic
+publish and raw traces stay in ignored artifacts. Production source is unchanged.
+
+Prepare a new source snapshot, then publish its loader with the same trimming and
+ReadyToRun settings used for these captures:
+
+```sh
+python tools/performance/prepare-p3r-profile.py --destination /absolute/path/to/unused-build
+cd /absolute/path/to/unused-build
+systemd-run --user --scope -p MemoryMax=8G -p MemorySwapMax=2G dotnet publish source/Reloaded.Mod.Loader/Reloaded.Mod.Loader.csproj -c Release -r win-x64 --self-contained false -p:EnableWindowsTargeting=true -p:Platform=AnyCPU -p:PlatformTarget=x64 -p:GeneratePackageOnBuild=false -p:PublishReadyToRun=true -o publish
+```
+
+Copy that **complete publish** into an unused directory inside the owned game
+test root, such as `diagnostic-loader64`. Stop only an existing test scope using
+that prefix before starting a capture. From the original repository root:
+
+```sh
+python tools/performance/profile-p3r.py --root /absolute/path/to/owned-root --loader-directory /absolute/path/to/owned-root/diagnostic-loader64 --trial unused-profile-trial
+python tools/performance/summarize-p3r.py --root /absolute/path/to/owned-root --trial unused-profile-trial --output profile-summary.json
+```
+
+The driver refuses a prefix with live processes, temporarily selects the diagnostic
+loader in the owned profile, runs within the 8 GiB/2 GiB scope, captures until the
+completed trace appears, stops its own scope and restores the previous loader
+path in `finally`. It times out after 60 s. It does not restore the whole profile,
+which would discard unrelated changes. The ordinary launcher helper still selects
+the requested workload's enabled mods.
+
+Probes preserve callback order and exception propagation but add measurement
+overhead. Allocation/GC counters include concurrent managed work; callbacks can
+wait for asynchronous work. Nested spans overlap. The trace distinguishes the
+initialized signal from the following collections and excludes bootstrapper/CLR
+startup and final trace serialization. Host sampling covers the whole game and
+scope, not loader-only resource costs.
+
+Final log lines can be missing if a scope is stopped before the normal 250 ms
+logger flush. The driver now leaves 1.2 s after trace completion before shutdown,
+outside the resource window. The extractor accepts a completed diagnostic trace
+when those lines are missing, labels timing sources and preserves the absence of
+the ordinary total. It never treats a partial log alone as successful completion.

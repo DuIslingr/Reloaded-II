@@ -168,6 +168,7 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Files:** source/Reloaded.Mod.Loader/Mods/PluginManager.cs:234, source/Reloaded.Mod.Loader/Mods/PluginManager.cs:246, source/Reloaded.Mod.Loader/Mods/PluginManager.cs:274, source/Reloaded.Mod.Loader/Mods/LoaderAPI.cs:90.
 **Fix:** Investigate a single-load export design or cached type metadata, preserving type identity and unload semantics; cache discovered interface types rather than mutable instances.
 **Startup:** Managed export mods, plus MakeInterfaces calls. Windows measured 400 plain assembly-load events and 201 export assembly-load events for 500 mods (100 export mods). The cached mixed startup median was 3.229 seconds; fresh metadata was 3.868 seconds. These are combined IL test-host startup costs, not isolated export overhead or shipping R2R timings.
+**Real workload:** Five diagnostic P3R captures consistently entered `LoadModPlugin` 38 times for 22 mods: 16 mods twice. Those context-loading spans totaled 75.5–85.6 ms per capture. Repeated assembly-load events are also recorded; this does not establish which copies can safely share type identity.
 **Caveat:** Collectibility is selected from HasExports/CanUnload. Its ReadyToRun effect is unverified here; do not change the policy on that assumption.
 
 ### Medium
@@ -184,7 +185,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Files:** source/Reloaded.Mod.Loader/EntryPoint.cs:47, source/Reloaded.Mod.Launcher.Lib/Commands/Mod/ConfigureModCommand.cs:39, source/Reloaded.Mod.Loader/Mods/LoaderAPI.cs:25, source/Reloaded.Mod.Loader/Mods/LoaderAPI.cs:43.
 **Fix:** Profile pause duration, retained memory and unload behavior before replacing collection policy.
 **Startup:** EntryPoint's return/ASI wait; other sites are interactive or unload-only.
-**Caveat:** The launched process can observe initialized before these collections finish; ASI waits for Initialize to return. No measured pause or LOH churn claim.
+**Measured:** Five diagnostic P3R captures spent 40.0–46.8 ms in the post-signal GC region, including 36.7–42.9 ms in the explicit blocking compacting collection. This is region wall time, not an independent runtime GC pause trace.
+**Caveat:** The launched process can observe initialized before these collections finish; ASI waits for Initialize to return. Other GC sites and LOH churn remain unmeasured; collection policy is unchanged.
 
 #### F14. Steam setup joins a conditional full library scan
 **Impact:** SetupHooks is joined before setup completes, and SteamHook can enumerate Steam manifests when dropping steam_appid.txt.
@@ -595,9 +597,65 @@ single runs, not a controlled before/after comparison.
 `Total Loader Initialization` excludes bootstrapper/CoreCLR startup and the forced
 GC performed after the initialized signal. Whole-game scope memory likewise
 includes game, graphics, Proton and mod allocations and is not loader-only memory.
-The next loader measurement should attribute the remaining region and observe
-readiness/GC separately. The saved breakdowns include timer semantics and source
+The diagnostic captures below attribute that region and observe readiness/GC
+separately. The saved breakdowns include timer semantics and source
 log hashes; `tools/performance/summarize-p3r.py` reproduces the extraction.
+
+### Diagnostic startup attribution
+
+Built a separate Release `win-x64` ReadyToRun loader publish with the existing
+RobustILLink trimming settings. Instrumentation exists only in a source snapshot;
+the three production files' original hashes are unchanged, and regenerating the
+snapshot reproduced the instrumented hashes. Added spans around loader stages,
+individual initialized callbacks, plugin-context loading, the initialized signal
+and the following GC region. Events are buffered and written after measured work.
+The callback probe invokes the original multicast delegates individually in the
+same order and still stops on an exception.
+
+Five fresh-process captures used the unchanged 22-mod Femc workload and Windows
+.NET **9.0.10**. Runs were successive; filesystem/component caches were not reset.
+All completed initialization. These instrumented runs attribute time; they are not
+a speed comparison against the official publish. The first capture was manual;
+four later captures also sampled host resources every 100 ms.
+
+| Stage | Median | Range across five captures |
+|---|---:|---:|
+| Discover application mods | 3.36 ms | 3.28–4.81 ms |
+| Resolve/sort application dependencies | 0.11 ms | 0.10–0.15 ms |
+| Final initialized callbacks, total | 1,869.7 ms | 1,642.1–1,940.2 ms |
+| Signature-scan completion callback | 928.1 ms | 919.8–947.2 ms |
+| IO Store emulator callback | 914.0 ms | 675.9–946.1 ms |
+| Managed entry to initialized signal | 4,446.2 ms | 4,032.4–4,607.0 ms |
+| Post-signal GC region | 44.9 ms | 40.0–46.8 ms |
+
+The two large callbacks account for most of the previously unattributed region.
+Their elapsed time can include waiting for concurrent work; these are not exclusive
+CPU samples. Preparing/starting application mods separately took 2.32–2.63 seconds.
+Discovery and dependency bookkeeping are small in this installed 22-mod set;
+that does not negate the measured 50/200/500-mod scaling findings. The timeout
+correctness issue remains independent: this workload still initializes below 30 s.
+
+Managed allocation increased by approximately **147–149 MiB** between entry and
+work completion, including instrumentation and concurrent mod activity. Native
+game/graphics/Proton allocations are excluded from that managed counter. Four
+host captures observed approximately **684–694 MiB** peak game-process RSS in the
+short startup window. Whole-scope peaks ranged **1.06–2.95 GiB**, including other
+processes and cgroup memory accounting; neither is loader-only memory usage.
+No native/JIT stack-sampling trace or memory-leak conclusion is implied.
+
+Collection corrections: closely spaced trials initially made the log matcher
+select two candidates; it now ends the matching window at the next launch.
+Immediate scope shutdown also dropped final asynchronous log lines in two runs.
+Their completed diagnostic spans are retained with an explicit timing-source
+label; missing ordinary log totals are not invented. The driver now waits 1.2 s
+outside the trace/resource window, and a further capture retained the normal
+initialization-total line. All five captures remain in the results.
+
+The official loader path is restored and all capture scopes are stopped. No mod
+gameplay checks or production fixes were made. Evidence and per-run ranges:
+[loader profile baseline](tools/performance/baseline-p3r-loader-profile.json).
+The diagnostic publisher, capture driver and extractor are documented in the
+[performance README](tools/performance/README.md#loader-startup-attribution).
 
 ## Revised Phase 1 order
 
@@ -650,7 +708,7 @@ Failed checks, corrected or superseded:
 
 Not run / remaining measurements:
 - Process exit/failure/cancel contracts for the future fix and a real >30-second game/mod asset workload. The owned P3R/ASI path above was smoke-tested.
-- Actual mod asset work and native/JIT usage tracing; the matched loader-publish timing is complete.
+- Native/JIT stack-sampling traces and deeper asset-library internals; top-level real-workload loader/callback/GC attribution and the matched loader-publish timing are complete.
 - Wine first paint/DPI, opaque-window comparisons, selected-game interaction/configurator CanExecute, and external self-update/rollback.
 - Remote provider/download/publish tests; only the selected local Windows suite above ran.
 

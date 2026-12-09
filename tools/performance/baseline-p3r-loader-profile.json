@@ -1,0 +1,2355 @@
+{
+  "schema": 1,
+  "scope": "Reloaded-II startup attribution; Persona 3 Reload with the fixed Femc PR 448 stress workload. Mod gameplay is excluded.",
+  "workloadBaseline": "baseline-p3r-femc.json",
+  "captures": 5,
+  "captureMethod": "Fresh game processes, unchanged 22-mod set, diagnostic loader Release win-x64 ReadyToRun publish with existing RobustILLink trimming; sequential runs with filesystem/component caches not reset.",
+  "instrumentationManifest": {
+    "Reloaded.Mod.Loader/EntryPoint.cs": {
+      "originalSha256": "b78cce50e1e02b4cdb0dea76c556bfa825bba0ffa0db0afd3e8d09c4ff8b3355",
+      "instrumentedSha256": "1b65588505ca73bcefeb02b93e171a5abe3d229cd03ff7c0979f8894a28ecb4b"
+    },
+    "Reloaded.Mod.Loader/Loader.cs": {
+      "originalSha256": "79e6105023883ba66429ddc308fd0df6f5e678cc1078271ef5761977ef449132",
+      "instrumentedSha256": "2ae893c0c36f4efbbe916543aae20f60c20e31b99417626f97b8f44fb1a82d99"
+    },
+    "Reloaded.Mod.Loader/Mods/PluginManager.cs": {
+      "originalSha256": "fb5a53c9c1faca8763352cab1e4661561a20f6196096933e3ba61f6d44a3bb27",
+      "instrumentedSha256": "69a4b5214ab87914fab02a4221d7432363b3df53d2277d2a3149364286a22ab3"
+    },
+    "LoaderProfile.cs": {
+      "sha256": "586f01428f6a91aed6efdb4620803bd75aaf2e210ddcdc9612fbad1406a702eb"
+    }
+  },
+  "diagnosticLoaderSha256": "7a213313418bcd2d03ebcacf3b5004069df6ecd392a973c941fda512dd5f0e6a",
+  "officialLoaderSha256": "97d8c1d442d7e581cd6d22e79f8363be9136fce4ab4cbb1d6af6b340f6c002c7",
+  "publishArguments": [
+    "-c",
+    "Release",
+    "-r",
+    "win-x64",
+    "--self-contained",
+    "false",
+    "-p:EnableWindowsTargeting=true",
+    "-p:Platform=AnyCPU",
+    "-p:PlatformTarget=x64",
+    "-p:GeneratePackageOnBuild=false",
+    "-p:PublishReadyToRun=true"
+  ],
+  "buildResult": "Both diagnostic publishes succeeded with existing compiler/API/trim warnings; 0 errors.",
+  "statistics": {
+    "readinessSignalMs": {
+      "samples": 5,
+      "min": 4032.3766,
+      "median": 4446.1606,
+      "max": 4607.0275
+    },
+    "initializeWorkCompleteMs": {
+      "samples": 5,
+      "min": 4077.305,
+      "median": 4486.2062,
+      "max": 4648.0133
+    },
+    "postSignalWorkMs": {
+      "samples": 5,
+      "min": 40.04559999999947,
+      "median": 44.87830000000031,
+      "max": 46.80520000000024
+    },
+    "processAllocatedBytes": {
+      "samples": 5,
+      "min": 154355128,
+      "median": 154702648,
+      "max": 155717128
+    },
+    "pluginContextCumulativeMs": {
+      "samples": 5,
+      "min": 75.5384,
+      "median": 79.7922,
+      "max": 85.6469
+    },
+    "findApplicationMs": {
+      "samples": 5,
+      "min": 2.6139,
+      "median": 2.935,
+      "max": 3.2091
+    },
+    "discoverAppModsMs": {
+      "samples": 5,
+      "min": 3.2823,
+      "median": 3.361,
+      "max": 4.8088
+    },
+    "dependencyResolveAndSortMs": {
+      "samples": 5,
+      "min": 0.1026,
+      "median": 0.1103,
+      "max": 0.1525
+    },
+    "prepareAndStartAppModsMs": {
+      "samples": 5,
+      "min": 2322.5757,
+      "median": 2466.6363,
+      "max": 2627.4663
+    },
+    "initializedCallbacksMs": {
+      "samples": 5,
+      "min": 1642.1373,
+      "median": 1869.7448,
+      "max": 1940.2049
+    },
+    "loadingModsRegionMs": {
+      "samples": 5,
+      "min": 3981.8056,
+      "median": 4382.0999,
+      "max": 4538.644
+    },
+    "fullCompactingGcMs": {
+      "samples": 5,
+      "min": 36.7474,
+      "median": 40.2573,
+      "max": 42.9273
+    },
+    "postSignalGcRegionMs": {
+      "samples": 5,
+      "min": 40.0384,
+      "median": 44.8707,
+      "max": 46.7979
+    },
+    "scanCompletionCallbackMs": {
+      "samples": 5,
+      "min": 919.7984,
+      "median": 928.1392,
+      "max": 947.2291
+    },
+    "ioStoreCallbackMs": {
+      "samples": 5,
+      "min": 675.9334,
+      "median": 914.0431,
+      "max": 946.1177
+    },
+    "wholeScopePeakBytes": {
+      "samples": 4,
+      "min": 1138860032,
+      "median": 2743660544.0,
+      "max": 3168219136
+    },
+    "sampledGamePeakRssBytes": {
+      "samples": 4,
+      "min": 716914688,
+      "median": 720789504.0,
+      "max": 727592960
+    }
+  },
+  "samples": [
+    {
+      "trial": "loader-profile-01",
+      "logSha256": "648fb519e47b112f49429cb66e2be052e4408439fd83015c9e2f4a84d1680d30",
+      "mode": "femc",
+      "modCount": 22,
+      "timingsMs": {
+        "Create Loader": 38,
+        "Setting Up Hooks (Async)": 128,
+        "Loading Mods (Total)": 4414,
+        "Total Loader Initialization": 4479
+      },
+      "loggedInitializationTotalAvailable": true,
+      "loadingModsRegionMs": 4414,
+      "loadingModsRegionTimingSource": "loader log",
+      "modPreparationAndStart": [
+        {
+          "modId": "reloaded.sharedlib.hooks",
+          "prepareAndStartMs": 4
+        },
+        {
+          "modId": "Reloaded.Memory.SigScan.ReloadedII",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "reloaded.universal.fileemulationframework",
+          "prepareAndStartMs": 112
+        },
+        {
+          "modId": "UTOC.Stream.Emulator",
+          "prepareAndStartMs": 10
+        },
+        {
+          "modId": "UnrealEssentials",
+          "prepareAndStartMs": 85
+        },
+        {
+          "modId": "UE.Toolkit.Reloaded",
+          "prepareAndStartMs": 51
+        },
+        {
+          "modId": "P3R.UEToolkit",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "p3rpc.essentials",
+          "prepareAndStartMs": 3
+        },
+        {
+          "modId": "SharedScans.Reloaded",
+          "prepareAndStartMs": 13
+        },
+        {
+          "modId": "p3rpc.eventframework",
+          "prepareAndStartMs": 90
+        },
+        {
+          "modId": "p3rpc.nativetypes",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "BGME.Framework.API",
+          "prepareAndStartMs": 11
+        },
+        {
+          "modId": "BGME.BattleThemes",
+          "prepareAndStartMs": 44
+        },
+        {
+          "modId": "Ryo.Reloaded",
+          "prepareAndStartMs": 29
+        },
+        {
+          "modId": "Unreal.ObjectsEmitter.Reloaded",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "BGME.Framework.P3R",
+          "prepareAndStartMs": 66
+        },
+        {
+          "modId": "p3rpc.asyncassetloader",
+          "prepareAndStartMs": 34
+        },
+        {
+          "modId": "p3rpc.skins.universalskeletonfix",
+          "prepareAndStartMs": 7
+        },
+        {
+          "modId": "Unreal.UE4SS.Reloaded",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "Unreal.AtlusScript.Reloaded",
+          "prepareAndStartMs": 115
+        },
+        {
+          "modId": "P3R.CostumeFramework",
+          "prepareAndStartMs": 75
+        },
+        {
+          "modId": "p3rpc.femc",
+          "prepareAndStartMs": 1655
+        }
+      ],
+      "sumPrepareAndStartInsideLoadingModsMs": 2456,
+      "loadingModsRegionRemainderMs": 1958,
+      "interpretation": [
+        "Per-mod timers include preparation, assembly/native loading, Start and synchronous mod-loading notifications.",
+        "Hooks setup is asynchronous and overlaps other work; do not add its timer to the total.",
+        "The remainder includes discovery, dependency work and final initialized callbacks; it is not isolated loader overhead.",
+        "The total excludes bootstrapper/CoreCLR startup and the forced GC after the initialized signal.",
+        "Whole-game/scope memory includes native game, graphics and Proton allocations; it is not loader-only memory.",
+        "Single diagnostic run, not a statistical performance comparison."
+      ],
+      "profile": {
+        "traceSha256": "fde69fa7d0b0fb832f88476febabf0daa5d047bd20e397ce8dcd28eb6b604c4b",
+        "runtime": ".NET 9.0.10",
+        "signalMs": 4484.1763,
+        "workCompleteMs": 4529.0546,
+        "postSignalWorkMs": 44.87830000000031,
+        "processAllocatedDeltaBytes": 154702648,
+        "stageTimesMs": {
+          "Create Loader": [
+            39.0351
+          ],
+          "Build config path dictionary": [
+            0.0328,
+            0.0027
+          ],
+          "Resolve and sort dependencies": [
+            0.4931,
+            0.1525
+          ],
+          "Prepare and start all mods": [
+            4.9393,
+            2466.6363
+          ],
+          "Resolve and start mods": [
+            5.469,
+            2466.7932
+          ],
+          "Load shared Hooks": [
+            24.2183
+          ],
+          "Find application": [
+            3.048
+          ],
+          "Discover app mods": [
+            4.0774
+          ],
+          "Setting Up Hooks (Async)": [
+            128.7157
+          ],
+          "Initialized callbacks total": [
+            1940.2049
+          ],
+          "LoadForAppConfig": [
+            4411.1836
+          ],
+          "LoadForCurrentProcess": [
+            4414.3152
+          ],
+          "Loading Mods (Total)": [
+            4414.6057
+          ],
+          "Set initialized signal": [
+            0.4316
+          ],
+          "Post-signal full compacting GC": [
+            40.2573
+          ],
+          "Post-signal gen0 GC": [
+            4.4034
+          ],
+          "Post-signal GC region": [
+            44.8707
+          ],
+          "Initialize total": [
+            4528.8448
+          ]
+        },
+        "initializedCallbacks": [
+          {
+            "owner": "Reloaded.Mod.Loader:Reloaded.Mod.Loader.Mods.LoaderAPI+<>c.<.ctor>b__3_0",
+            "elapsedMs": 0.0009
+          },
+          {
+            "owner": "Reloaded.Memory.SigScan.ReloadedII:Reloaded.Memory.SigScan.ReloadedII.StartupScanner.OnLoaderInitialized",
+            "elapsedMs": 947.2291
+          },
+          {
+            "owner": "UTOC.Stream.Emulator:UTOC.Stream.Emulator.Mod.OnLoaderInit",
+            "elapsedMs": 946.1177
+          },
+          {
+            "owner": "UnrealEssentials:UnrealEssentials.Mod.ModLoaderInit",
+            "elapsedMs": 0.1787
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3935
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2963
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3924
+          },
+          {
+            "owner": "riri.modutils.StateManagement:riri.modutils.StateManagement.ModuleRuntime`1[[p3rpc.eventframework.EventContext, p3rpc.eventframework, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].OnModLoaderInitializedInner",
+            "elapsedMs": 0.2962
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2062
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 0.2714
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2147
+          },
+          {
+            "owner": "p3rpc.asyncassetloader:p3rpc.asyncassetloader.Mod.OnLoaderInit",
+            "elapsedMs": 0.1762
+          },
+          {
+            "owner": "Unreal.UE4SS.Reloaded:UE4SSReloaded.Mod.OnModLoaderInitialized",
+            "elapsedMs": 37.5584
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.5297
+          }
+        ],
+        "postSignalGc": {
+          "elapsedMs": 44.8707,
+          "heapBeforeBytes": 59962248,
+          "heapAfterBytes": 45205176,
+          "gen0": 3,
+          "gen1": 2,
+          "gen2": 2
+        },
+        "pluginContexts": {
+          "count": 38,
+          "cumulativeElapsedMs": 85.6469,
+          "countsByMod": {
+            "reloaded.sharedlib.hooks": 2,
+            "Reloaded.Memory.SigScan.ReloadedII": 2,
+            "reloaded.universal.fileemulationframework": 2,
+            "UTOC.Stream.Emulator": 2,
+            "UnrealEssentials": 2,
+            "UE.Toolkit.Reloaded": 2,
+            "P3R.UEToolkit": 1,
+            "p3rpc.essentials": 1,
+            "SharedScans.Reloaded": 2,
+            "p3rpc.eventframework": 2,
+            "p3rpc.nativetypes": 2,
+            "BGME.Framework.API": 2,
+            "BGME.BattleThemes": 2,
+            "Ryo.Reloaded": 2,
+            "Unreal.ObjectsEmitter.Reloaded": 2,
+            "BGME.Framework.P3R": 1,
+            "p3rpc.asyncassetloader": 2,
+            "p3rpc.skins.universalskeletonfix": 1,
+            "Unreal.UE4SS.Reloaded": 1,
+            "Unreal.AtlusScript.Reloaded": 2,
+            "P3R.CostumeFramework": 2,
+            "p3rpc.femc": 1
+          }
+        },
+        "assemblyLoadsAfterBegin": {
+          "Anonymously Hosted DynamicMethods Assembly": 1,
+          "Antlr4.Runtime.Standard": 1,
+          "AtlusScriptLibrary": 1,
+          "BGME.BattleThemes": 2,
+          "BGME.BattleThemes.Interfaces": 2,
+          "BGME.Framework": 1,
+          "BGME.Framework.API": 2,
+          "BGME.Framework.Interfaces": 2,
+          "BGME.Framework.P3R": 1,
+          "ExtendedNumerics.BigDecimal": 1,
+          "FileEmulationFramework": 2,
+          "FileEmulationFramework.Interfaces": 2,
+          "FileEmulationFramework.Lib": 4,
+          "Iced": 1,
+          "Indieteur.SAMAPI": 1,
+          "Indieteur.VDFAPI": 1,
+          "INIFileParser": 7,
+          "McMaster.NETCore.Plugins": 1,
+          "Microsoft.CSharp": 1,
+          "Microsoft.Extensions.DependencyInjection": 1,
+          "Microsoft.Extensions.DependencyInjection.Abstractions": 1,
+          "Microsoft.Extensions.Logging": 1,
+          "Microsoft.Extensions.Logging.Abstractions": 7,
+          "Microsoft.Extensions.Logging.Configuration": 1,
+          "Microsoft.Extensions.Logging.Console": 1,
+          "Microsoft.Extensions.Logging.TraceSource": 1,
+          "Microsoft.Extensions.Options": 1,
+          "Microsoft.Extensions.Options.ConfigurationExtensions": 1,
+          "Microsoft.Extensions.Primitives": 1,
+          "Microsoft.Win32.Primitives": 1,
+          "Microsoft.Win32.Registry": 1,
+          "NCalc.Core": 6,
+          "NCalc.Sync": 6,
+          "netstandard": 1,
+          "P3R.CostumeFramework": 2,
+          "P3R.CostumeFramework.Interfaces": 2,
+          "P3R.UEToolkit": 1,
+          "p3rpc.asyncassetloader": 2,
+          "p3rpc.asyncassetloader.Interfaces": 2,
+          "p3rpc.commonmodutils": 3,
+          "p3rpc.essentials": 1,
+          "p3rpc.eventframework": 2,
+          "p3rpc.femc": 1,
+          "p3rpc.nativetypes": 2,
+          "p3rpc.nativetypes.Interfaces": 2,
+          "p3rpc.skins.universalskeletonfix": 1,
+          "Parlot": 1,
+          "PersonaMusicScript.Library": 1,
+          "PersonaMusicScript.Types": 1,
+          "Reloaded.Assembler": 1,
+          "Reloaded.Hooks": 2,
+          "Reloaded.Hooks.Definitions": 3,
+          "Reloaded.Hooks.ReloadedII": 2,
+          "Reloaded.Hooks.ReloadedII.Interfaces": 3,
+          "Reloaded.Memory": 8,
+          "Reloaded.Memory.Buffers": 1,
+          "Reloaded.Memory.Sigscan": 1,
+          "Reloaded.Memory.Sigscan.Definitions": 2,
+          "Reloaded.Memory.SigScan.ReloadedII": 2,
+          "Reloaded.Memory.SigScan.ReloadedII.Interfaces": 2,
+          "Reloaded.Mod.Interfaces": 1,
+          "Reloaded.Mod.Loader.IO": 1,
+          "riri.commonmodutils": 2,
+          "riri.eventframework": 2,
+          "riri.eventframework.Interfaces": 2,
+          "riri.modutils.ContextBase": 2,
+          "riri.modutils.ContextRyoTune": 2,
+          "riri.modutils.StateManagement": 2,
+          "riri.yamlscans": 2,
+          "riri.yamlscans.ReloadedII": 1,
+          "Ryo.Interfaces": 2,
+          "Ryo.Reloaded": 2,
+          "RyoTune.Persona3Reload.Types": 2,
+          "RyoTune.Reloaded": 20,
+          "SharedScans.Interfaces": 2,
+          "SharedScans.Reloaded": 2,
+          "System.Collections": 1,
+          "System.Collections.NonGeneric": 1,
+          "System.ComponentModel": 1,
+          "System.ComponentModel.Annotations": 1,
+          "System.ComponentModel.Primitives": 1,
+          "System.ComponentModel.TypeConverter": 1,
+          "System.Console": 1,
+          "System.Diagnostics.Process": 1,
+          "System.Diagnostics.TraceSource": 1,
+          "System.Diagnostics.Tracing": 1,
+          "System.Drawing.Primitives": 1,
+          "System.IO.FileSystem.Watcher": 1,
+          "System.IO.MemoryMappedFiles": 1,
+          "System.IO.Pipelines": 1,
+          "System.Linq": 1,
+          "System.Linq.Expressions": 1,
+          "System.Memory": 1,
+          "System.Numerics.Vectors": 1,
+          "System.ObjectModel": 1,
+          "System.Private.Uri": 1,
+          "System.Private.Xml": 1,
+          "System.Reactive": 1,
+          "System.Reflection.Emit.ILGeneration": 1,
+          "System.Reflection.Emit.Lightweight": 1,
+          "System.Reflection.Primitives": 1,
+          "System.Runtime.CompilerServices.Unsafe": 1,
+          "System.Runtime.Extensions": 1,
+          "System.Runtime.InteropServices": 1,
+          "System.Runtime.Intrinsics": 1,
+          "System.Runtime.Loader": 1,
+          "System.Runtime.Numerics": 1,
+          "System.Security.Cryptography": 1,
+          "System.Text.Encoding.CodePages": 1,
+          "System.Text.Encoding.Extensions": 1,
+          "System.Text.Encodings.Web": 1,
+          "System.Text.Json": 1,
+          "System.Text.RegularExpressions": 1,
+          "System.Threading": 1,
+          "System.Threading.Overlapped": 1,
+          "System.Threading.Tasks.Parallel": 1,
+          "System.Threading.Thread": 1,
+          "System.Xml.ReaderWriter": 1,
+          "UE.Toolkit.Core": 2,
+          "UE.Toolkit.Interfaces": 2,
+          "UE.Toolkit.P3RTypes": 1,
+          "UE.Toolkit.Reloaded": 2,
+          "Unreal.AtlusScript.Interfaces": 2,
+          "Unreal.AtlusScript.Reloaded": 2,
+          "Unreal.ObjectsEmitter.Interfaces": 2,
+          "Unreal.ObjectsEmitter.Reloaded": 2,
+          "Unreal.UE4SS.Reloaded": 1,
+          "UnrealEssentials": 2,
+          "UnrealEssentials.Interfaces": 2,
+          "UTOC.Stream.Emulator": 2,
+          "UTOC.Stream.Emulator.Interfaces": 2,
+          "VGAudio": 1,
+          "YamlDotNet": 5,
+          "Yona.Core.Audio": 1
+        },
+        "caveats": [
+          "Diagnostic instrumentation adds overhead.",
+          "Nested/parallel spans overlap; do not sum all spans.",
+          "Allocation/GC counters are process-wide and allocation counters use approximate reads.",
+          "Origin is managed Initialize entry, after bootstrapper/CoreCLR startup.",
+          "Initialized callbacks are invoked individually in original multicast order; exceptions still stop invocation."
+        ]
+      }
+    },
+    {
+      "trial": "loader-profile-02",
+      "logSha256": "e033353e1254517500fb6869eaa343c0f9f4eff1d3168ace9df85ef4794a1d71",
+      "mode": "femc",
+      "modCount": 22,
+      "timingsMs": {
+        "Create Loader": 32,
+        "Setting Up Hooks (Async)": 138,
+        "Loading Mods (Total)": 4382,
+        "Total Loader Initialization": 4442
+      },
+      "loggedInitializationTotalAvailable": true,
+      "loadingModsRegionMs": 4382,
+      "loadingModsRegionTimingSource": "loader log",
+      "modPreparationAndStart": [
+        {
+          "modId": "reloaded.sharedlib.hooks",
+          "prepareAndStartMs": 5
+        },
+        {
+          "modId": "Reloaded.Memory.SigScan.ReloadedII",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "reloaded.universal.fileemulationframework",
+          "prepareAndStartMs": 122
+        },
+        {
+          "modId": "UTOC.Stream.Emulator",
+          "prepareAndStartMs": 10
+        },
+        {
+          "modId": "UnrealEssentials",
+          "prepareAndStartMs": 90
+        },
+        {
+          "modId": "UE.Toolkit.Reloaded",
+          "prepareAndStartMs": 50
+        },
+        {
+          "modId": "P3R.UEToolkit",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "p3rpc.essentials",
+          "prepareAndStartMs": 3
+        },
+        {
+          "modId": "SharedScans.Reloaded",
+          "prepareAndStartMs": 14
+        },
+        {
+          "modId": "p3rpc.eventframework",
+          "prepareAndStartMs": 89
+        },
+        {
+          "modId": "p3rpc.nativetypes",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "BGME.Framework.API",
+          "prepareAndStartMs": 8
+        },
+        {
+          "modId": "BGME.BattleThemes",
+          "prepareAndStartMs": 45
+        },
+        {
+          "modId": "Ryo.Reloaded",
+          "prepareAndStartMs": 29
+        },
+        {
+          "modId": "Unreal.ObjectsEmitter.Reloaded",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "BGME.Framework.P3R",
+          "prepareAndStartMs": 68
+        },
+        {
+          "modId": "p3rpc.asyncassetloader",
+          "prepareAndStartMs": 35
+        },
+        {
+          "modId": "p3rpc.skins.universalskeletonfix",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "Unreal.UE4SS.Reloaded",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "Unreal.AtlusScript.Reloaded",
+          "prepareAndStartMs": 116
+        },
+        {
+          "modId": "P3R.CostumeFramework",
+          "prepareAndStartMs": 73
+        },
+        {
+          "modId": "p3rpc.femc",
+          "prepareAndStartMs": 1682
+        }
+      ],
+      "sumPrepareAndStartInsideLoadingModsMs": 2493,
+      "loadingModsRegionRemainderMs": 1889,
+      "interpretation": [
+        "Per-mod timers include preparation, assembly/native loading, Start and synchronous mod-loading notifications.",
+        "Hooks setup is asynchronous and overlaps other work; do not add its timer to the total.",
+        "The remainder includes discovery, dependency work and final initialized callbacks; it is not isolated loader overhead.",
+        "The total excludes bootstrapper/CoreCLR startup and the forced GC after the initialized signal.",
+        "Whole-game/scope memory includes native game, graphics and Proton allocations; it is not loader-only memory.",
+        "Single diagnostic run, not a statistical performance comparison."
+      ],
+      "profile": {
+        "traceSha256": "f3fccef4aa0612c06265ca17b4289a68a2e7d979870ae609dccbf2350a12dff7",
+        "runtime": ".NET 9.0.10",
+        "signalMs": 4446.1606,
+        "workCompleteMs": 4486.2062,
+        "postSignalWorkMs": 40.04559999999947,
+        "processAllocatedDeltaBytes": 155717128,
+        "stageTimesMs": {
+          "Create Loader": [
+            33.4317
+          ],
+          "Build config path dictionary": [
+            0.0314,
+            0.0028
+          ],
+          "Resolve and sort dependencies": [
+            0.5073,
+            0.1026
+          ],
+          "Prepare and start all mods": [
+            5.0519,
+            2505.5751
+          ],
+          "Resolve and start mods": [
+            5.5944,
+            2505.6816
+          ],
+          "Load shared Hooks": [
+            24.8609
+          ],
+          "Find application": [
+            2.935
+          ],
+          "Discover app mods": [
+            3.2823
+          ],
+          "Setting Up Hooks (Async)": [
+            138.3125
+          ],
+          "Initialized callbacks total": [
+            1869.7448
+          ],
+          "LoadForAppConfig": [
+            4378.8134
+          ],
+          "LoadForCurrentProcess": [
+            4381.8261
+          ],
+          "Loading Mods (Total)": [
+            4382.0999
+          ],
+          "Set initialized signal": [
+            0.3405
+          ],
+          "Post-signal full compacting GC": [
+            36.7474
+          ],
+          "Post-signal gen0 GC": [
+            3.1048
+          ],
+          "Post-signal GC region": [
+            40.0384
+          ],
+          "Initialize total": [
+            4485.9982
+          ]
+        },
+        "initializedCallbacks": [
+          {
+            "owner": "Reloaded.Mod.Loader:Reloaded.Mod.Loader.Mods.LoaderAPI+<>c.<.ctor>b__3_0",
+            "elapsedMs": 0.0007
+          },
+          {
+            "owner": "Reloaded.Memory.SigScan.ReloadedII:Reloaded.Memory.SigScan.ReloadedII.StartupScanner.OnLoaderInitialized",
+            "elapsedMs": 919.7984
+          },
+          {
+            "owner": "UTOC.Stream.Emulator:UTOC.Stream.Emulator.Mod.OnLoaderInit",
+            "elapsedMs": 914.0431
+          },
+          {
+            "owner": "UnrealEssentials:UnrealEssentials.Mod.ModLoaderInit",
+            "elapsedMs": 0.1905
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3542
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2748
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2559
+          },
+          {
+            "owner": "riri.modutils.StateManagement:riri.modutils.StateManagement.ModuleRuntime`1[[p3rpc.eventframework.EventContext, p3rpc.eventframework, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].OnModLoaderInitializedInner",
+            "elapsedMs": 0.3045
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2454
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 0.3132
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3331
+          },
+          {
+            "owner": "p3rpc.asyncassetloader:p3rpc.asyncassetloader.Mod.OnLoaderInit",
+            "elapsedMs": 0.1859
+          },
+          {
+            "owner": "Unreal.UE4SS.Reloaded:UE4SSReloaded.Mod.OnModLoaderInitialized",
+            "elapsedMs": 26.794
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3583
+          }
+        ],
+        "postSignalGc": {
+          "elapsedMs": 40.0384,
+          "heapBeforeBytes": 60197432,
+          "heapAfterBytes": 45313552,
+          "gen0": 3,
+          "gen1": 2,
+          "gen2": 2
+        },
+        "pluginContexts": {
+          "count": 38,
+          "cumulativeElapsedMs": 81.7527,
+          "countsByMod": {
+            "reloaded.sharedlib.hooks": 2,
+            "Reloaded.Memory.SigScan.ReloadedII": 2,
+            "reloaded.universal.fileemulationframework": 2,
+            "UTOC.Stream.Emulator": 2,
+            "UnrealEssentials": 2,
+            "UE.Toolkit.Reloaded": 2,
+            "P3R.UEToolkit": 1,
+            "p3rpc.essentials": 1,
+            "SharedScans.Reloaded": 2,
+            "p3rpc.eventframework": 2,
+            "p3rpc.nativetypes": 2,
+            "BGME.Framework.API": 2,
+            "BGME.BattleThemes": 2,
+            "Ryo.Reloaded": 2,
+            "Unreal.ObjectsEmitter.Reloaded": 2,
+            "BGME.Framework.P3R": 1,
+            "p3rpc.asyncassetloader": 2,
+            "p3rpc.skins.universalskeletonfix": 1,
+            "Unreal.UE4SS.Reloaded": 1,
+            "Unreal.AtlusScript.Reloaded": 2,
+            "P3R.CostumeFramework": 2,
+            "p3rpc.femc": 1
+          }
+        },
+        "assemblyLoadsAfterBegin": {
+          "Anonymously Hosted DynamicMethods Assembly": 1,
+          "Antlr4.Runtime.Standard": 1,
+          "AtlusScriptLibrary": 1,
+          "BGME.BattleThemes": 2,
+          "BGME.BattleThemes.Interfaces": 2,
+          "BGME.Framework": 1,
+          "BGME.Framework.API": 2,
+          "BGME.Framework.Interfaces": 2,
+          "BGME.Framework.P3R": 1,
+          "ExtendedNumerics.BigDecimal": 1,
+          "FileEmulationFramework": 2,
+          "FileEmulationFramework.Interfaces": 2,
+          "FileEmulationFramework.Lib": 4,
+          "Iced": 1,
+          "Indieteur.SAMAPI": 1,
+          "Indieteur.VDFAPI": 1,
+          "INIFileParser": 7,
+          "McMaster.NETCore.Plugins": 1,
+          "Microsoft.CSharp": 1,
+          "Microsoft.Extensions.DependencyInjection": 1,
+          "Microsoft.Extensions.DependencyInjection.Abstractions": 1,
+          "Microsoft.Extensions.Logging": 1,
+          "Microsoft.Extensions.Logging.Abstractions": 7,
+          "Microsoft.Extensions.Logging.Configuration": 1,
+          "Microsoft.Extensions.Logging.Console": 1,
+          "Microsoft.Extensions.Logging.TraceSource": 1,
+          "Microsoft.Extensions.Options": 1,
+          "Microsoft.Extensions.Options.ConfigurationExtensions": 1,
+          "Microsoft.Extensions.Primitives": 1,
+          "Microsoft.Win32.Primitives": 1,
+          "Microsoft.Win32.Registry": 1,
+          "NCalc.Core": 6,
+          "NCalc.Sync": 6,
+          "netstandard": 1,
+          "P3R.CostumeFramework": 2,
+          "P3R.CostumeFramework.Interfaces": 2,
+          "P3R.UEToolkit": 1,
+          "p3rpc.asyncassetloader": 2,
+          "p3rpc.asyncassetloader.Interfaces": 2,
+          "p3rpc.commonmodutils": 3,
+          "p3rpc.essentials": 1,
+          "p3rpc.eventframework": 2,
+          "p3rpc.femc": 1,
+          "p3rpc.nativetypes": 2,
+          "p3rpc.nativetypes.Interfaces": 2,
+          "p3rpc.skins.universalskeletonfix": 1,
+          "Parlot": 1,
+          "PersonaMusicScript.Library": 1,
+          "PersonaMusicScript.Types": 1,
+          "Reloaded.Assembler": 1,
+          "Reloaded.Hooks": 2,
+          "Reloaded.Hooks.Definitions": 3,
+          "Reloaded.Hooks.ReloadedII": 2,
+          "Reloaded.Hooks.ReloadedII.Interfaces": 3,
+          "Reloaded.Memory": 8,
+          "Reloaded.Memory.Buffers": 1,
+          "Reloaded.Memory.Sigscan": 1,
+          "Reloaded.Memory.Sigscan.Definitions": 2,
+          "Reloaded.Memory.SigScan.ReloadedII": 2,
+          "Reloaded.Memory.SigScan.ReloadedII.Interfaces": 2,
+          "Reloaded.Mod.Interfaces": 1,
+          "Reloaded.Mod.Loader.IO": 1,
+          "riri.commonmodutils": 2,
+          "riri.eventframework": 2,
+          "riri.eventframework.Interfaces": 2,
+          "riri.modutils.ContextBase": 2,
+          "riri.modutils.ContextRyoTune": 2,
+          "riri.modutils.StateManagement": 2,
+          "riri.yamlscans": 2,
+          "riri.yamlscans.ReloadedII": 1,
+          "Ryo.Interfaces": 2,
+          "Ryo.Reloaded": 2,
+          "RyoTune.Persona3Reload.Types": 2,
+          "RyoTune.Reloaded": 20,
+          "SharedScans.Interfaces": 2,
+          "SharedScans.Reloaded": 2,
+          "System.Collections": 1,
+          "System.Collections.NonGeneric": 1,
+          "System.ComponentModel": 1,
+          "System.ComponentModel.Annotations": 1,
+          "System.ComponentModel.Primitives": 1,
+          "System.ComponentModel.TypeConverter": 1,
+          "System.Console": 1,
+          "System.Diagnostics.Process": 1,
+          "System.Diagnostics.TraceSource": 1,
+          "System.Diagnostics.Tracing": 1,
+          "System.Drawing.Primitives": 1,
+          "System.IO.FileSystem.Watcher": 1,
+          "System.IO.MemoryMappedFiles": 1,
+          "System.IO.Pipelines": 1,
+          "System.Linq": 1,
+          "System.Linq.Expressions": 1,
+          "System.Memory": 1,
+          "System.Numerics.Vectors": 1,
+          "System.ObjectModel": 1,
+          "System.Private.Uri": 1,
+          "System.Private.Xml": 1,
+          "System.Reactive": 1,
+          "System.Reflection.Emit.ILGeneration": 1,
+          "System.Reflection.Emit.Lightweight": 1,
+          "System.Reflection.Primitives": 1,
+          "System.Runtime.CompilerServices.Unsafe": 1,
+          "System.Runtime.Extensions": 1,
+          "System.Runtime.InteropServices": 1,
+          "System.Runtime.Intrinsics": 1,
+          "System.Runtime.Loader": 1,
+          "System.Runtime.Numerics": 1,
+          "System.Security.Cryptography": 1,
+          "System.Text.Encoding.CodePages": 1,
+          "System.Text.Encoding.Extensions": 1,
+          "System.Text.Encodings.Web": 1,
+          "System.Text.Json": 1,
+          "System.Text.RegularExpressions": 1,
+          "System.Threading": 1,
+          "System.Threading.Overlapped": 1,
+          "System.Threading.Tasks.Parallel": 1,
+          "System.Threading.Thread": 1,
+          "System.Xml.ReaderWriter": 1,
+          "UE.Toolkit.Core": 2,
+          "UE.Toolkit.Interfaces": 2,
+          "UE.Toolkit.P3RTypes": 1,
+          "UE.Toolkit.Reloaded": 2,
+          "Unreal.AtlusScript.Interfaces": 2,
+          "Unreal.AtlusScript.Reloaded": 2,
+          "Unreal.ObjectsEmitter.Interfaces": 2,
+          "Unreal.ObjectsEmitter.Reloaded": 2,
+          "Unreal.UE4SS.Reloaded": 1,
+          "UnrealEssentials": 2,
+          "UnrealEssentials.Interfaces": 2,
+          "UTOC.Stream.Emulator": 2,
+          "UTOC.Stream.Emulator.Interfaces": 2,
+          "VGAudio": 1,
+          "YamlDotNet": 5,
+          "Yona.Core.Audio": 1
+        },
+        "caveats": [
+          "Diagnostic instrumentation adds overhead.",
+          "Nested/parallel spans overlap; do not sum all spans.",
+          "Allocation/GC counters are process-wide and allocation counters use approximate reads.",
+          "Origin is managed Initialize entry, after bootstrapper/CoreCLR startup.",
+          "Initialized callbacks are invoked individually in original multicast order; exceptions still stop invocation."
+        ]
+      },
+      "hostResources": {
+        "completedTrace": true,
+        "loaderSha256": "7a213313418bcd2d03ebcacf3b5004069df6ecd392a973c941fda512dd5f0e6a",
+        "profileRunnerSha256": "e435fe05030269b227b5245c4f1e72c5c4bb1d6cde3c0967022fbeda240fc0fd",
+        "pollIntervalSeconds": 0.1,
+        "sampleCount": 71,
+        "gameSampleCount": 47,
+        "scopePeakBytes": 3168219136,
+        "sampledGamePeakRssBytes": 716914688,
+        "lastObservedGameCpuSeconds": 8.54,
+        "lastObservedGameIo": {
+          "rchar": 543395560,
+          "wchar": 35427375,
+          "syscr": 319242,
+          "syscw": 218693,
+          "read_bytes": 207032320,
+          "write_bytes": 2605056,
+          "cancelled_write_bytes": 0
+        },
+        "caveat": "Whole game/scope counters include Proton, graphics and mod work; not loader-only resource usage."
+      }
+    },
+    {
+      "trial": "loader-profile-03",
+      "logSha256": "5e0dccdac194d809f628a65539e3fada82e63bda54dc19c3813972962c87ac0a",
+      "mode": "femc",
+      "modCount": 22,
+      "timingsMs": {
+        "Create Loader": 27,
+        "Setting Up Hooks (Async)": 123
+      },
+      "loggedInitializationTotalAvailable": false,
+      "loadingModsRegionMs": 3981.8056,
+      "loadingModsRegionTimingSource": "diagnostic span; final async log lines were not flushed before scope shutdown",
+      "modPreparationAndStart": [
+        {
+          "modId": "reloaded.sharedlib.hooks",
+          "prepareAndStartMs": 4
+        },
+        {
+          "modId": "Reloaded.Memory.SigScan.ReloadedII",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "reloaded.universal.fileemulationframework",
+          "prepareAndStartMs": 108
+        },
+        {
+          "modId": "UTOC.Stream.Emulator",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "UnrealEssentials",
+          "prepareAndStartMs": 80
+        },
+        {
+          "modId": "UE.Toolkit.Reloaded",
+          "prepareAndStartMs": 49
+        },
+        {
+          "modId": "P3R.UEToolkit",
+          "prepareAndStartMs": 5
+        },
+        {
+          "modId": "p3rpc.essentials",
+          "prepareAndStartMs": 3
+        },
+        {
+          "modId": "SharedScans.Reloaded",
+          "prepareAndStartMs": 13
+        },
+        {
+          "modId": "p3rpc.eventframework",
+          "prepareAndStartMs": 87
+        },
+        {
+          "modId": "p3rpc.nativetypes",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "BGME.Framework.API",
+          "prepareAndStartMs": 7
+        },
+        {
+          "modId": "BGME.BattleThemes",
+          "prepareAndStartMs": 42
+        },
+        {
+          "modId": "Ryo.Reloaded",
+          "prepareAndStartMs": 28
+        },
+        {
+          "modId": "Unreal.ObjectsEmitter.Reloaded",
+          "prepareAndStartMs": 8
+        },
+        {
+          "modId": "BGME.Framework.P3R",
+          "prepareAndStartMs": 65
+        },
+        {
+          "modId": "p3rpc.asyncassetloader",
+          "prepareAndStartMs": 34
+        },
+        {
+          "modId": "p3rpc.skins.universalskeletonfix",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "Unreal.UE4SS.Reloaded",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "Unreal.AtlusScript.Reloaded",
+          "prepareAndStartMs": 113
+        },
+        {
+          "modId": "P3R.CostumeFramework",
+          "prepareAndStartMs": 74
+        },
+        {
+          "modId": "p3rpc.femc",
+          "prepareAndStartMs": 1538
+        }
+      ],
+      "sumPrepareAndStartInsideLoadingModsMs": 2310,
+      "loadingModsRegionRemainderMs": 1671.8056000000001,
+      "interpretation": [
+        "Per-mod timers include preparation, assembly/native loading, Start and synchronous mod-loading notifications.",
+        "Hooks setup is asynchronous and overlaps other work; do not add its timer to the total.",
+        "The remainder includes discovery, dependency work and final initialized callbacks; it is not isolated loader overhead.",
+        "The total excludes bootstrapper/CoreCLR startup and the forced GC after the initialized signal.",
+        "Whole-game/scope memory includes native game, graphics and Proton allocations; it is not loader-only memory.",
+        "Single diagnostic run, not a statistical performance comparison."
+      ],
+      "profile": {
+        "traceSha256": "78498164e7b848488e80bf2c80f80e26889f0c17f2fc5138c35250d86f2ad00e",
+        "runtime": ".NET 9.0.10",
+        "signalMs": 4032.3766,
+        "workCompleteMs": 4077.305,
+        "postSignalWorkMs": 44.92839999999978,
+        "processAllocatedDeltaBytes": 154504928,
+        "stageTimesMs": {
+          "Create Loader": [
+            28.3126
+          ],
+          "Build config path dictionary": [
+            0.0329,
+            0.0028
+          ],
+          "Resolve and sort dependencies": [
+            0.5712,
+            0.1103
+          ],
+          "Prepare and start all mods": [
+            4.9005,
+            2322.5757
+          ],
+          "Resolve and start mods": [
+            5.5094,
+            2322.6897
+          ],
+          "Load shared Hooks": [
+            16.7808
+          ],
+          "Find application": [
+            2.6139
+          ],
+          "Discover app mods": [
+            3.361
+          ],
+          "Setting Up Hooks (Async)": [
+            123.5606
+          ],
+          "Initialized callbacks total": [
+            1652.634
+          ],
+          "LoadForAppConfig": [
+            3978.8007
+          ],
+          "LoadForCurrentProcess": [
+            3981.5536
+          ],
+          "Loading Mods (Total)": [
+            3981.8056
+          ],
+          "Set initialized signal": [
+            0.3124
+          ],
+          "Post-signal full compacting GC": [
+            41.5678
+          ],
+          "Post-signal gen0 GC": [
+            3.1765
+          ],
+          "Post-signal GC region": [
+            44.9204
+          ],
+          "Initialize total": [
+            4077.1027
+          ]
+        },
+        "initializedCallbacks": [
+          {
+            "owner": "Reloaded.Mod.Loader:Reloaded.Mod.Loader.Mods.LoaderAPI+<>c.<.ctor>b__3_0",
+            "elapsedMs": 0.0008
+          },
+          {
+            "owner": "Reloaded.Memory.SigScan.ReloadedII:Reloaded.Memory.SigScan.ReloadedII.StartupScanner.OnLoaderInitialized",
+            "elapsedMs": 921.4896
+          },
+          {
+            "owner": "UTOC.Stream.Emulator:UTOC.Stream.Emulator.Mod.OnLoaderInit",
+            "elapsedMs": 703.0289
+          },
+          {
+            "owner": "UnrealEssentials:UnrealEssentials.Mod.ModLoaderInit",
+            "elapsedMs": 0.1746
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3025
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2462
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2807
+          },
+          {
+            "owner": "riri.modutils.StateManagement:riri.modutils.StateManagement.ModuleRuntime`1[[p3rpc.eventframework.EventContext, p3rpc.eventframework, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].OnModLoaderInitializedInner",
+            "elapsedMs": 0.3022
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2494
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 0.2962
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.263
+          },
+          {
+            "owner": "p3rpc.asyncassetloader:p3rpc.asyncassetloader.Mod.OnLoaderInit",
+            "elapsedMs": 0.1802
+          },
+          {
+            "owner": "Unreal.UE4SS.Reloaded:UE4SSReloaded.Mod.OnModLoaderInitialized",
+            "elapsedMs": 19.2131
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3088
+          }
+        ],
+        "postSignalGc": {
+          "elapsedMs": 44.9204,
+          "heapBeforeBytes": 59581976,
+          "heapAfterBytes": 45164544,
+          "gen0": 3,
+          "gen1": 2,
+          "gen2": 2
+        },
+        "pluginContexts": {
+          "count": 38,
+          "cumulativeElapsedMs": 75.5384,
+          "countsByMod": {
+            "reloaded.sharedlib.hooks": 2,
+            "Reloaded.Memory.SigScan.ReloadedII": 2,
+            "reloaded.universal.fileemulationframework": 2,
+            "UTOC.Stream.Emulator": 2,
+            "UnrealEssentials": 2,
+            "UE.Toolkit.Reloaded": 2,
+            "P3R.UEToolkit": 1,
+            "p3rpc.essentials": 1,
+            "SharedScans.Reloaded": 2,
+            "p3rpc.eventframework": 2,
+            "p3rpc.nativetypes": 2,
+            "BGME.Framework.API": 2,
+            "BGME.BattleThemes": 2,
+            "Ryo.Reloaded": 2,
+            "Unreal.ObjectsEmitter.Reloaded": 2,
+            "BGME.Framework.P3R": 1,
+            "p3rpc.asyncassetloader": 2,
+            "p3rpc.skins.universalskeletonfix": 1,
+            "Unreal.UE4SS.Reloaded": 1,
+            "Unreal.AtlusScript.Reloaded": 2,
+            "P3R.CostumeFramework": 2,
+            "p3rpc.femc": 1
+          }
+        },
+        "assemblyLoadsAfterBegin": {
+          "Anonymously Hosted DynamicMethods Assembly": 1,
+          "Antlr4.Runtime.Standard": 1,
+          "AtlusScriptLibrary": 1,
+          "BGME.BattleThemes": 2,
+          "BGME.BattleThemes.Interfaces": 2,
+          "BGME.Framework": 1,
+          "BGME.Framework.API": 2,
+          "BGME.Framework.Interfaces": 2,
+          "BGME.Framework.P3R": 1,
+          "ExtendedNumerics.BigDecimal": 1,
+          "FileEmulationFramework": 2,
+          "FileEmulationFramework.Interfaces": 2,
+          "FileEmulationFramework.Lib": 4,
+          "Iced": 1,
+          "Indieteur.SAMAPI": 1,
+          "Indieteur.VDFAPI": 1,
+          "INIFileParser": 7,
+          "McMaster.NETCore.Plugins": 1,
+          "Microsoft.CSharp": 1,
+          "Microsoft.Extensions.DependencyInjection": 1,
+          "Microsoft.Extensions.DependencyInjection.Abstractions": 1,
+          "Microsoft.Extensions.Logging": 1,
+          "Microsoft.Extensions.Logging.Abstractions": 7,
+          "Microsoft.Extensions.Logging.Configuration": 1,
+          "Microsoft.Extensions.Logging.Console": 1,
+          "Microsoft.Extensions.Logging.TraceSource": 1,
+          "Microsoft.Extensions.Options": 1,
+          "Microsoft.Extensions.Options.ConfigurationExtensions": 1,
+          "Microsoft.Extensions.Primitives": 1,
+          "Microsoft.Win32.Primitives": 1,
+          "Microsoft.Win32.Registry": 1,
+          "NCalc.Core": 6,
+          "NCalc.Sync": 6,
+          "netstandard": 1,
+          "P3R.CostumeFramework": 2,
+          "P3R.CostumeFramework.Interfaces": 2,
+          "P3R.UEToolkit": 1,
+          "p3rpc.asyncassetloader": 2,
+          "p3rpc.asyncassetloader.Interfaces": 2,
+          "p3rpc.commonmodutils": 3,
+          "p3rpc.essentials": 1,
+          "p3rpc.eventframework": 2,
+          "p3rpc.femc": 1,
+          "p3rpc.nativetypes": 2,
+          "p3rpc.nativetypes.Interfaces": 2,
+          "p3rpc.skins.universalskeletonfix": 1,
+          "Parlot": 1,
+          "PersonaMusicScript.Library": 1,
+          "PersonaMusicScript.Types": 1,
+          "Reloaded.Assembler": 1,
+          "Reloaded.Hooks": 2,
+          "Reloaded.Hooks.Definitions": 3,
+          "Reloaded.Hooks.ReloadedII": 2,
+          "Reloaded.Hooks.ReloadedII.Interfaces": 3,
+          "Reloaded.Memory": 8,
+          "Reloaded.Memory.Buffers": 1,
+          "Reloaded.Memory.Sigscan": 1,
+          "Reloaded.Memory.Sigscan.Definitions": 2,
+          "Reloaded.Memory.SigScan.ReloadedII": 2,
+          "Reloaded.Memory.SigScan.ReloadedII.Interfaces": 2,
+          "Reloaded.Mod.Interfaces": 1,
+          "Reloaded.Mod.Loader.IO": 1,
+          "riri.commonmodutils": 2,
+          "riri.eventframework": 2,
+          "riri.eventframework.Interfaces": 2,
+          "riri.modutils.ContextBase": 2,
+          "riri.modutils.ContextRyoTune": 2,
+          "riri.modutils.StateManagement": 2,
+          "riri.yamlscans": 2,
+          "riri.yamlscans.ReloadedII": 1,
+          "Ryo.Interfaces": 2,
+          "Ryo.Reloaded": 2,
+          "RyoTune.Persona3Reload.Types": 2,
+          "RyoTune.Reloaded": 20,
+          "SharedScans.Interfaces": 2,
+          "SharedScans.Reloaded": 2,
+          "System.Collections": 1,
+          "System.Collections.NonGeneric": 1,
+          "System.ComponentModel": 1,
+          "System.ComponentModel.Annotations": 1,
+          "System.ComponentModel.Primitives": 1,
+          "System.ComponentModel.TypeConverter": 1,
+          "System.Console": 1,
+          "System.Diagnostics.Process": 1,
+          "System.Diagnostics.TraceSource": 1,
+          "System.Diagnostics.Tracing": 1,
+          "System.Drawing.Primitives": 1,
+          "System.IO.FileSystem.Watcher": 1,
+          "System.IO.MemoryMappedFiles": 1,
+          "System.IO.Pipelines": 1,
+          "System.Linq": 1,
+          "System.Linq.Expressions": 1,
+          "System.Memory": 1,
+          "System.Numerics.Vectors": 1,
+          "System.ObjectModel": 1,
+          "System.Private.Uri": 1,
+          "System.Private.Xml": 1,
+          "System.Reactive": 1,
+          "System.Reflection.Emit.ILGeneration": 1,
+          "System.Reflection.Emit.Lightweight": 1,
+          "System.Reflection.Primitives": 1,
+          "System.Runtime.CompilerServices.Unsafe": 1,
+          "System.Runtime.Extensions": 1,
+          "System.Runtime.InteropServices": 1,
+          "System.Runtime.Intrinsics": 1,
+          "System.Runtime.Loader": 1,
+          "System.Runtime.Numerics": 1,
+          "System.Security.Cryptography": 1,
+          "System.Text.Encoding.CodePages": 1,
+          "System.Text.Encoding.Extensions": 1,
+          "System.Text.Encodings.Web": 1,
+          "System.Text.Json": 1,
+          "System.Text.RegularExpressions": 1,
+          "System.Threading": 1,
+          "System.Threading.Overlapped": 1,
+          "System.Threading.Tasks.Parallel": 1,
+          "System.Threading.Thread": 1,
+          "System.Xml.ReaderWriter": 1,
+          "UE.Toolkit.Core": 2,
+          "UE.Toolkit.Interfaces": 2,
+          "UE.Toolkit.P3RTypes": 1,
+          "UE.Toolkit.Reloaded": 2,
+          "Unreal.AtlusScript.Interfaces": 2,
+          "Unreal.AtlusScript.Reloaded": 2,
+          "Unreal.ObjectsEmitter.Interfaces": 2,
+          "Unreal.ObjectsEmitter.Reloaded": 2,
+          "Unreal.UE4SS.Reloaded": 1,
+          "UnrealEssentials": 2,
+          "UnrealEssentials.Interfaces": 2,
+          "UTOC.Stream.Emulator": 2,
+          "UTOC.Stream.Emulator.Interfaces": 2,
+          "VGAudio": 1,
+          "YamlDotNet": 5,
+          "Yona.Core.Audio": 1
+        },
+        "caveats": [
+          "Diagnostic instrumentation adds overhead.",
+          "Nested/parallel spans overlap; do not sum all spans.",
+          "Allocation/GC counters are process-wide and allocation counters use approximate reads.",
+          "Origin is managed Initialize entry, after bootstrapper/CoreCLR startup.",
+          "Initialized callbacks are invoked individually in original multicast order; exceptions still stop invocation."
+        ]
+      },
+      "hostResources": {
+        "completedTrace": true,
+        "loaderSha256": "7a213313418bcd2d03ebcacf3b5004069df6ecd392a973c941fda512dd5f0e6a",
+        "profileRunnerSha256": "e435fe05030269b227b5245c4f1e72c5c4bb1d6cde3c0967022fbeda240fc0fd",
+        "pollIntervalSeconds": 0.1,
+        "sampleCount": 62,
+        "gameSampleCount": 43,
+        "scopePeakBytes": 2515300352,
+        "sampledGamePeakRssBytes": 720351232,
+        "lastObservedGameCpuSeconds": 8.55,
+        "lastObservedGameIo": {
+          "rchar": 543365651,
+          "wchar": 35323961,
+          "syscr": 318219,
+          "syscw": 217539,
+          "read_bytes": 150732800,
+          "write_bytes": 2600960,
+          "cancelled_write_bytes": 0
+        },
+        "caveat": "Whole game/scope counters include Proton, graphics and mod work; not loader-only resource usage."
+      }
+    },
+    {
+      "trial": "loader-profile-04",
+      "logSha256": "eeb5ec28154a0192dd46aa314c3ad898ebfb253def888bbd1031c203cf4bdc60",
+      "mode": "femc",
+      "modCount": 22,
+      "timingsMs": {
+        "Create Loader": 34,
+        "Setting Up Hooks (Async)": 134
+      },
+      "loggedInitializationTotalAvailable": false,
+      "loadingModsRegionMs": 3990.4283,
+      "loadingModsRegionTimingSource": "diagnostic span; final async log lines were not flushed before scope shutdown",
+      "modPreparationAndStart": [
+        {
+          "modId": "reloaded.sharedlib.hooks",
+          "prepareAndStartMs": 4
+        },
+        {
+          "modId": "Reloaded.Memory.SigScan.ReloadedII",
+          "prepareAndStartMs": 11
+        },
+        {
+          "modId": "reloaded.universal.fileemulationframework",
+          "prepareAndStartMs": 117
+        },
+        {
+          "modId": "UTOC.Stream.Emulator",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "UnrealEssentials",
+          "prepareAndStartMs": 80
+        },
+        {
+          "modId": "UE.Toolkit.Reloaded",
+          "prepareAndStartMs": 50
+        },
+        {
+          "modId": "P3R.UEToolkit",
+          "prepareAndStartMs": 4
+        },
+        {
+          "modId": "p3rpc.essentials",
+          "prepareAndStartMs": 3
+        },
+        {
+          "modId": "SharedScans.Reloaded",
+          "prepareAndStartMs": 13
+        },
+        {
+          "modId": "p3rpc.eventframework",
+          "prepareAndStartMs": 82
+        },
+        {
+          "modId": "p3rpc.nativetypes",
+          "prepareAndStartMs": 15
+        },
+        {
+          "modId": "BGME.Framework.API",
+          "prepareAndStartMs": 8
+        },
+        {
+          "modId": "BGME.BattleThemes",
+          "prepareAndStartMs": 44
+        },
+        {
+          "modId": "Ryo.Reloaded",
+          "prepareAndStartMs": 28
+        },
+        {
+          "modId": "Unreal.ObjectsEmitter.Reloaded",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "BGME.Framework.P3R",
+          "prepareAndStartMs": 65
+        },
+        {
+          "modId": "p3rpc.asyncassetloader",
+          "prepareAndStartMs": 34
+        },
+        {
+          "modId": "p3rpc.skins.universalskeletonfix",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "Unreal.UE4SS.Reloaded",
+          "prepareAndStartMs": 15
+        },
+        {
+          "modId": "Unreal.AtlusScript.Reloaded",
+          "prepareAndStartMs": 103
+        },
+        {
+          "modId": "P3R.CostumeFramework",
+          "prepareAndStartMs": 71
+        },
+        {
+          "modId": "p3rpc.femc",
+          "prepareAndStartMs": 1563
+        }
+      ],
+      "sumPrepareAndStartInsideLoadingModsMs": 2330,
+      "loadingModsRegionRemainderMs": 1660.4283,
+      "interpretation": [
+        "Per-mod timers include preparation, assembly/native loading, Start and synchronous mod-loading notifications.",
+        "Hooks setup is asynchronous and overlaps other work; do not add its timer to the total.",
+        "The remainder includes discovery, dependency work and final initialized callbacks; it is not isolated loader overhead.",
+        "The total excludes bootstrapper/CoreCLR startup and the forced GC after the initialized signal.",
+        "Whole-game/scope memory includes native game, graphics and Proton allocations; it is not loader-only memory.",
+        "Single diagnostic run, not a statistical performance comparison."
+      ],
+      "profile": {
+        "traceSha256": "6a6cba88872ad2a64fc7689af4db91e26c21bcd37f75a8f9d1c38438f170489b",
+        "runtime": ".NET 9.0.10",
+        "signalMs": 4047.6971,
+        "workCompleteMs": 4094.5023,
+        "postSignalWorkMs": 46.80520000000024,
+        "processAllocatedDeltaBytes": 155343416,
+        "stageTimesMs": {
+          "Create Loader": [
+            34.9841
+          ],
+          "Build config path dictionary": [
+            0.0332,
+            0.003
+          ],
+          "Resolve and sort dependencies": [
+            0.5708,
+            0.107
+          ],
+          "Prepare and start all mods": [
+            4.9846,
+            2341.4985
+          ],
+          "Resolve and start mods": [
+            5.5929,
+            2341.6096
+          ],
+          "Load shared Hooks": [
+            16.1374
+          ],
+          "Find application": [
+            2.8241
+          ],
+          "Discover app mods": [
+            3.2961
+          ],
+          "Setting Up Hooks (Async)": [
+            133.8922
+          ],
+          "Initialized callbacks total": [
+            1642.1373
+          ],
+          "LoadForAppConfig": [
+            3987.1483
+          ],
+          "LoadForCurrentProcess": [
+            3990.104
+          ],
+          "Loading Mods (Total)": [
+            3990.4283
+          ],
+          "Set initialized signal": [
+            0.3181
+          ],
+          "Post-signal full compacting GC": [
+            42.9273
+          ],
+          "Post-signal gen0 GC": [
+            3.6905
+          ],
+          "Post-signal GC region": [
+            46.7979
+          ],
+          "Initialize total": [
+            4094.294
+          ]
+        },
+        "initializedCallbacks": [
+          {
+            "owner": "Reloaded.Mod.Loader:Reloaded.Mod.Loader.Mods.LoaderAPI+<>c.<.ctor>b__3_0",
+            "elapsedMs": 0.0008
+          },
+          {
+            "owner": "Reloaded.Memory.SigScan.ReloadedII:Reloaded.Memory.SigScan.ReloadedII.StartupScanner.OnLoaderInitialized",
+            "elapsedMs": 941.4305
+          },
+          {
+            "owner": "UTOC.Stream.Emulator:UTOC.Stream.Emulator.Mod.OnLoaderInit",
+            "elapsedMs": 675.9334
+          },
+          {
+            "owner": "UnrealEssentials:UnrealEssentials.Mod.ModLoaderInit",
+            "elapsedMs": 0.1814
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3587
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.297
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3875
+          },
+          {
+            "owner": "riri.modutils.StateManagement:riri.modutils.StateManagement.ModuleRuntime`1[[p3rpc.eventframework.EventContext, p3rpc.eventframework, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].OnModLoaderInitializedInner",
+            "elapsedMs": 0.3254
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2946
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 0.2812
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2419
+          },
+          {
+            "owner": "p3rpc.asyncassetloader:p3rpc.asyncassetloader.Mod.OnLoaderInit",
+            "elapsedMs": 0.1775
+          },
+          {
+            "owner": "Unreal.UE4SS.Reloaded:UE4SSReloaded.Mod.OnModLoaderInitialized",
+            "elapsedMs": 15.5985
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3143
+          }
+        ],
+        "postSignalGc": {
+          "elapsedMs": 46.7979,
+          "heapBeforeBytes": 59643504,
+          "heapAfterBytes": 45170768,
+          "gen0": 3,
+          "gen1": 2,
+          "gen2": 2
+        },
+        "pluginContexts": {
+          "count": 38,
+          "cumulativeElapsedMs": 77.4796,
+          "countsByMod": {
+            "reloaded.sharedlib.hooks": 2,
+            "Reloaded.Memory.SigScan.ReloadedII": 2,
+            "reloaded.universal.fileemulationframework": 2,
+            "UTOC.Stream.Emulator": 2,
+            "UnrealEssentials": 2,
+            "UE.Toolkit.Reloaded": 2,
+            "P3R.UEToolkit": 1,
+            "p3rpc.essentials": 1,
+            "SharedScans.Reloaded": 2,
+            "p3rpc.eventframework": 2,
+            "p3rpc.nativetypes": 2,
+            "BGME.Framework.API": 2,
+            "BGME.BattleThemes": 2,
+            "Ryo.Reloaded": 2,
+            "Unreal.ObjectsEmitter.Reloaded": 2,
+            "BGME.Framework.P3R": 1,
+            "p3rpc.asyncassetloader": 2,
+            "p3rpc.skins.universalskeletonfix": 1,
+            "Unreal.UE4SS.Reloaded": 1,
+            "Unreal.AtlusScript.Reloaded": 2,
+            "P3R.CostumeFramework": 2,
+            "p3rpc.femc": 1
+          }
+        },
+        "assemblyLoadsAfterBegin": {
+          "Anonymously Hosted DynamicMethods Assembly": 1,
+          "Antlr4.Runtime.Standard": 1,
+          "AtlusScriptLibrary": 1,
+          "BGME.BattleThemes": 2,
+          "BGME.BattleThemes.Interfaces": 2,
+          "BGME.Framework": 1,
+          "BGME.Framework.API": 2,
+          "BGME.Framework.Interfaces": 2,
+          "BGME.Framework.P3R": 1,
+          "ExtendedNumerics.BigDecimal": 1,
+          "FileEmulationFramework": 2,
+          "FileEmulationFramework.Interfaces": 2,
+          "FileEmulationFramework.Lib": 4,
+          "Iced": 1,
+          "Indieteur.SAMAPI": 1,
+          "Indieteur.VDFAPI": 1,
+          "INIFileParser": 7,
+          "McMaster.NETCore.Plugins": 1,
+          "Microsoft.CSharp": 1,
+          "Microsoft.Extensions.DependencyInjection": 1,
+          "Microsoft.Extensions.DependencyInjection.Abstractions": 1,
+          "Microsoft.Extensions.Logging": 1,
+          "Microsoft.Extensions.Logging.Abstractions": 7,
+          "Microsoft.Extensions.Logging.Configuration": 1,
+          "Microsoft.Extensions.Logging.Console": 1,
+          "Microsoft.Extensions.Logging.TraceSource": 1,
+          "Microsoft.Extensions.Options": 1,
+          "Microsoft.Extensions.Options.ConfigurationExtensions": 1,
+          "Microsoft.Extensions.Primitives": 1,
+          "Microsoft.Win32.Primitives": 1,
+          "Microsoft.Win32.Registry": 1,
+          "NCalc.Core": 6,
+          "NCalc.Sync": 6,
+          "netstandard": 1,
+          "P3R.CostumeFramework": 2,
+          "P3R.CostumeFramework.Interfaces": 2,
+          "P3R.UEToolkit": 1,
+          "p3rpc.asyncassetloader": 2,
+          "p3rpc.asyncassetloader.Interfaces": 2,
+          "p3rpc.commonmodutils": 3,
+          "p3rpc.essentials": 1,
+          "p3rpc.eventframework": 2,
+          "p3rpc.femc": 1,
+          "p3rpc.nativetypes": 2,
+          "p3rpc.nativetypes.Interfaces": 2,
+          "p3rpc.skins.universalskeletonfix": 1,
+          "Parlot": 1,
+          "PersonaMusicScript.Library": 1,
+          "PersonaMusicScript.Types": 1,
+          "Reloaded.Assembler": 1,
+          "Reloaded.Hooks": 2,
+          "Reloaded.Hooks.Definitions": 3,
+          "Reloaded.Hooks.ReloadedII": 2,
+          "Reloaded.Hooks.ReloadedII.Interfaces": 3,
+          "Reloaded.Memory": 8,
+          "Reloaded.Memory.Buffers": 1,
+          "Reloaded.Memory.Sigscan": 1,
+          "Reloaded.Memory.Sigscan.Definitions": 2,
+          "Reloaded.Memory.SigScan.ReloadedII": 2,
+          "Reloaded.Memory.SigScan.ReloadedII.Interfaces": 2,
+          "Reloaded.Mod.Interfaces": 1,
+          "Reloaded.Mod.Loader.IO": 1,
+          "riri.commonmodutils": 2,
+          "riri.eventframework": 2,
+          "riri.eventframework.Interfaces": 2,
+          "riri.modutils.ContextBase": 2,
+          "riri.modutils.ContextRyoTune": 2,
+          "riri.modutils.StateManagement": 2,
+          "riri.yamlscans": 2,
+          "riri.yamlscans.ReloadedII": 1,
+          "Ryo.Interfaces": 2,
+          "Ryo.Reloaded": 2,
+          "RyoTune.Persona3Reload.Types": 2,
+          "RyoTune.Reloaded": 20,
+          "SharedScans.Interfaces": 2,
+          "SharedScans.Reloaded": 2,
+          "System.Collections": 1,
+          "System.Collections.NonGeneric": 1,
+          "System.ComponentModel": 1,
+          "System.ComponentModel.Annotations": 1,
+          "System.ComponentModel.Primitives": 1,
+          "System.ComponentModel.TypeConverter": 1,
+          "System.Console": 1,
+          "System.Diagnostics.Process": 1,
+          "System.Diagnostics.TraceSource": 1,
+          "System.Diagnostics.Tracing": 1,
+          "System.Drawing.Primitives": 1,
+          "System.IO.FileSystem.Watcher": 1,
+          "System.IO.MemoryMappedFiles": 1,
+          "System.IO.Pipelines": 1,
+          "System.Linq": 1,
+          "System.Linq.Expressions": 1,
+          "System.Memory": 1,
+          "System.Numerics.Vectors": 1,
+          "System.ObjectModel": 1,
+          "System.Private.Uri": 1,
+          "System.Private.Xml": 1,
+          "System.Reactive": 1,
+          "System.Reflection.Emit.ILGeneration": 1,
+          "System.Reflection.Emit.Lightweight": 1,
+          "System.Reflection.Primitives": 1,
+          "System.Runtime.CompilerServices.Unsafe": 1,
+          "System.Runtime.Extensions": 1,
+          "System.Runtime.InteropServices": 1,
+          "System.Runtime.Intrinsics": 1,
+          "System.Runtime.Loader": 1,
+          "System.Runtime.Numerics": 1,
+          "System.Security.Cryptography": 1,
+          "System.Text.Encoding.CodePages": 1,
+          "System.Text.Encoding.Extensions": 1,
+          "System.Text.Encodings.Web": 1,
+          "System.Text.Json": 1,
+          "System.Text.RegularExpressions": 1,
+          "System.Threading": 1,
+          "System.Threading.Overlapped": 1,
+          "System.Threading.Tasks.Parallel": 1,
+          "System.Threading.Thread": 1,
+          "System.Xml.ReaderWriter": 1,
+          "UE.Toolkit.Core": 2,
+          "UE.Toolkit.Interfaces": 2,
+          "UE.Toolkit.P3RTypes": 1,
+          "UE.Toolkit.Reloaded": 2,
+          "Unreal.AtlusScript.Interfaces": 2,
+          "Unreal.AtlusScript.Reloaded": 2,
+          "Unreal.ObjectsEmitter.Interfaces": 2,
+          "Unreal.ObjectsEmitter.Reloaded": 2,
+          "Unreal.UE4SS.Reloaded": 1,
+          "UnrealEssentials": 2,
+          "UnrealEssentials.Interfaces": 2,
+          "UTOC.Stream.Emulator": 2,
+          "UTOC.Stream.Emulator.Interfaces": 2,
+          "VGAudio": 1,
+          "YamlDotNet": 5,
+          "Yona.Core.Audio": 1
+        },
+        "caveats": [
+          "Diagnostic instrumentation adds overhead.",
+          "Nested/parallel spans overlap; do not sum all spans.",
+          "Allocation/GC counters are process-wide and allocation counters use approximate reads.",
+          "Origin is managed Initialize entry, after bootstrapper/CoreCLR startup.",
+          "Initialized callbacks are invoked individually in original multicast order; exceptions still stop invocation."
+        ]
+      },
+      "hostResources": {
+        "completedTrace": true,
+        "loaderSha256": "7a213313418bcd2d03ebcacf3b5004069df6ecd392a973c941fda512dd5f0e6a",
+        "profileRunnerSha256": "e435fe05030269b227b5245c4f1e72c5c4bb1d6cde3c0967022fbeda240fc0fd",
+        "pollIntervalSeconds": 0.1,
+        "sampleCount": 58,
+        "gameSampleCount": 43,
+        "scopePeakBytes": 1138860032,
+        "sampledGamePeakRssBytes": 721227776,
+        "lastObservedGameCpuSeconds": 9.1,
+        "lastObservedGameIo": {
+          "rchar": 562063274,
+          "wchar": 35431940,
+          "syscr": 319579,
+          "syscw": 218819,
+          "read_bytes": 60891136,
+          "write_bytes": 1159168,
+          "cancelled_write_bytes": 0
+        },
+        "caveat": "Whole game/scope counters include Proton, graphics and mod work; not loader-only resource usage."
+      }
+    },
+    {
+      "trial": "loader-profile-05",
+      "logSha256": "419356e5287432a4e57f074daf688c68ea8140c72d8331fb798ff715fa47dcdd",
+      "mode": "femc",
+      "modCount": 22,
+      "timingsMs": {
+        "Create Loader": 36,
+        "Setting Up Hooks (Async)": 125,
+        "Loading Mods (Total)": 4539,
+        "Total Loader Initialization": 4603
+      },
+      "loggedInitializationTotalAvailable": true,
+      "loadingModsRegionMs": 4539,
+      "loadingModsRegionTimingSource": "loader log",
+      "modPreparationAndStart": [
+        {
+          "modId": "reloaded.sharedlib.hooks",
+          "prepareAndStartMs": 5
+        },
+        {
+          "modId": "Reloaded.Memory.SigScan.ReloadedII",
+          "prepareAndStartMs": 15
+        },
+        {
+          "modId": "reloaded.universal.fileemulationframework",
+          "prepareAndStartMs": 96
+        },
+        {
+          "modId": "UTOC.Stream.Emulator",
+          "prepareAndStartMs": 11
+        },
+        {
+          "modId": "UnrealEssentials",
+          "prepareAndStartMs": 89
+        },
+        {
+          "modId": "UE.Toolkit.Reloaded",
+          "prepareAndStartMs": 57
+        },
+        {
+          "modId": "P3R.UEToolkit",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "p3rpc.essentials",
+          "prepareAndStartMs": 13
+        },
+        {
+          "modId": "SharedScans.Reloaded",
+          "prepareAndStartMs": 14
+        },
+        {
+          "modId": "p3rpc.eventframework",
+          "prepareAndStartMs": 89
+        },
+        {
+          "modId": "p3rpc.nativetypes",
+          "prepareAndStartMs": 16
+        },
+        {
+          "modId": "BGME.Framework.API",
+          "prepareAndStartMs": 8
+        },
+        {
+          "modId": "BGME.BattleThemes",
+          "prepareAndStartMs": 43
+        },
+        {
+          "modId": "Ryo.Reloaded",
+          "prepareAndStartMs": 28
+        },
+        {
+          "modId": "Unreal.ObjectsEmitter.Reloaded",
+          "prepareAndStartMs": 9
+        },
+        {
+          "modId": "BGME.Framework.P3R",
+          "prepareAndStartMs": 66
+        },
+        {
+          "modId": "p3rpc.asyncassetloader",
+          "prepareAndStartMs": 34
+        },
+        {
+          "modId": "p3rpc.skins.universalskeletonfix",
+          "prepareAndStartMs": 6
+        },
+        {
+          "modId": "Unreal.UE4SS.Reloaded",
+          "prepareAndStartMs": 15
+        },
+        {
+          "modId": "Unreal.AtlusScript.Reloaded",
+          "prepareAndStartMs": 114
+        },
+        {
+          "modId": "P3R.CostumeFramework",
+          "prepareAndStartMs": 74
+        },
+        {
+          "modId": "p3rpc.femc",
+          "prepareAndStartMs": 1811
+        }
+      ],
+      "sumPrepareAndStartInsideLoadingModsMs": 2614,
+      "loadingModsRegionRemainderMs": 1925,
+      "interpretation": [
+        "Per-mod timers include preparation, assembly/native loading, Start and synchronous mod-loading notifications.",
+        "Hooks setup is asynchronous and overlaps other work; do not add its timer to the total.",
+        "The remainder includes discovery, dependency work and final initialized callbacks; it is not isolated loader overhead.",
+        "The total excludes bootstrapper/CoreCLR startup and the forced GC after the initialized signal.",
+        "Whole-game/scope memory includes native game, graphics and Proton allocations; it is not loader-only memory.",
+        "Single diagnostic run, not a statistical performance comparison."
+      ],
+      "profile": {
+        "traceSha256": "ebd1edc63ae11780432498ebec88eafd603a17466ec74f9ad68ec8eeae4aa1ea",
+        "runtime": ".NET 9.0.10",
+        "signalMs": 4607.0275,
+        "workCompleteMs": 4648.0133,
+        "postSignalWorkMs": 40.98579999999947,
+        "processAllocatedDeltaBytes": 154355128,
+        "stageTimesMs": {
+          "Create Loader": [
+            36.986
+          ],
+          "Build config path dictionary": [
+            0.0358,
+            0.0027
+          ],
+          "Resolve and sort dependencies": [
+            0.5752,
+            0.1128
+          ],
+          "Prepare and start all mods": [
+            5.5447,
+            2627.4663
+          ],
+          "Resolve and start mods": [
+            6.1601,
+            2627.5831
+          ],
+          "Load shared Hooks": [
+            25.4872
+          ],
+          "Find application": [
+            3.2091
+          ],
+          "Discover app mods": [
+            4.8088
+          ],
+          "Setting Up Hooks (Async)": [
+            125.3778
+          ],
+          "Initialized callbacks total": [
+            1902.5281
+          ],
+          "LoadForAppConfig": [
+            4535.0398
+          ],
+          "LoadForCurrentProcess": [
+            4538.3761
+          ],
+          "Loading Mods (Total)": [
+            4538.644
+          ],
+          "Set initialized signal": [
+            0.359
+          ],
+          "Post-signal full compacting GC": [
+            38.1186
+          ],
+          "Post-signal gen0 GC": [
+            2.6709
+          ],
+          "Post-signal GC region": [
+            40.9789
+          ],
+          "Initialize total": [
+            4647.814
+          ]
+        },
+        "initializedCallbacks": [
+          {
+            "owner": "Reloaded.Mod.Loader:Reloaded.Mod.Loader.Mods.LoaderAPI+<>c.<.ctor>b__3_0",
+            "elapsedMs": 0.0009
+          },
+          {
+            "owner": "Reloaded.Memory.SigScan.ReloadedII:Reloaded.Memory.SigScan.ReloadedII.StartupScanner.OnLoaderInitialized",
+            "elapsedMs": 928.1392
+          },
+          {
+            "owner": "UTOC.Stream.Emulator:UTOC.Stream.Emulator.Mod.OnLoaderInit",
+            "elapsedMs": 938.5657
+          },
+          {
+            "owner": "UnrealEssentials:UnrealEssentials.Mod.ModLoaderInit",
+            "elapsedMs": 0.1754
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.304
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.224
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2099
+          },
+          {
+            "owner": "riri.modutils.StateManagement:riri.modutils.StateManagement.ModuleRuntime`1[[p3rpc.eventframework.EventContext, p3rpc.eventframework, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null]].OnModLoaderInitializedInner",
+            "elapsedMs": 0.3004
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2158
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 0.2659
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.2188
+          },
+          {
+            "owner": "p3rpc.asyncassetloader:p3rpc.asyncassetloader.Mod.OnLoaderInit",
+            "elapsedMs": 0.1767
+          },
+          {
+            "owner": "Unreal.UE4SS.Reloaded:UE4SSReloaded.Mod.OnModLoaderInitialized",
+            "elapsedMs": 27.0377
+          },
+          {
+            "owner": "RyoTune.Reloaded:RyoTune.Reloaded.Scans.ScansService.<.ctor>b__11_1",
+            "elapsedMs": 1.3825
+          }
+        ],
+        "postSignalGc": {
+          "elapsedMs": 40.9789,
+          "heapBeforeBytes": 61966608,
+          "heapAfterBytes": 45227832,
+          "gen0": 3,
+          "gen1": 2,
+          "gen2": 2
+        },
+        "pluginContexts": {
+          "count": 38,
+          "cumulativeElapsedMs": 79.7922,
+          "countsByMod": {
+            "reloaded.sharedlib.hooks": 2,
+            "Reloaded.Memory.SigScan.ReloadedII": 2,
+            "reloaded.universal.fileemulationframework": 2,
+            "UTOC.Stream.Emulator": 2,
+            "UnrealEssentials": 2,
+            "UE.Toolkit.Reloaded": 2,
+            "P3R.UEToolkit": 1,
+            "p3rpc.essentials": 1,
+            "SharedScans.Reloaded": 2,
+            "p3rpc.eventframework": 2,
+            "p3rpc.nativetypes": 2,
+            "BGME.Framework.API": 2,
+            "BGME.BattleThemes": 2,
+            "Ryo.Reloaded": 2,
+            "Unreal.ObjectsEmitter.Reloaded": 2,
+            "BGME.Framework.P3R": 1,
+            "p3rpc.asyncassetloader": 2,
+            "p3rpc.skins.universalskeletonfix": 1,
+            "Unreal.UE4SS.Reloaded": 1,
+            "Unreal.AtlusScript.Reloaded": 2,
+            "P3R.CostumeFramework": 2,
+            "p3rpc.femc": 1
+          }
+        },
+        "assemblyLoadsAfterBegin": {
+          "Anonymously Hosted DynamicMethods Assembly": 1,
+          "Antlr4.Runtime.Standard": 1,
+          "AtlusScriptLibrary": 1,
+          "BGME.BattleThemes": 2,
+          "BGME.BattleThemes.Interfaces": 2,
+          "BGME.Framework": 1,
+          "BGME.Framework.API": 2,
+          "BGME.Framework.Interfaces": 2,
+          "BGME.Framework.P3R": 1,
+          "ExtendedNumerics.BigDecimal": 1,
+          "FileEmulationFramework": 2,
+          "FileEmulationFramework.Interfaces": 2,
+          "FileEmulationFramework.Lib": 4,
+          "Iced": 1,
+          "Indieteur.SAMAPI": 1,
+          "Indieteur.VDFAPI": 1,
+          "INIFileParser": 7,
+          "McMaster.NETCore.Plugins": 1,
+          "Microsoft.CSharp": 1,
+          "Microsoft.Extensions.DependencyInjection": 1,
+          "Microsoft.Extensions.DependencyInjection.Abstractions": 1,
+          "Microsoft.Extensions.Logging": 1,
+          "Microsoft.Extensions.Logging.Abstractions": 7,
+          "Microsoft.Extensions.Logging.Configuration": 1,
+          "Microsoft.Extensions.Logging.Console": 1,
+          "Microsoft.Extensions.Logging.TraceSource": 1,
+          "Microsoft.Extensions.Options": 1,
+          "Microsoft.Extensions.Options.ConfigurationExtensions": 1,
+          "Microsoft.Extensions.Primitives": 1,
+          "Microsoft.Win32.Primitives": 1,
+          "Microsoft.Win32.Registry": 1,
+          "NCalc.Core": 6,
+          "NCalc.Sync": 6,
+          "netstandard": 1,
+          "P3R.CostumeFramework": 2,
+          "P3R.CostumeFramework.Interfaces": 2,
+          "P3R.UEToolkit": 1,
+          "p3rpc.asyncassetloader": 2,
+          "p3rpc.asyncassetloader.Interfaces": 2,
+          "p3rpc.commonmodutils": 3,
+          "p3rpc.essentials": 1,
+          "p3rpc.eventframework": 2,
+          "p3rpc.femc": 1,
+          "p3rpc.nativetypes": 2,
+          "p3rpc.nativetypes.Interfaces": 2,
+          "p3rpc.skins.universalskeletonfix": 1,
+          "Parlot": 1,
+          "PersonaMusicScript.Library": 1,
+          "PersonaMusicScript.Types": 1,
+          "Reloaded.Assembler": 1,
+          "Reloaded.Hooks": 2,
+          "Reloaded.Hooks.Definitions": 3,
+          "Reloaded.Hooks.ReloadedII": 2,
+          "Reloaded.Hooks.ReloadedII.Interfaces": 3,
+          "Reloaded.Memory": 8,
+          "Reloaded.Memory.Buffers": 1,
+          "Reloaded.Memory.Sigscan": 1,
+          "Reloaded.Memory.Sigscan.Definitions": 2,
+          "Reloaded.Memory.SigScan.ReloadedII": 2,
+          "Reloaded.Memory.SigScan.ReloadedII.Interfaces": 2,
+          "Reloaded.Mod.Interfaces": 1,
+          "Reloaded.Mod.Loader.IO": 1,
+          "riri.commonmodutils": 2,
+          "riri.eventframework": 2,
+          "riri.eventframework.Interfaces": 2,
+          "riri.modutils.ContextBase": 2,
+          "riri.modutils.ContextRyoTune": 2,
+          "riri.modutils.StateManagement": 2,
+          "riri.yamlscans": 2,
+          "riri.yamlscans.ReloadedII": 1,
+          "Ryo.Interfaces": 2,
+          "Ryo.Reloaded": 2,
+          "RyoTune.Persona3Reload.Types": 2,
+          "RyoTune.Reloaded": 20,
+          "SharedScans.Interfaces": 2,
+          "SharedScans.Reloaded": 2,
+          "System.Collections": 1,
+          "System.Collections.NonGeneric": 1,
+          "System.ComponentModel": 1,
+          "System.ComponentModel.Annotations": 1,
+          "System.ComponentModel.Primitives": 1,
+          "System.ComponentModel.TypeConverter": 1,
+          "System.Console": 1,
+          "System.Diagnostics.Process": 1,
+          "System.Diagnostics.TraceSource": 1,
+          "System.Diagnostics.Tracing": 1,
+          "System.Drawing.Primitives": 1,
+          "System.IO.FileSystem.Watcher": 1,
+          "System.IO.MemoryMappedFiles": 1,
+          "System.IO.Pipelines": 1,
+          "System.Linq": 1,
+          "System.Linq.Expressions": 1,
+          "System.Memory": 1,
+          "System.Numerics.Vectors": 1,
+          "System.ObjectModel": 1,
+          "System.Private.Uri": 1,
+          "System.Private.Xml": 1,
+          "System.Reactive": 1,
+          "System.Reflection.Emit.ILGeneration": 1,
+          "System.Reflection.Emit.Lightweight": 1,
+          "System.Reflection.Primitives": 1,
+          "System.Runtime.CompilerServices.Unsafe": 1,
+          "System.Runtime.Extensions": 1,
+          "System.Runtime.InteropServices": 1,
+          "System.Runtime.Intrinsics": 1,
+          "System.Runtime.Loader": 1,
+          "System.Runtime.Numerics": 1,
+          "System.Security.Cryptography": 1,
+          "System.Text.Encoding.CodePages": 1,
+          "System.Text.Encoding.Extensions": 1,
+          "System.Text.Encodings.Web": 1,
+          "System.Text.Json": 1,
+          "System.Text.RegularExpressions": 1,
+          "System.Threading": 1,
+          "System.Threading.Overlapped": 1,
+          "System.Threading.Tasks.Parallel": 1,
+          "System.Threading.Thread": 1,
+          "System.Xml.ReaderWriter": 1,
+          "UE.Toolkit.Core": 2,
+          "UE.Toolkit.Interfaces": 2,
+          "UE.Toolkit.P3RTypes": 1,
+          "UE.Toolkit.Reloaded": 2,
+          "Unreal.AtlusScript.Interfaces": 2,
+          "Unreal.AtlusScript.Reloaded": 2,
+          "Unreal.ObjectsEmitter.Interfaces": 2,
+          "Unreal.ObjectsEmitter.Reloaded": 2,
+          "Unreal.UE4SS.Reloaded": 1,
+          "UnrealEssentials": 2,
+          "UnrealEssentials.Interfaces": 2,
+          "UTOC.Stream.Emulator": 2,
+          "UTOC.Stream.Emulator.Interfaces": 2,
+          "VGAudio": 1,
+          "YamlDotNet": 5,
+          "Yona.Core.Audio": 1
+        },
+        "caveats": [
+          "Diagnostic instrumentation adds overhead.",
+          "Nested/parallel spans overlap; do not sum all spans.",
+          "Allocation/GC counters are process-wide and allocation counters use approximate reads.",
+          "Origin is managed Initialize entry, after bootstrapper/CoreCLR startup.",
+          "Initialized callbacks are invoked individually in original multicast order; exceptions still stop invocation."
+        ]
+      },
+      "hostResources": {
+        "completedTrace": true,
+        "loaderSha256": "7a213313418bcd2d03ebcacf3b5004069df6ecd392a973c941fda512dd5f0e6a",
+        "profileRunnerSha256": "dedfc0ddb292c44b33c3acd1536277c7f1b7d2962c19f0b6ce9b98d8f65e305f",
+        "pollIntervalSeconds": 0.1,
+        "sampleCount": 75,
+        "gameSampleCount": 49,
+        "scopePeakBytes": 2972020736,
+        "sampledGamePeakRssBytes": 727592960,
+        "lastObservedGameCpuSeconds": 8.84,
+        "lastObservedGameIo": {
+          "rchar": 543412826,
+          "wchar": 35300559,
+          "syscr": 318120,
+          "syscw": 217317,
+          "read_bytes": 321867776,
+          "write_bytes": 2613248,
+          "cancelled_write_bytes": 0
+        },
+        "caveat": "Whole game/scope counters include Proton, graphics and mod work; not loader-only resource usage."
+      }
+    }
+  ],
+  "validation": {
+    "allCapturesCompleted": true,
+    "allCapturesLoaded22Mods": true,
+    "allProductionSourceHashesUnchanged": true,
+    "preparerReproducedInstrumentedSources": true,
+    "officialLoaderPathRestored": true,
+    "allCaptureScopesStopped": true,
+    "logFlushValidationCapture": "loader-profile-05",
+    "loggedInitializationTotalAvailableByTrial": {
+      "loader-profile-01": true,
+      "loader-profile-02": true,
+      "loader-profile-03": false,
+      "loader-profile-04": false,
+      "loader-profile-05": true
+    }
+  },
+  "correctedCollectionIssues": [
+    "Initial summarizer matched a subsequent trial inside its 30-second window; matching now stops at the next recorded launch.",
+    "Immediate scope shutdown left final async log lines unflushed in captures 03/04. Their complete diagnostic spans are retained and explicitly identified; no log total is invented.",
+    "The driver now waits 1.2 seconds outside the trace/resource window before stopping its scope; capture 05 retained the normal total log line."
+  ],
+  "limitations": [
+    "Instrumentation overhead and rebuilt dependency/trimming outputs prevent a claimed speed comparison with the official binary.",
+    "Wall spans measure callbacks including waits; they are not exclusive CPU attribution.",
+    "Managed allocation/GC counters cover the whole managed process, include instrumentation and concurrent mod work, and use approximate allocation reads.",
+    "Resource samples cover the game/Proton scope, not loader-only native allocations; only captures 02-05 have resource samples.",
+    "Trace serialization/file writing occurs after the measured Initialize work and before managed return, adding diagnostic-only delay.",
+    "No native/JIT stack-sampling trace, no cold-cache experiment and no real asset initialization exceeding 30 seconds."
+  ]
+}
