@@ -1,0 +1,29 @@
+{
+  "scope": "F10 update dialog metadata and async update-check dispatch",
+  "nativeGroups": {
+    "dialog-startup": {
+      "total": 30,
+      "passed": 30,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 79,
+      "passed": 79,
+      "failed": 0
+    }
+  },
+  "portableSamples": 225,
+  "releaseInfoBudgetSeconds": 10,
+  "behavior": [
+    "Constructor no longer requests/waits for GitHub release metadata.",
+    "Window Loaded starts optional notes; close cancels queued publication and leaves fallback text.",
+    "Fetch and late failures observed on a worker; property updates await owning dispatcher.",
+    "Existing four async update-check callbacks use awaited posts instead of blocking Send."
+  ],
+  "limits": [
+    "Injected-fetch tests contact no GitHub endpoints; rendered dialog first-paint not timed.",
+    "Octokit requests can continue after close until their ten-second HTTP timeout; late results cannot publish.",
+    "Pack-import network waiting and synchronous legacy download/install callbacks remain separate F10 work.",
+    "No real self-update/runtime installation performed."
+  ]
+}
