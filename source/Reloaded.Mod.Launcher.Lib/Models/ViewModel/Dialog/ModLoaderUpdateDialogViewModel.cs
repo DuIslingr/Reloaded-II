@@ -137,7 +137,9 @@ public class ModLoaderUpdateDialogViewModel : ObservableObject
             {
                 _manager.OnApplySelfUpdate += OnApplySelfUpdate;
                 await _manager.PrepareUpdateAsync(_targetVersion, new Progress<double>(d => { Progress = d * 100; }));
-                await _manager.StartUpdateAsync(_targetVersion, new OutOfProcessOptions() { Restart = true }, new UpdateOptions() { CleanupAfterUpdate = true });
+                // The updater's apply hook is synchronous. Run the handoff on a worker
+                // so that waiting for prerequisite runtimes never occupies the UI thread.
+                await Task.Run(() => _manager.StartUpdateAsync(_targetVersion, new OutOfProcessOptions() { Restart = true }, new UpdateOptions() { CleanupAfterUpdate = true }));
                 Environment.Exit(0);
             }
         }
@@ -150,20 +152,15 @@ public class ModLoaderUpdateDialogViewModel : ObservableObject
 
     private void OnApplySelfUpdate(string newUpdateDir)
     {
-        var updates = Task.Run(() => DependencyInstaller.GetMissingDependencies(newUpdateDir)).GetAwaiter().GetResult();
-        if (updates.Count <= 0)
-            return;
-
-        ActionWrappers.ExecuteWithApplicationDispatcher(() =>
-        {
-            // Install Updates
-            using var tempFolder = new TemporaryFolderAllocation();
-
-            // Display runtime invoke info.
-            Actions.DisplayMessagebox.Invoke(Resources.RuntimeUpdateRequiredTitle.Get(), Resources.RuntimeUpdateRequiredDescription.Get(), new Actions.DisplayMessageBoxParams { StartupLocation = Actions.WindowStartupLocation.CenterScreen });
-
-            Task.Run(() => DependencyInstaller.DownloadAndInstallRuntimesAsync(updates, tempFolder.FolderPath, null, null)).GetAwaiter().GetResult();
-        });
+        // Preserve the updater's ordering contract: apply cannot proceed until prerequisites
+        // finish. Only the explanatory dialog is dispatched; the synchronous bridge is on
+        // the StartUpdateAsync worker above, never around installation on the dispatcher.
+        SelfUpdateRuntimePreparation.PrepareAsync(
+            () => DependencyInstaller.GetMissingDependencies(newUpdateDir),
+            () => Actions.DisplayMessagebox.Invoke(Resources.RuntimeUpdateRequiredTitle.Get(), Resources.RuntimeUpdateRequiredDescription.Get(),
+                new Actions.DisplayMessageBoxParams { StartupLocation = Actions.WindowStartupLocation.CenterScreen }),
+            (updates, folder) => DependencyInstaller.DownloadAndInstallRuntimesAsync(updates, folder, null, null))
+            .GetAwaiter().GetResult();
     }
 
     /// <summary>
