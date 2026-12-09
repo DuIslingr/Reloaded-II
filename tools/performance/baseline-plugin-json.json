@@ -1,0 +1,52 @@
+{
+  "scope": "F17 plugin metadata JSON lookup and generated user-config compatibility",
+  "codeCommits": [
+    "232c5871",
+    "3ffad126"
+  ],
+  "portableIO": {
+    "net7": "91 passed,4 Windows-only skipped",
+    "net5": "91 passed,4 Windows-only skipped"
+  },
+  "nativeIO": {
+    "net7": 99,
+    "net5": 99
+  },
+  "nativeRegression": {
+    "startup-regression": {
+      "total": 55,
+      "passed": 55,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 81,
+      "passed": 81,
+      "failed": 0
+    }
+  },
+  "portableBaselineSamples": 225,
+  "behavior": [
+    "GetRawText preserves JSON quoting, null and lowercase booleans; display ToString caused six of seven new lookup cases to fail before the change.",
+    "Typed objects, arrays, numeric values, missing keys and already typed runtime objects retain their contracts.",
+    "Generated user-config metadata now falls back for unknown runtime plugin types and custom converters. A new exact-byte case failed before the fix; it now passes.",
+    "Interfaces retain netcoreapp3.1 and unchanged public signatures. The direct JsonElement Deserialize overload is unavailable in that reference API."
+  ],
+  "decisionBenchmark": {
+    "package": "BenchmarkDotNet0.15.8",
+    "runtime": ".NET10.0.14",
+    "sourceSha256": "f1ddf861b8498171a0498716cc72263f0df88c91912332e4df2020be50e153a4",
+    "method": "Task-scoped side-by-side conversion-only benchmark; setup validates all alternatives; Dry6 cases, one representative default case, then ShortRun6cases (three measured iterations). Not a Windows or cold-start result. No shipping package dependency added.",
+    "comparisonMarkdown": "```\n\nBenchmarkDotNet v0.15.8, Linux CachyOS\nAMD Ryzen 7 9800X3D 0.60GHz, 1 CPU, 16 logical and 8 physical cores\n.NET SDK 11.0.100\n  [Host]   : .NET 10.0.14 (10.0.14, 42.42.42.42424), X64 RyuJIT x86-64-v4\n  ShortRun : .NET 10.0.14 (10.0.14, 42.42.42.42424), X64 RyuJIT x86-64-v4\n\nJob=ShortRun  IterationCount=3  LaunchCount=1  \nWarmupCount=3  \n\n```\n| Method    | PayloadLength | Mean     | Error       | StdDev   | Ratio | RatioSD | Gen0   | Gen1   | Allocated | Alloc Ratio |\n|---------- |-------------- |---------:|------------:|---------:|------:|--------:|-------:|-------:|----------:|------------:|\n| **OldText**   | **64**            | **274.9 ns** |    **54.06 ns** |  **2.96 ns** |  **1.00** |    **0.01** | **0.0219** |      **-** |    **1112 B** |        **1.00** |\n| RawText   | 64            | 296.3 ns |    56.62 ns |  3.10 ns |  1.08 |    0.01 | 0.0219 |      - |    1112 B |        1.00 |\n| Utf8Bytes | 64            | 427.0 ns |   161.66 ns |  8.86 ns |  1.55 |    0.03 | 0.0200 |      - |    1008 B |        0.91 |\n|           |               |          |             |          |       |         |        |        |           |             |\n| **OldText**   | **4096**          | **771.1 ns** |    **67.28 ns** |  **3.69 ns** |  **1.00** |    **0.01** | **0.3433** | **0.0048** |   **17240 B** |        **1.00** |\n| RawText   | 4096          | 747.8 ns |   263.84 ns | 14.46 ns |  0.97 |    0.02 | 0.3433 | 0.0048 |   17240 B |        1.00 |\n| Utf8Bytes | 4096          | 877.9 ns | 1,416.78 ns | 77.66 ns |  1.14 |    0.09 | 0.2613 |      - |   13104 B |        0.76 |\n",
+    "decision": "Choose GetRawText correctness fix. UTF8 SerializeToUtf8Bytes alternative reduces allocation but is slower for the small metadata case; larger timing intervals overlap substantially. No throughput speedup claimed."
+  },
+  "correctedChecks": [
+    "Existing user-config fast handler failed runtime metadata serialization in the new case.",
+    "Six new lookup cases failed before fixing JSON representation.",
+    "Initial BDN dry run found zero executable cases because project discovery started at the repo root and followed an existing Wine drive symlink. Running from the task-scoped project directory yielded6valid dry cases and subsequent real measurements."
+  ],
+  "limits": [
+    "Runtime interface3.1 compatibility is compile-time; native tests run on private.NET9.0.23 and Linux on.NET10.0.14.",
+    "GetRawText retains a string allocation to preserve compatibility without introducing a slower UTF8 reserialization path. A direct modern API requires a future dependency/target decision.",
+    "No real network, installation, rendered UI or game startup performance claim."
+  ]
+}
