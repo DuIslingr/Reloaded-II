@@ -1,0 +1,34 @@
+{
+  "scope": "F20 lazy pack codecs and conditional startup writes",
+  "nativeGroups": {
+    "startup-side-effects": {
+      "total": 14,
+      "passed": 14,
+      "failed": 0
+    },
+    "startup-regression": {
+      "total": 41,
+      "passed": 41,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 79,
+      "passed": 79,
+      "failed": 0
+    }
+  },
+  "portableSamples": 225,
+  "behavior": [
+    "Converter factory0calls at construction,1onfirstuse and subsequent/concurrent calls; failures do not repeatedly initialize.",
+    "Actual16x16owned PNG converts to JPEG XL and decodes to16x16onworker.",
+    "Unchanged LoaderConfig preserves bytes/write timestamp; runtime-only portable flag ignored for persistence comparison.",
+    "Raw pre-sanitization comparison persists pending feed migration; malformed/null JSON fails with path and preserves bytes.",
+    "Registry values checked by text/kind before writing; keys deterministically closed; tests use only ownedGUIDsubkeys and remove them.",
+    "User environment variable set only when its persisted value differs."
+  ],
+  "limits": [
+    "No rendered startup speed or isolated native codec initialization timing claim.",
+    "Registry helper verified under owned test key; actual user protocol registrations not changed by tests.",
+    "Save-if-changed is not a transactional merge with arbitrary concurrent external settings editors."
+  ]
+}

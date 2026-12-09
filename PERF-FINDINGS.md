@@ -266,6 +266,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Fix:** Initialize codecs on first use, write settings/registrations only when changed and dispose registry keys.
 **Startup:** Launcher. Constructor/file/registry sites confirmed; codec native-initialization cost is not measured.
 
+**Resolution:** Startup binds a lazy image-converter adapter, with initialization deferred until first conversion. Registry registration reads existing text/kind and writes only differences, closing owned key handles; the user environment value is also set only on change. Settings comparison reads persisted JSON before sanitization, ignores the runtime-only portable flag and preserves pending migrations rather than masking them. Fourteen native cases pass, including an actual owned 16×16 PNG/JPEG XL round trip, byte/timestamp preservation, migration, malformed-file preservation and temporary registry-key cleanup. Startup regression passes 41/41, the combined group 79/79, and 225 portable samples pass. No rendered startup or isolated codec-time improvement is claimed. See [evidence](tools/performance/baseline-startup-writes.json).
+
 #### F21. Publishing supplies deferred compiled-regex sequences per file
 **Impact:** Two Select pipelines defer regex construction and are passed into the matcher for each asset file; re-enumeration would repeatedly compile the same user patterns.
 **Files:** source/Reloaded.Mod.Launcher.Lib/Models/ViewModel/Dialog/PublishModDialogViewModel.cs:247, source/Reloaded.Mod.Launcher.Lib/Models/ViewModel/Dialog/PublishModDialogViewModel.cs:251.
