@@ -25,6 +25,8 @@ var config = IConfig<LoaderConfig>.FromPath(Path.Combine(root, "ReloadedII.json"
 var app = IConfig<ApplicationConfig>.FromPath(Path.Combine(root, "Apps", "synthetic", "AppConfig.json"));
 var modsPath = Path.Combine(root, "Mods");
 var scenario = args[2];
+var serviceSettleMs = int.TryParse(Environment.GetEnvironmentVariable("RELOADED_PERF_SETTLE_MS"), out var settle) ? settle : 0;
+if (serviceSettleMs < 0 || serviceSettleMs > 10000) throw new ArgumentOutOfRangeException(nameof(serviceSettleMs));
 List<PathTuple<ModConfig>>? mods = null;
 ObservableCollection<PathTuple<ModConfig>>? old = null;
 ModConfig[]? configs = null;
@@ -82,7 +84,14 @@ switch (scenario)
         resultCount = apps.Items.Count + modService.Items.Count + users.Items.Count;
         if (apps.Items.Count != 1 || modService.Items.Count != app.EnabledMods.Length || users.Items.Count != app.EnabledMods.Length)
             throw new InvalidOperationException("Config service initialization was incomplete.");
-        // No IDisposable on these services; keep them alive until process exit.
+        if (serviceSettleMs > 0)
+        {
+            // Include deferred watcher work when comparing total allocation, not just constructor return.
+            await Task.Delay(serviceSettleMs);
+            resultCount = apps.GetSnapshot().Length + modService.GetSnapshot().Length + users.GetSnapshot().Length;
+            if (resultCount != 2 * app.EnabledMods.Length + 1) throw new InvalidOperationException("Catalog changed after initialization.");
+        }
+        // Keep services alive throughout the measurement window.
         GC.KeepAlive(apps);
         GC.KeepAlive(modService);
         GC.KeepAlive(users);
@@ -135,7 +144,7 @@ Console.WriteLine(JsonSerializer.Serialize(new
 {
     scenario, elapsedMs = watch.Elapsed.TotalMilliseconds, allocatedBytes = allocated,
     gen0 = collections[0], gen1 = collections[1], gen2 = collections[2],
-    resultCount, notifications, runtime = RuntimeInformation.FrameworkDescription,
+    resultCount, notifications, serviceSettleMs, runtime = RuntimeInformation.FrameworkDescription,
     os = RuntimeInformation.OSDescription, architecture = RuntimeInformation.ProcessArchitecture.ToString(),
     ioAssembly = typeof(ModConfig).Assembly.GetName().Version?.ToString()
 }));

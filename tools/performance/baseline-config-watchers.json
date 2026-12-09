@@ -1,0 +1,135 @@
+{
+  "scope": "F12 configured-once watchers, bounded coalescing and ordered snapshot publication",
+  "watchers": {
+    "beforePerService": 7,
+    "afterPerService": 2,
+    "beforeThreeServices": 21,
+    "afterThreeServices": 6
+  },
+  "coalescing": {
+    "quietPeriodMs": 75,
+    "maxSchedulingDelayMs": 500,
+    "versionRecordsTriggerFullRefreshAbove": 4096
+  },
+  "portableBaselineSamples": 225,
+  "constructorComparison": [
+    {
+      "mods": 50,
+      "profile": "clean",
+      "beforeMedianMs": 38.1597,
+      "afterMedianMs": 26.7849,
+      "beforeAllocatedBytes": 7140832,
+      "afterAllocatedBytes": 1969336
+    },
+    {
+      "mods": 50,
+      "profile": "large",
+      "beforeMedianMs": 90.3896,
+      "afterMedianMs": 38.7576,
+      "beforeAllocatedBytes": 21559120,
+      "afterAllocatedBytes": 3341480
+    },
+    {
+      "mods": 200,
+      "profile": "clean",
+      "beforeMedianMs": 69.1942,
+      "afterMedianMs": 32.3238,
+      "beforeAllocatedBytes": 21033416,
+      "afterAllocatedBytes": 6694080
+    },
+    {
+      "mods": 200,
+      "profile": "large",
+      "beforeMedianMs": 186.2151,
+      "afterMedianMs": 45.8459,
+      "beforeAllocatedBytes": 52592328,
+      "afterAllocatedBytes": 9473936
+    },
+    {
+      "mods": 500,
+      "profile": "clean",
+      "beforeMedianMs": 136.4044,
+      "afterMedianMs": 42.4865,
+      "beforeAllocatedBytes": 48024624,
+      "afterAllocatedBytes": 15997864
+    },
+    {
+      "mods": 500,
+      "profile": "large",
+      "beforeMedianMs": 406.0785,
+      "afterMedianMs": 60.1893,
+      "beforeAllocatedBytes": 114147968,
+      "afterAllocatedBytes": 21574640
+    }
+  ],
+  "fixed650msWindow": {
+    "baselineProductionCommit": "c6bb632c",
+    "method": "Identical current measurement code against archived old production services and current services, fresh process per sample, five samples per row, includes an additional650ms wait. Temporary baseline archive copy removed.",
+    "rows": [
+      {
+        "mods": 500,
+        "profile": "clean",
+        "beforeMedianMsIncludingWait": 790.2057,
+        "afterMedianMsIncludingWait": 693.4825,
+        "beforeAllocatedBytes": 48045176,
+        "afterAllocatedBytes": 16016376
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "beforeMedianMsIncludingWait": 1052.1381,
+        "afterMedianMsIncludingWait": 720.8682,
+        "beforeAllocatedBytes": 114167984,
+        "afterAllocatedBytes": 21593152
+      }
+    ]
+  },
+  "linuxTests": {
+    "net7": {
+      "total": 83,
+      "passed": 79,
+      "failed": 0
+    },
+    "net5": {
+      "total": 83,
+      "passed": 79,
+      "failed": 0
+    }
+  },
+  "nativeTests": {
+    "net7": {
+      "total": 87,
+      "passed": 87,
+      "failed": 0
+    },
+    "net5": {
+      "total": 87,
+      "passed": 87,
+      "failed": 0
+    }
+  },
+  "nativeExistingGroups": {
+    "startup-catalog": {
+      "total": 12,
+      "passed": 12,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 79,
+      "passed": 79,
+      "failed": 0
+    }
+  },
+  "behavior": [
+    "50-config atomic subtree import publishes one complete reset.",
+    "Subtree rename/deletion remain batched;30atomic writes reparse the changed file1..10times and retain untouched config identity.",
+    "Continuous writes publish before the writer finishes; disposing pending changes prevents publication.",
+    "Controlled full/full and full/file update/deletion races cannot roll newer publications back."
+  ],
+  "limits": [
+    "Scheduling delay is bounded; filesystem IO and owner dispatcher latency are additional.",
+    "Already-running discovery may finish after Dispose; it cannot publish afterward.",
+    "Real watcher buffer overflow not forced; error callbacks report and schedule full recovery.",
+    "Steady pre-populated synthetic catalogs; no rendered WPF or Wine first-paint claim."
+  ]
+}
