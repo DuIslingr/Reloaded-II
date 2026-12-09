@@ -545,3 +545,10 @@ not intended to be submitted as one upstream PR.
 ## Bulk config persistence
 
 Build the portable host, then run `python3 tools/performance/measure-config-writes.py --output <artifact-path>` inside the required memory-capped scope. It writes owned metadata fixtures with 50/200/500 mods, measures actual atomic ModConfig/AppConfig/LoaderConfig persistence in five fresh processes per size, validates counts and removes the fixtures. Compare the same harness before and after; runtime plugin metadata compatibility remains required.
+
+
+## Real installation exclusion previews
+
+`Reloaded.Mod.Performance.Windows.exe preview-install <owned-copy>` runs the actual exclusion helper for each ModConfig, records per-mod timing/allocation and sorted excluded-set hashes, and never saves the input configs. The copy requires `.reloaded-real-preview-owned`. An optional third argument writes JSON into its parent artifact directory for Wine GUI-subsystem processes.
+
+Build matched source snapshots with only the regex materialization change; publish each under `<share>/before-build/publish` and `after-build/publish`. Keep the owned input at `<share>/installation`, then use `prepare-real-install-preview.py --share <share> --completion <new-name>` and `winboat.py --share <share> --script run-real-install-preview.ps1 --completion <same-name> --timeout 900`. `run-wine-real-preview.py --prefix-root <existing-owned-game-root> --share <share> --output <unused-json>` repeats ten balanced samples under the same isolated Proton prefix with scoped resource sampling. All build/test commands require the repository memory-capped scope. Compare within a platform: redirected RDP filesystem access differs from Wine Z: access. Diagnostic hooks/traces and compatibility-validation runs are excluded from authoritative timings.
