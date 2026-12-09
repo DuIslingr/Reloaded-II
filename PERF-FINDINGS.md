@@ -247,6 +247,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 **Startup:** Startup/config updates, not ordinary generated deserialization.
 **Caveat:** ModUserConfig and ModSet already return true, contrary to the plan's “all config writes” wording. Contexts already use the default generation mode; simply “enable serialization in the contexts” is not the whole fix.
 
+**Resolution for the three core writers:** LoaderConfig/ApplicationConfig/ModConfig now use cached generated metadata, preserving arbitrary runtime plugin values with a reflection fallback. Metadata-only generation is required: two new cases initially caught fast handlers bypassing that fallback. Final exact-byte/roundtrip/converter/private-getter/preservation cases pass within 83 portable tests per target (four Windows-only skips), and 91/91 native cases per shipping target. Startup 55/55 and combined loader/IO/updater 81/81 pass; WPF builds and all 225 portable baseline samples pass. Identical fresh-process bulk persistence of 500 mod configs plus app/loader configs falls from 33.7 to 21.3 ms median (five samples each), allocation 6.99 to 6.49 MB. This includes atomic file writes and is not a game startup claim. See [evidence](tools/performance/baseline-config-serialization.json).
+
 #### F18. Web download retries do not truncate their previous output
 **Impact:** A shorter successful response after a failed longer attempt can leave trailing bytes; response streams are also not explicitly disposed.
 **Files:** source/Reloaded.Mod.Loader.Update/Providers/Web/WebDownloadablePackage.cs:119, source/Reloaded.Mod.Loader.Update/Providers/Web/WebDownloadablePackage.cs:120.

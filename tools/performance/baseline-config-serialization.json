@@ -1,0 +1,545 @@
+{
+  "scope": "F17 generated core config serialization with runtime metadata fallback",
+  "portableIO": {
+    "net7": "83 passed,4 Windows-only skipped",
+    "net5": "83 passed,4 Windows-only skipped"
+  },
+  "nativeIO": {
+    "net7": 91,
+    "net5": 91
+  },
+  "nativeRegression": {
+    "startup-regression": {
+      "total": 55,
+      "passed": 55,
+      "failed": 0
+    },
+    "combined-local": {
+      "total": 81,
+      "passed": 81,
+      "failed": 0
+    }
+  },
+  "portableBaselineSamples": 225,
+  "bulkWritesBefore": {
+    "method": "Fresh process per sample; five samples per size; filesystem warm. Actual ModConfig/AppConfig/LoaderConfig atomic writes after discovery. Includes write JIT/metadata, excludes discovery, process launch and fixture generation. No forced GC.",
+    "hostSha256": "497dacad7c9a087d14b429487c4f21c9bd5ddd6a85331ab60b29fc8040d59081",
+    "ioSha256": "66da8dc3941b97e9978407a6709d3528b083d2eeb6bf5dcf4b3ef7bbd2da6d51",
+    "rows": [
+      {
+        "mods": 50,
+        "medianMs": 23.6798,
+        "medianAllocatedBytes": 1214264,
+        "samples": [
+          {
+            "scenario": "config-write",
+            "elapsedMs": 22.4822,
+            "allocatedBytes": 1200584,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 27.5987,
+            "allocatedBytes": 1213944,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 28.3751,
+            "allocatedBytes": 1222904,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 20.7349,
+            "allocatedBytes": 1246000,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 23.6798,
+            "allocatedBytes": 1214264,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          }
+        ]
+      },
+      {
+        "mods": 200,
+        "medianMs": 25.3826,
+        "medianAllocatedBytes": 3139224,
+        "samples": [
+          {
+            "scenario": "config-write",
+            "elapsedMs": 24.6313,
+            "allocatedBytes": 3139224,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 25.3826,
+            "allocatedBytes": 3136472,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 25.3658,
+            "allocatedBytes": 3137952,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 26.9155,
+            "allocatedBytes": 3149208,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 30.5609,
+            "allocatedBytes": 3171088,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          }
+        ]
+      },
+      {
+        "mods": 500,
+        "medianMs": 33.6672,
+        "medianAllocatedBytes": 6990424,
+        "samples": [
+          {
+            "scenario": "config-write",
+            "elapsedMs": 33.6672,
+            "allocatedBytes": 6988504,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 28.1045,
+            "allocatedBytes": 6990424,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 35.053,
+            "allocatedBytes": 7002072,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 33.9355,
+            "allocatedBytes": 7013128,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 32.7536,
+            "allocatedBytes": 6987096,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          }
+        ]
+      }
+    ]
+  },
+  "bulkWritesAfter": {
+    "method": "Fresh process per sample; five samples per size; filesystem warm. Actual ModConfig/AppConfig/LoaderConfig atomic writes after discovery. Includes write JIT/metadata, excludes discovery, process launch and fixture generation. No forced GC.",
+    "hostSha256": "9c16946a837db419318fefb24d6f92ec1ba7d8bb2f9f0d282ed5d4aeaa6287bb",
+    "ioSha256": "e408f2a5817ef8ca819028c5ed346bb65abbc708d1ad4a8443fae69b11a05559",
+    "rows": [
+      {
+        "mods": 50,
+        "medianMs": 18.3613,
+        "medianAllocatedBytes": 701528,
+        "samples": [
+          {
+            "scenario": "config-write",
+            "elapsedMs": 17.3399,
+            "allocatedBytes": 701528,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 20.2739,
+            "allocatedBytes": 713864,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 24.7399,
+            "allocatedBytes": 701528,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 17.2055,
+            "allocatedBytes": 701528,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 18.3613,
+            "allocatedBytes": 713864,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 52,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          }
+        ]
+      },
+      {
+        "mods": 200,
+        "medianMs": 19.4579,
+        "medianAllocatedBytes": 2639656,
+        "samples": [
+          {
+            "scenario": "config-write",
+            "elapsedMs": 19.4579,
+            "allocatedBytes": 2627320,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 20.0937,
+            "allocatedBytes": 2639656,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 24.4921,
+            "allocatedBytes": 2639656,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 16.1644,
+            "allocatedBytes": 2639656,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 18.6289,
+            "allocatedBytes": 2639656,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 202,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          }
+        ]
+      },
+      {
+        "mods": 500,
+        "medianMs": 21.281,
+        "medianAllocatedBytes": 6491176,
+        "samples": [
+          {
+            "scenario": "config-write",
+            "elapsedMs": 20.423,
+            "allocatedBytes": 6478840,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 26.532,
+            "allocatedBytes": 6491176,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 21.281,
+            "allocatedBytes": 6478840,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 24.5973,
+            "allocatedBytes": 6491176,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          },
+          {
+            "scenario": "config-write",
+            "elapsedMs": 21.1901,
+            "allocatedBytes": 6491176,
+            "gen0": 0,
+            "gen1": 0,
+            "gen2": 0,
+            "resultCount": 502,
+            "notifications": 0,
+            "serviceSettleMs": 0,
+            "runtime": ".NET 10.0.14",
+            "os": "CachyOS",
+            "architecture": "X64",
+            "ioAssembly": "2.8.0.0"
+          }
+        ]
+      }
+    ]
+  },
+  "behavior": [
+    "Core config writers use cached generated metadata in metadata-only mode. Reflection fallback remains available for arbitrary runtime PluginData values, including custom converters.",
+    "Exact reflection/generated JSON equality and generated roundtrip for LoaderConfig/ApplicationConfig/ModConfig; both sync and async file bytes match their previous newline behavior.",
+    "Internal getter JsonInclude path properties retained; runtime-only JsonIgnore flags excluded.",
+    "Serialization failures preserve the original file and clean temporary files."
+  ],
+  "correctedChecks": [
+    "Two initial new compatibility tests failed when the generated fast handlers bypassed the runtime fallback and rejected JsonElement plugin values. Metadata-only generation corrected both; original failed TRX retained."
+  ],
+  "limits": [
+    "Bulk write samples use warm filesystem caches and freshly started processes; they include atomic file IO and serialization JIT, exclude discovery and process startup, and are not game startup or first-paint measurements.",
+    "Native shipping-target assemblies ran on private.NET9.0.23, not original.NET5/7runtimes.",
+    "Reflection remains intentionally supported for unknown plugin-defined runtime types.",
+    "PluginData.TryGetValue and the already-enabled ModUserConfig writer are separate follow-ups."
+  ]
+}
