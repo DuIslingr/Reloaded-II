@@ -285,6 +285,8 @@ low = deployment hypothesis. Startup identifies the calling path, not measured f
 
 **F21 preview resolution:** The actual exclusion-preview model now compiles its regex arrays once per scan. Ten fresh native processes validate the same225excluded relative paths out of252owned files, including include overrides and nested paths. Five-process medians fall from344.9 to4.43ms and7.60MB to350KB allocation. Existing combined cases pass81/81, WPF builds and all225portable baseline samples pass. This measures the real preview helper, excluding fixture setup and dialog rendering; it does not measure archive publishing or uploads. All patterns now validate before matching. See [evidence](tools/performance/baseline-publish-preview.json).
 
+**Real-install follow-up:** The user-confirmed backed-up installation contains47configs (46uniqueIDs),5582files and14.7GB across P5R/P3R plus frameworks. Five fresh processes per variant produce identical excluded sets for all47configs. Aggregate preview medians are8.21s→2.86s on nativeWindows (RDP-backed filesystem) and5.30s→0.16s underWine; native allocations fall84.8MB→6.0MB and Wine allocations86.0MB→7.38MB. Original file metadata/config hashes remain unchanged. Wine uses the same real data directly; absolute platform timings are not comparable because filesystem transport differs. These are exclusion-list computations, not rendered UI or game timings. See [real-data evidence](tools/performance/baseline-real-install-preview.json).
+
 ### Low
 
 #### F22. Publish/rendering/runtime choices remain hypotheses

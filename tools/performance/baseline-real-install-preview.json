@@ -1,0 +1,91 @@
+{
+  "scope": "User-requested real backed-up Reloaded installation exclusion previews",
+  "dataset": {
+    "modConfigs": 47,
+    "uniqueModIds": 46,
+    "files": 5582,
+    "payloadBytes": 14694202377,
+    "games": [
+      "Persona5Royal",
+      "Persona3Reload"
+    ],
+    "sourcePreserved": true
+  },
+  "results": {
+    "nativeWindows": {
+      "before": {
+        "previewMedianMs": 8205.134,
+        "allocatedMedianBytes": 84827872,
+        "wholeProbeCpuMedianMs": 7203.125,
+        "peakWorkingSetMedianBytes": 62668800,
+        "previewSamplesMs": [
+          8205.134,
+          8214.1773,
+          8221.2951,
+          8115.55,
+          8109.2322
+        ]
+      },
+      "after": {
+        "previewMedianMs": 2860.5148,
+        "allocatedMedianBytes": 6009328,
+        "wholeProbeCpuMedianMs": 1953.125,
+        "peakWorkingSetMedianBytes": 53329920,
+        "previewSamplesMs": [
+          2901.7726,
+          2860.5148,
+          2799.4871,
+          2872.7042,
+          2794.6072
+        ]
+      }
+    },
+    "wine": {
+      "before": {
+        "previewMedianMs": 5308.0691,
+        "allocatedMedianBytes": 86049760,
+        "wholeProbeCpuMedianMs": 5780,
+        "peakWorkingSetMedianBytes": 266133504,
+        "previewSamplesMs": [
+          5308.0691,
+          5364.0054,
+          5352.9447,
+          5271.2151,
+          5259.2304
+        ]
+      },
+      "after": {
+        "previewMedianMs": 154.3059,
+        "allocatedMedianBytes": 7383088,
+        "wholeProbeCpuMedianMs": 250,
+        "peakWorkingSetMedianBytes": 177225728,
+        "previewSamplesMs": [
+          170.5776,
+          152.2209,
+          154.3059,
+          147.1384,
+          164.5904
+        ]
+      }
+    }
+  },
+  "correctness": "All47config-relative file counts, excluded counts and sorted-set SHA256 values agree across all20authoritative samples. Original file metadata and config hashes unchanged in the recorded before/after manifest.",
+  "method": "Five fresh processes per variant per platform; balanced order. Same real reflink-copy input tree. One actual exclusion-preview helper call per mod. Helper elapsed/allocation excludes config/model setup, validation file counting and output hashing; whole-probe CPU/working set includes those. No forcedGC or network requests.",
+  "wine": {
+    "protonVersion": "1792530497 cachyos-11.0-20261015-slr",
+    "runtime": ".NET9.0.23 self-contained Windows runtime",
+    "flags": "Both final variants CETCompat=false; known-working Proton environment with Windows DOTNET_ROOT and dsound=b. No debug hook or host trace in final Wine02."
+  },
+  "limits": [
+    "NativeWindows reads the data through the redirected RDP drive; Wine reads it throughZ:. Compare before/after within each platform, not absolute Windows-versus-Wine time.",
+    "These are exclusion-list computations; no rendered dialog, game startup, image-preview or live-download timing is implied.",
+    "Per-rowGC fields include post-helper validation/hashing; not used as isolated helper collection measurements.",
+    "Native data used the first validated probe build; later artifact-output/entrypoint isolation changes were used to make Wine diagnostics observable. Preview algorithm/library comparison is unchanged."
+  ],
+  "correctedChecks": [
+    "First real probe builds missed System.IO imports; corrected before native measurements.",
+    "Wine startup diagnostics initially failed with exit82 before entrypoint output. Known-working Proton environment resolved startup; combined changes are not isolated as a single proven cause.",
+    "WineFull01used differing CET apphost flags and is retained for functional validation only. FinalWine02matches flags and is the timing source.",
+    "Temporary .NET9 template creation rejected by SDK11; created supported template and retargeted diagnostic-only project. No shipping target changed."
+  ]
+}
