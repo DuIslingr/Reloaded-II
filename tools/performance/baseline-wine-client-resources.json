@@ -1,0 +1,894 @@
+{
+  "scope": "Bounded rendered WPF client under Proton/Wine using owned copies of the real mod library and prefix",
+  "runs": {
+    "run-05": {
+      "success": true,
+      "wallSecondsIncludingProtonStartupAndObservationDelays": 36.79518952500075,
+      "clientCpuMsLastSample": 8340,
+      "clientPeakWorkingSetBytesSampled": 609128448,
+      "clientAllocatedBytesSampledDelta": 147194808,
+      "gcCollectionDeltas": [
+        12,
+        12,
+        12
+      ],
+      "logicalHttpRequests": 29,
+      "wireHeaderSendAttempts": 33,
+      "logicalRequestsByHost": {
+        "reloaded-project.github.io": 4,
+        "images.gamebanana.com": 21,
+        "gamebanana.com": 4
+      },
+      "wireAttemptsByOriginalRequestHost": {
+        "unmapped": 33
+      },
+      "statuses": {
+        "200": 29
+      },
+      "redirectEvents": 8,
+      "failedEvents": 0,
+      "peakLogicalConcurrency": 8,
+      "packages": [
+        {
+          "kind": "package",
+          "game": 16951,
+          "Id": "p5rpc.blame.scene.fix",
+          "Name": "10/27 Blame Scene Fix",
+          "declaredBytes": 20539,
+          "project": "https://gamebanana.com/mods/636910"
+        },
+        {
+          "kind": "package",
+          "game": 16951,
+          "Id": "p5rpc.blame.scene.fix.R&V",
+          "Name": "10/27 Blame Scene Fix (Rose and Violet)",
+          "declaredBytes": 20757,
+          "project": "https://gamebanana.com/mods/636910"
+        },
+        {
+          "kind": "package",
+          "game": 18557,
+          "Id": "P3R.AlwaysCutin",
+          "Name": "Always Cutin",
+          "declaredBytes": 1195,
+          "project": "https://gamebanana.com/mods/496571"
+        },
+        {
+          "kind": "package",
+          "game": 18557,
+          "Id": "p3r.timer.personalspace.art1",
+          "Name": "\"Personal Space\" in Junpei's Intro Scene (Artistic Liberties 1)",
+          "declaredBytes": 3654,
+          "project": "https://gamebanana.com/mods/516771"
+        }
+      ],
+      "installed": [
+        {
+          "kind": "download-complete",
+          "game": 16951,
+          "Id": "p5rpc.blame.scene.fix",
+          "Progress": 100,
+          "installedConfigs": 1
+        },
+        {
+          "kind": "download-complete",
+          "game": 16951,
+          "Id": "p5rpc.blame.scene.fix.R&V",
+          "Progress": 100,
+          "installedConfigs": 1
+        },
+        {
+          "kind": "download-complete",
+          "game": 18557,
+          "Id": "P3R.AlwaysCutin",
+          "Progress": 100,
+          "installedConfigs": 1
+        },
+        {
+          "kind": "download-complete",
+          "game": 18557,
+          "Id": "p3r.timer.personalspace.art1",
+          "Progress": 100,
+          "installedConfigs": 1
+        }
+      ],
+      "stages": [
+        {
+          "elapsedMs": 4.4897,
+          "kind": "stage",
+          "stage": "profile-start",
+          "sampleDistanceMs": 40.2966,
+          "cpuMs": 100,
+          "allocatedBytes": 399240,
+          "workingSetBytes": 181624832
+        },
+        {
+          "elapsedMs": 628.7701,
+          "kind": "stage",
+          "stage": "startup: Creating Default Config",
+          "sampleDistanceMs": 125.36249999999995,
+          "cpuMs": 500,
+          "allocatedBytes": 22776552,
+          "workingSetBytes": 327700480
+        },
+        {
+          "elapsedMs": 639.7833,
+          "kind": "stage",
+          "stage": "dependency-check-omitted-in-owned-test",
+          "sampleDistanceMs": 121.1946999999999,
+          "cpuMs": 820,
+          "allocatedBytes": 30809392,
+          "workingSetBytes": 379207680
+        },
+        {
+          "elapsedMs": 645.8134,
+          "kind": "stage",
+          "stage": "startup: Setting up Resources",
+          "sampleDistanceMs": 115.16459999999995,
+          "cpuMs": 820,
+          "allocatedBytes": 30809392,
+          "workingSetBytes": 379207680
+        },
+        {
+          "elapsedMs": 718.5058,
+          "kind": "stage",
+          "stage": "unrelated-update-checks-omitted-in-owned-test",
+          "sampleDistanceMs": 42.47219999999993,
+          "cpuMs": 820,
+          "allocatedBytes": 30809392,
+          "workingSetBytes": 379207680
+        },
+        {
+          "elapsedMs": 718.6201,
+          "kind": "stage",
+          "stage": "startup: Running Sanity Checks",
+          "sampleDistanceMs": 42.35789999999997,
+          "cpuMs": 820,
+          "allocatedBytes": 30809392,
+          "workingSetBytes": 379207680
+        },
+        {
+          "elapsedMs": 718.6451,
+          "kind": "stage",
+          "stage": "bootstrapper-sanity-writes-omitted-in-owned-test",
+          "sampleDistanceMs": 42.332899999999995,
+          "cpuMs": 820,
+          "allocatedBytes": 30809392,
+          "workingSetBytes": 379207680
+        },
+        {
+          "elapsedMs": 718.7276,
+          "kind": "stage",
+          "stage": "startup: Load Complete in: 92ms",
+          "sampleDistanceMs": 42.2503999999999,
+          "cpuMs": 820,
+          "allocatedBytes": 30809392,
+          "workingSetBytes": 379207680
+        },
+        {
+          "elapsedMs": 813.517,
+          "kind": "stage",
+          "stage": "startup-base-page-rendered",
+          "sampleDistanceMs": 52.5390000000001,
+          "cpuMs": 820,
+          "allocatedBytes": 30809392,
+          "workingSetBytes": 379207680
+        },
+        {
+          "elapsedMs": 3904.8471,
+          "kind": "stage",
+          "stage": "search-start",
+          "sampleDistanceMs": 98.5927999999999,
+          "cpuMs": 1560,
+          "allocatedBytes": 83968752,
+          "workingSetBytes": 450605056
+        },
+        {
+          "elapsedMs": 3923.5647,
+          "kind": "stage",
+          "stage": "search-start",
+          "sampleDistanceMs": 79.87519999999995,
+          "cpuMs": 1560,
+          "allocatedBytes": 83968752,
+          "workingSetBytes": 450605056
+        },
+        {
+          "elapsedMs": 3930.3746,
+          "kind": "stage",
+          "stage": "search-stop",
+          "sampleDistanceMs": 73.06529999999975,
+          "cpuMs": 1560,
+          "allocatedBytes": 83968752,
+          "workingSetBytes": 450605056
+        },
+        {
+          "elapsedMs": 4021.6372,
+          "kind": "stage",
+          "stage": "search-stop",
+          "sampleDistanceMs": 18.19730000000027,
+          "cpuMs": 1560,
+          "allocatedBytes": 83968752,
+          "workingSetBytes": 450605056
+        },
+        {
+          "elapsedMs": 4118.5431,
+          "kind": "stage",
+          "stage": "initial-all-catalog-ready",
+          "sampleDistanceMs": 115.10320000000002,
+          "cpuMs": 1560,
+          "allocatedBytes": 83968752,
+          "workingSetBytes": 450605056
+        },
+        {
+          "elapsedMs": 6118.4507,
+          "kind": "stage",
+          "stage": "browse-game-16951",
+          "sampleDistanceMs": 115.60410000000047,
+          "cpuMs": 3140,
+          "allocatedBytes": 95243784,
+          "workingSetBytes": 510017536
+        },
+        {
+          "elapsedMs": 6118.7718,
+          "kind": "stage",
+          "stage": "search-start",
+          "sampleDistanceMs": 115.92520000000059,
+          "cpuMs": 3140,
+          "allocatedBytes": 95243784,
+          "workingSetBytes": 510017536
+        },
+        {
+          "elapsedMs": 6122.7377,
+          "kind": "stage",
+          "stage": "search-stop",
+          "sampleDistanceMs": 119.89109999999982,
+          "cpuMs": 3140,
+          "allocatedBytes": 95243784,
+          "workingSetBytes": 510017536
+        },
+        {
+          "elapsedMs": 6123.1011,
+          "kind": "catalog",
+          "game": 16951,
+          "count": 56,
+          "sampleDistanceMs": 120.25450000000001,
+          "cpuMs": 3140,
+          "allocatedBytes": 95243784,
+          "workingSetBytes": 510017536
+        },
+        {
+          "elapsedMs": 8145.5262,
+          "kind": "stage",
+          "stage": "preview-p5rpc.blame.scene.fix",
+          "sampleDistanceMs": 108.28769999999895,
+          "cpuMs": 3990,
+          "allocatedBytes": 100732600,
+          "workingSetBytes": 529559552
+        },
+        {
+          "elapsedMs": 10646.956,
+          "kind": "stage",
+          "stage": "download-start-p5rpc.blame.scene.fix",
+          "sampleDistanceMs": 105.80270000000019,
+          "cpuMs": 4810,
+          "allocatedBytes": 105453896,
+          "workingSetBytes": 564359168
+        },
+        {
+          "elapsedMs": 11323.5705,
+          "kind": "download-complete",
+          "game": 16951,
+          "Id": "p5rpc.blame.scene.fix",
+          "Progress": 100,
+          "installedConfigs": 1,
+          "sampleDistanceMs": 70.04089999999997,
+          "cpuMs": 4970,
+          "allocatedBytes": 106277328,
+          "workingSetBytes": 556797952
+        },
+        {
+          "elapsedMs": 13328.8606,
+          "kind": "stage",
+          "stage": "preview-p5rpc.blame.scene.fix.R&V",
+          "sampleDistanceMs": 74.94590000000062,
+          "cpuMs": 5420,
+          "allocatedBytes": 111857248,
+          "workingSetBytes": 556724224
+        },
+        {
+          "elapsedMs": 15828.3796,
+          "kind": "stage",
+          "stage": "download-start-p5rpc.blame.scene.fix.R&V",
+          "sampleDistanceMs": 75.57079999999951,
+          "cpuMs": 5920,
+          "allocatedBytes": 115340456,
+          "workingSetBytes": 609067008
+        },
+        {
+          "elapsedMs": 16338.1884,
+          "kind": "download-complete",
+          "game": 16951,
+          "Id": "p5rpc.blame.scene.fix.R&V",
+          "Progress": 100,
+          "installedConfigs": 1,
+          "sampleDistanceMs": 85.04919999999947,
+          "cpuMs": 6110,
+          "allocatedBytes": 116784008,
+          "workingSetBytes": 559161344
+        },
+        {
+          "elapsedMs": 18338.5942,
+          "kind": "stage",
+          "stage": "browse-game-18557",
+          "sampleDistanceMs": 85.52379999999903,
+          "cpuMs": 6370,
+          "allocatedBytes": 122534696,
+          "workingSetBytes": 554704896
+        },
+        {
+          "elapsedMs": 18338.664,
+          "kind": "stage",
+          "stage": "search-start",
+          "sampleDistanceMs": 85.59360000000015,
+          "cpuMs": 6370,
+          "allocatedBytes": 122534696,
+          "workingSetBytes": 554704896
+        },
+        {
+          "elapsedMs": 18341.1565,
+          "kind": "stage",
+          "stage": "search-stop",
+          "sampleDistanceMs": 88.08610000000044,
+          "cpuMs": 6370,
+          "allocatedBytes": 122534696,
+          "workingSetBytes": 554704896
+        },
+        {
+          "elapsedMs": 18341.2868,
+          "kind": "catalog",
+          "game": 18557,
+          "count": 65,
+          "sampleDistanceMs": 88.21640000000116,
+          "cpuMs": 6370,
+          "allocatedBytes": 122534696,
+          "workingSetBytes": 554704896
+        },
+        {
+          "elapsedMs": 20345.8584,
+          "kind": "stage",
+          "stage": "preview-P3R.AlwaysCutin",
+          "sampleDistanceMs": 91.9900000000016,
+          "cpuMs": 6630,
+          "allocatedBytes": 126114672,
+          "workingSetBytes": 555696128
+        },
+        {
+          "elapsedMs": 22846.6308,
+          "kind": "stage",
+          "stage": "download-start-P3R.AlwaysCutin",
+          "sampleDistanceMs": 92.5635000000002,
+          "cpuMs": 7170,
+          "allocatedBytes": 129146040,
+          "workingSetBytes": 557813760
+        },
+        {
+          "elapsedMs": 23855.243,
+          "kind": "download-complete",
+          "game": 18557,
+          "Id": "P3R.AlwaysCutin",
+          "Progress": 100,
+          "installedConfigs": 1,
+          "sampleDistanceMs": 101.98379999999815,
+          "cpuMs": 7350,
+          "allocatedBytes": 130663800,
+          "workingSetBytes": 559472640
+        },
+        {
+          "elapsedMs": 25859.073,
+          "kind": "stage",
+          "stage": "preview-p3r.timer.personalspace.art1",
+          "sampleDistanceMs": 105.95470000000205,
+          "cpuMs": 7500,
+          "allocatedBytes": 136625320,
+          "workingSetBytes": 529248256
+        },
+        {
+          "elapsedMs": 28359.892,
+          "kind": "stage",
+          "stage": "download-start-p3r.timer.personalspace.art1",
+          "sampleDistanceMs": 106.5547000000006,
+          "cpuMs": 7900,
+          "allocatedBytes": 139632280,
+          "workingSetBytes": 548651008
+        },
+        {
+          "elapsedMs": 28869.4636,
+          "kind": "download-complete",
+          "game": 18557,
+          "Id": "p3r.timer.personalspace.art1",
+          "Progress": 100,
+          "installedConfigs": 1,
+          "sampleDistanceMs": 116.74459999999817,
+          "cpuMs": 8040,
+          "allocatedBytes": 141106480,
+          "workingSetBytes": 549441536
+        },
+        {
+          "elapsedMs": 30870.3621,
+          "kind": "stage",
+          "stage": "complete",
+          "sampleDistanceMs": 116.73070000000007,
+          "cpuMs": 8210,
+          "allocatedBytes": 146993344,
+          "workingSetBytes": 542793728
+        }
+      ],
+      "limits": [
+        "Diagnostic overhead is included; observation delays are intentional.",
+        "Logical HTTP events include cached operations. Header-send attempts include redirects and are not packet counts.",
+        "Client working set differs from the whole Proton scope; Wine reports privateBytes as zero, so it is omitted.",
+        "Stage resource attribution uses nearest250ms samples unless an immediate stage sample is present.",
+        "IO counters include runtime/cache/file operations and do not represent network bytes."
+      ]
+    },
+    "run-07": {
+      "success": true,
+      "wallSecondsIncludingProtonStartupAndObservationDelays": 30.81250162499782,
+      "clientCpuMsLastSample": 7350,
+      "clientPeakWorkingSetBytesSampled": 540372992,
+      "clientAllocatedBytesSampledDelta": 182908280,
+      "gcCollectionDeltas": [
+        7,
+        7,
+        6
+      ],
+      "logicalHttpRequests": 7,
+      "wireHeaderSendAttempts": 5,
+      "logicalRequestsByHost": {
+        "reloaded-project.github.io": 4,
+        "gamebanana.com": 1,
+        "packages.sewer56.moe": 2
+      },
+      "wireAttemptsByOriginalRequestHost": {
+        "unmapped": 5
+      },
+      "statuses": {
+        "200": 7
+      },
+      "redirectEvents": 2,
+      "failedEvents": 0,
+      "peakLogicalConcurrency": 3,
+      "packages": [
+        {
+          "kind": "package",
+          "game": 16951,
+          "Id": "MadarameBloomingVillia_431180",
+          "Name": "(Personal) Madarame Blooming Villian (Traditional)",
+          "declaredBytes": 7746956,
+          "project": "https://gamebanana.com/sounds/85383"
+        },
+        {
+          "kind": "package",
+          "game": 18557,
+          "Id": "Unreal.UE4SS.Mudkip",
+          "Name": "UE4SS",
+          "declaredBytes": 7531674,
+          "project": null
+        }
+      ],
+      "installed": [
+        {
+          "kind": "download-complete",
+          "game": 16951,
+          "Id": "MadarameBloomingVillia_431180",
+          "Progress": 100,
+          "installedConfigs": 1
+        },
+        {
+          "kind": "download-complete",
+          "game": 18557,
+          "Id": "Unreal.UE4SS.Mudkip",
+          "Progress": 100,
+          "installedConfigs": 1
+        }
+      ],
+      "stages": [
+        {
+          "elapsedMs": 54.2467,
+          "kind": "stage",
+          "stage": "profile-start",
+          "sampleDistanceMs": 0.0852999999999966,
+          "cpuMs": 90,
+          "allocatedBytes": 371904,
+          "workingSetBytes": 180629504
+        },
+        {
+          "elapsedMs": 629.8521,
+          "kind": "stage",
+          "stage": "startup: Creating Default Config",
+          "sampleDistanceMs": 0.03559999999993124,
+          "cpuMs": 610,
+          "allocatedBytes": 25256776,
+          "workingSetBytes": 360976384
+        },
+        {
+          "elapsedMs": 641.1564,
+          "kind": "stage",
+          "stage": "dependency-check-omitted-in-owned-test",
+          "sampleDistanceMs": 0.022699999999986176,
+          "cpuMs": 630,
+          "allocatedBytes": 25391176,
+          "workingSetBytes": 362471424
+        },
+        {
+          "elapsedMs": 646.6027,
+          "kind": "stage",
+          "stage": "startup: Setting up Resources",
+          "sampleDistanceMs": 0.02179999999998472,
+          "cpuMs": 640,
+          "allocatedBytes": 25455824,
+          "workingSetBytes": 363319296
+        },
+        {
+          "elapsedMs": 709.7515,
+          "kind": "stage",
+          "stage": "unrelated-update-checks-omitted-in-owned-test",
+          "sampleDistanceMs": 0.027699999999981628,
+          "cpuMs": 730,
+          "allocatedBytes": 28567096,
+          "workingSetBytes": 373997568
+        },
+        {
+          "elapsedMs": 710.2043,
+          "kind": "stage",
+          "stage": "startup: Running Sanity Checks",
+          "sampleDistanceMs": 0.022699999999986176,
+          "cpuMs": 730,
+          "allocatedBytes": 28575296,
+          "workingSetBytes": 374005760
+        },
+        {
+          "elapsedMs": 710.5459,
+          "kind": "stage",
+          "stage": "bootstrapper-sanity-writes-omitted-in-owned-test",
+          "sampleDistanceMs": 0.006099999999946704,
+          "cpuMs": 730,
+          "allocatedBytes": 28583496,
+          "workingSetBytes": 374013952
+        },
+        {
+          "elapsedMs": 712.0939,
+          "kind": "stage",
+          "stage": "startup: Load Complete in: 84ms",
+          "sampleDistanceMs": 0.020899999999983265,
+          "cpuMs": 730,
+          "allocatedBytes": 28632328,
+          "workingSetBytes": 374349824
+        },
+        {
+          "elapsedMs": 802.7125,
+          "kind": "stage",
+          "stage": "startup-base-page-rendered",
+          "sampleDistanceMs": 0.021200000000021646,
+          "cpuMs": 830,
+          "allocatedBytes": 32365808,
+          "workingSetBytes": 384303104
+        },
+        {
+          "elapsedMs": 3910.7624,
+          "kind": "stage",
+          "stage": "search-start",
+          "sampleDistanceMs": 0.036200000000008004,
+          "cpuMs": 1390,
+          "allocatedBytes": 34460440,
+          "workingSetBytes": 403787776
+        },
+        {
+          "elapsedMs": 3928.8719,
+          "kind": "stage",
+          "stage": "search-start",
+          "sampleDistanceMs": 0.026499999999941792,
+          "cpuMs": 1410,
+          "allocatedBytes": 35158040,
+          "workingSetBytes": 405884928
+        },
+        {
+          "elapsedMs": 3935.835,
+          "kind": "stage",
+          "stage": "search-stop",
+          "sampleDistanceMs": 0.02419999999983702,
+          "cpuMs": 1420,
+          "allocatedBytes": 39001896,
+          "workingSetBytes": 409481216
+        },
+        {
+          "elapsedMs": 4022.807,
+          "kind": "stage",
+          "stage": "search-stop",
+          "sampleDistanceMs": 0.026699999999891588,
+          "cpuMs": 1530,
+          "allocatedBytes": 89307936,
+          "workingSetBytes": 455790592
+        },
+        {
+          "elapsedMs": 4121.4302,
+          "kind": "stage",
+          "stage": "initial-all-catalog-ready",
+          "sampleDistanceMs": 0.04010000000016589,
+          "cpuMs": 1730,
+          "allocatedBytes": 92467672,
+          "workingSetBytes": 470228992
+        },
+        {
+          "elapsedMs": 6122.639,
+          "kind": "stage",
+          "stage": "browse-game-16951",
+          "sampleDistanceMs": 0.038500000000567525,
+          "cpuMs": 2820,
+          "allocatedBytes": 93087368,
+          "workingSetBytes": 494485504
+        },
+        {
+          "elapsedMs": 6123.2456,
+          "kind": "stage",
+          "stage": "search-start",
+          "sampleDistanceMs": 0.012900000000627188,
+          "cpuMs": 2820,
+          "allocatedBytes": 93095568,
+          "workingSetBytes": 494522368
+        },
+        {
+          "elapsedMs": 6127.3669,
+          "kind": "stage",
+          "stage": "search-stop",
+          "sampleDistanceMs": 0.020000000000436557,
+          "cpuMs": 2830,
+          "allocatedBytes": 93275200,
+          "workingSetBytes": 494759936
+        },
+        {
+          "elapsedMs": 6127.7191,
+          "kind": "catalog",
+          "game": 16951,
+          "count": 56,
+          "sampleDistanceMs": 0.37220000000070286,
+          "cpuMs": 2830,
+          "allocatedBytes": 93275200,
+          "workingSetBytes": 494759936
+        },
+        {
+          "elapsedMs": 8151.4302,
+          "kind": "stage",
+          "stage": "preview-MadarameBloomingVillia_431180",
+          "sampleDistanceMs": 0.026600000000144064,
+          "cpuMs": 3510,
+          "allocatedBytes": 96682568,
+          "workingSetBytes": 507662336
+        },
+        {
+          "elapsedMs": 10652.9645,
+          "kind": "stage",
+          "stage": "download-start-MadarameBloomingVillia_431180",
+          "sampleDistanceMs": 0.021300000000337604,
+          "cpuMs": 4190,
+          "allocatedBytes": 99210664,
+          "workingSetBytes": 515706880
+        },
+        {
+          "elapsedMs": 14264.9257,
+          "kind": "stage",
+          "stage": "RELOADED_PROFILE archive-body-bytes 7746956",
+          "sampleDistanceMs": 0.012300000000323053,
+          "cpuMs": 5140,
+          "allocatedBytes": 107568736,
+          "workingSetBytes": 540344320
+        },
+        {
+          "elapsedMs": 14266.3323,
+          "kind": "stage",
+          "stage": "RELOADED_PROFILE archive-transfer-complete",
+          "sampleDistanceMs": 0.011500000000523869,
+          "cpuMs": 5140,
+          "allocatedBytes": 107576680,
+          "workingSetBytes": 540372992
+        },
+        {
+          "elapsedMs": 14450.7051,
+          "kind": "stage",
+          "stage": "RELOADED_PROFILE archive-extract-complete",
+          "sampleDistanceMs": 0.019499999998515705,
+          "cpuMs": 5320,
+          "allocatedBytes": 123750624,
+          "workingSetBytes": 524849152
+        },
+        {
+          "elapsedMs": 14576.662,
+          "kind": "download-complete",
+          "game": 16951,
+          "Id": "MadarameBloomingVillia_431180",
+          "Progress": 100,
+          "installedConfigs": 1,
+          "sampleDistanceMs": 72.2484000000004,
+          "cpuMs": 5350,
+          "allocatedBytes": 124068944,
+          "workingSetBytes": 525537280
+        },
+        {
+          "elapsedMs": 16577.6988,
+          "kind": "stage",
+          "stage": "browse-game-18557",
+          "sampleDistanceMs": 0.02569999999832362,
+          "cpuMs": 5620,
+          "allocatedBytes": 131386616,
+          "workingSetBytes": 526987264
+        },
+        {
+          "elapsedMs": 16578.0906,
+          "kind": "stage",
+          "stage": "search-start",
+          "sampleDistanceMs": 0.008699999998498242,
+          "cpuMs": 5620,
+          "allocatedBytes": 131394816,
+          "workingSetBytes": 526987264
+        },
+        {
+          "elapsedMs": 16580.9085,
+          "kind": "stage",
+          "stage": "search-stop",
+          "sampleDistanceMs": 0.014000000002852175,
+          "cpuMs": 5620,
+          "allocatedBytes": 131575216,
+          "workingSetBytes": 526974976
+        },
+        {
+          "elapsedMs": 16581.0242,
+          "kind": "catalog",
+          "game": 18557,
+          "count": 65,
+          "sampleDistanceMs": 0.12970000000132131,
+          "cpuMs": 5620,
+          "allocatedBytes": 131575216,
+          "workingSetBytes": 526974976
+        },
+        {
+          "elapsedMs": 18586.6122,
+          "kind": "stage",
+          "stage": "preview-Unreal.UE4SS.Mudkip",
+          "sampleDistanceMs": 0.016800000001239823,
+          "cpuMs": 5840,
+          "allocatedBytes": 135050064,
+          "workingSetBytes": 527437824
+        },
+        {
+          "elapsedMs": 21087.8826,
+          "kind": "stage",
+          "stage": "download-start-Unreal.UE4SS.Mudkip",
+          "sampleDistanceMs": 0.011500000000523869,
+          "cpuMs": 6350,
+          "allocatedBytes": 137750200,
+          "workingSetBytes": 530210816
+        },
+        {
+          "elapsedMs": 22838.6334,
+          "kind": "stage",
+          "stage": "RELOADED_PROFILE archive-body-bytes 7531674",
+          "sampleDistanceMs": 0.008399999998800922,
+          "cpuMs": 6660,
+          "allocatedBytes": 142172744,
+          "workingSetBytes": 532086784
+        },
+        {
+          "elapsedMs": 22839.1016,
+          "kind": "stage",
+          "stage": "RELOADED_PROFILE archive-transfer-complete",
+          "sampleDistanceMs": 0.009500000000116415,
+          "cpuMs": 6660,
+          "allocatedBytes": 142180912,
+          "workingSetBytes": 532086784
+        },
+        {
+          "elapsedMs": 23027.3926,
+          "kind": "stage",
+          "stage": "RELOADED_PROFILE archive-extract-complete",
+          "sampleDistanceMs": 0.01059999999779393,
+          "cpuMs": 6850,
+          "allocatedBytes": 173763912,
+          "workingSetBytes": 528056320
+        },
+        {
+          "elapsedMs": 23204.5771,
+          "kind": "download-complete",
+          "game": 18557,
+          "Id": "Unreal.UE4SS.Mudkip",
+          "Progress": 100,
+          "installedConfigs": 1,
+          "sampleDistanceMs": 49.539600000000064,
+          "cpuMs": 7050,
+          "allocatedBytes": 182318376,
+          "workingSetBytes": 535166976
+        },
+        {
+          "elapsedMs": 25204.8697,
+          "kind": "stage",
+          "stage": "complete",
+          "sampleDistanceMs": 0.025299999997514533,
+          "cpuMs": 7240,
+          "allocatedBytes": 182715016,
+          "workingSetBytes": 535818240
+        }
+      ],
+      "limits": [
+        "Diagnostic overhead is included; observation delays are intentional.",
+        "Logical HTTP events include cached operations. Header-send attempts include redirects and are not packet counts.",
+        "Client working set differs from the whole Proton scope; Wine reports privateBytes as zero, so it is omitted.",
+        "Stage resource attribution uses nearest250ms samples unless an immediate stage sample is present.",
+        "IO counters include runtime/cache/file operations and do not represent network bytes."
+      ]
+    }
+  },
+  "largerDownloadStages": [
+    {
+      "id": "MadarameBloomingVillia_431180",
+      "game": 16951,
+      "declaredBytes": 7746956,
+      "bodyBytes": 7746956,
+      "transferWallMs": 3613.3678,
+      "transferCpuMs": 950,
+      "extractionWallMs": 184.3727999999992,
+      "extractionCpuMs": 180,
+      "installAndRefreshWallMs": 125.95690000000104,
+      "totalWallMs": 3923.6975
+    },
+    {
+      "id": "Unreal.UE4SS.Mudkip",
+      "game": 18557,
+      "declaredBytes": 7531674,
+      "bodyBytes": 7531674,
+      "transferWallMs": 1751.219000000001,
+      "transferCpuMs": 310,
+      "extractionWallMs": 188.29099999999744,
+      "extractionCpuMs": 190,
+      "installAndRefreshWallMs": 177.1844999999994,
+      "totalWallMs": 2116.694499999998
+    }
+  ],
+  "originalBackup": {
+    "unchanged": true,
+    "fileSizeAndMtimeEntries": 5879,
+    "configSha256Entries": 49
+  },
+  "offlineWindows": {
+    "readinessFreshProcesses": 3,
+    "readinessPassedPerProcess": 5,
+    "requestRegressionsPassed": 11,
+    "loaderRegressionsPassed": 81
+  },
+  "builds": [
+    "Update net5.0 Release/x64",
+    "Update net7.0 and tests through unit build",
+    "Windows WPF self-contained win-x64"
+  ],
+  "observedBefore": {
+    "run": "run-04",
+    "logicalRequests": 186,
+    "nugetHostLogicalRequests": 182,
+    "peakLogicalConcurrency": 176,
+    "wireHeaderSendAttemptsBeforeStop": 11,
+    "note": "Stopped diagnostic run, not a completed server load or CPU baseline. Most logical operations had not sent headers."
+  },
+  "changes": [
+    "Await preferred NuGet index initialization before deciding on fallback; cancellation stops the wait without poisoning shared initialization.",
+    "Separate index-byte coalescing fix validated and integrated beforehand."
+  ],
+  "limitations": [
+    "No whole-client before/after CPU or memory speedup claim: early runs stopped and HTTP/image caches warmed.",
+    "Existing NuGet fallback metadata remains unbounded when no index is usable; this follow-up corrects unnecessary fallback selection, not all fallback behavior.",
+    "Runtime installation, unrelated update checks and bootstrapper sanity writes omitted in owned diagnostic snapshots.",
+    "GameBanana index path used; live direct API fallback amplification validated offline, not by load-generating against GameBanana.",
+    "No game launched or downloaded mod code executed.",
+    "Native UI first-paint time and GC pause attribution were not measured.",
+    "Wire-host mapping unavailable because header activities are nested; only total wire attempts are authoritative.",
+    "run01 stopped on duplicate index calls; run02/03 stopped on observer query-redaction false positives; run04 stopped on operation budget; run06 premature stale launch excluded with no completed downloads. Diagnostic build04 failed with a Trace name collision, corrected in build05."
+  ],
+  "telemetryReference": "https://learn.microsoft.com/en-us/dotnet/core/compatibility/networking/9.0/query-redaction-events"
+}
