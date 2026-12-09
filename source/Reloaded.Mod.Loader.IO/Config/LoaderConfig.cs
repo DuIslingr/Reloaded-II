@@ -93,6 +93,10 @@ public class LoaderConfig : ObservableObject, IConfig<LoaderConfig>
     /// </summary>
     public string ThemeFile { get; set; } = DefaultThemeFile;
 
+    /// <summary>Opaque launcher windows. Null selects the platform default (enabled under Wine).
+    /// Changes apply when the launcher restarts.</summary>
+    public bool? UseOpaqueWindows { get; set; }
+
     public bool FirstLaunch { get; set; } = true;
 
     /// <summary>

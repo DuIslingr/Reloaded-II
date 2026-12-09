@@ -11,6 +11,8 @@ namespace Reloaded.Mod.Launcher;
 /// </summary>
 public partial class App : Application
 {
+    private readonly WindowRendering _windowRendering = new();
+    private bool _useOpaqueWindows;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _reportedConfigErrors = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
@@ -102,6 +104,7 @@ public partial class App : Application
         var themeSelector    = new XamlFileSelector($"{launcherFolder}\\Theme");
         
         var conf = Lib.IoC.GetConstant<LoaderConfig>();
+        _useOpaqueWindows = WindowRendering.UseOpaque(conf.UseOpaqueWindows, Environment.IsWine);
         if (conf.FirstLaunch)
         {
             // Default the language to user's system language.
@@ -125,10 +128,15 @@ public partial class App : Application
         // This reduces flicker on XWayland.
         if (Environment.IsWine)
             new DictionaryResourceManipulator(Application.Current.Resources).Set("EnableGlow", false);
+        ApplyWindowRendering();
     }
+
+    private void ApplyWindowRendering() => _windowRendering.Apply(Resources,
+        _useOpaqueWindows);
 
     private void OnThemeChanged()
     {
+        ApplyWindowRendering();
         void TryAssignResource(string originalResource, string targetResource)
         {
             try { Resources[targetResource] = Resources[originalResource]; }

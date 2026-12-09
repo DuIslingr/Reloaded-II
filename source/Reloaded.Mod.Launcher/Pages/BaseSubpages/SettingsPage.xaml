@@ -157,6 +157,12 @@
                                Style="{DynamicResource TextblockWithColourChange}"/>
                     
                 </DockPanel>
+                <CheckBox HorizontalAlignment="Left" Margin="{DynamicResource CommonItemCombinedMargin}"
+                          IsThreeState="True" IsChecked="{Binding LoaderConfig.UseOpaqueWindows}"
+                          Content="{DynamicResource LoaderSettingsOpaqueWindows}"
+                          ToolTip="{DynamicResource LoaderSettingsOpaqueWindowsDescription}"
+                          Style="{DynamicResource DefaultCheckBox}" />
+
                 
             </StackPanel>
         </Grid>
