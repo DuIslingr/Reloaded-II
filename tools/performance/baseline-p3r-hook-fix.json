@@ -1,0 +1,214 @@
+{
+  "schema": 1,
+  "sourceCommit": "04e6856a1db055c6c9a1e56ce2676e2778acd443",
+  "fix": "Load native FASM before allocating its constrained text/result buffers.",
+  "sdk": "11.0.100",
+  "nativeWindows": {
+    "net10": {
+      "loaderRegression": {
+        "passed": 230,
+        "skipped": 4
+      },
+      "backportX64": {
+        "passed": 7,
+        "skipped": 0
+      },
+      "backportX86": {
+        "passed": 7,
+        "skipped": 0
+      },
+      "upstreamVersionX64": {
+        "passed": 7,
+        "skipped": 0
+      }
+    },
+    "net11": {
+      "loaderRegression": {
+        "passed": 230,
+        "skipped": 4
+      },
+      "backportX64": {
+        "passed": 7,
+        "skipped": 0
+      },
+      "backportX86": {
+        "passed": 7,
+        "skipped": 0
+      },
+      "upstreamVersionX64": {
+        "passed": 7,
+        "skipped": 0
+      }
+    }
+  },
+  "wine": {
+    "net10": {
+      "backport": {
+        "passed": 7,
+        "runtime": ".NET 10.0.16"
+      },
+      "upstreamVersion": {
+        "passed": 7,
+        "runtime": ".NET 10.0.16"
+      }
+    },
+    "net11": {
+      "backport": {
+        "passed": 7,
+        "runtime": ".NET 11.0.1"
+      },
+      "upstreamVersion": {
+        "passed": 7,
+        "runtime": ".NET 11.0.1"
+      }
+    }
+  },
+  "p3r": {
+    "net10": {
+      "runtime": ".NET 10.0.16",
+      "initializationCompleted": true,
+      "postInitializationAliveSeconds": 60,
+      "nativeAssemblerImages": [
+        {
+          "module": "FASMX64.dll",
+          "baseAddress": "0x7BE50000",
+          "imageBytes": 143360
+        }
+      ],
+      "additionalObservationSeconds": 120,
+      "menuEvidence": "Owned-window screenshot, menu10-screen.png; visually inspected.",
+      "startup": {
+        "elapsedMs": {
+          "median": 4169.8986,
+          "min": 3981.6417,
+          "max": 4297.8063
+        },
+        "allocatedBytes": {
+          "median": 147545712,
+          "min": 145741800,
+          "max": 149241344
+        },
+        "gen0": {
+          "median": 7,
+          "min": 7,
+          "max": 7
+        },
+        "gen1": {
+          "median": 7,
+          "min": 7,
+          "max": 7
+        },
+        "gen2": {
+          "median": 5,
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    "net11": {
+      "runtime": ".NET 11.0.1",
+      "initializationCompleted": true,
+      "postInitializationAliveSeconds": 60,
+      "nativeAssemblerImages": [
+        {
+          "module": "FASMX64.dll",
+          "baseAddress": "0x7BE50000",
+          "imageBytes": 143360
+        }
+      ],
+      "menuEvidence": "User confirmed the main menu during this experiment.",
+      "startup": {
+        "elapsedMs": {
+          "median": 4060.3638,
+          "min": 3878.8249,
+          "max": 4359.8876
+        },
+        "allocatedBytes": {
+          "median": 151522992,
+          "min": 150851040,
+          "max": 152819456
+        },
+        "gen0": {
+          "median": 7,
+          "min": 7,
+          "max": 7
+        },
+        "gen1": {
+          "median": 7,
+          "min": 7,
+          "max": 7
+        },
+        "gen2": {
+          "median": 5,
+          "min": 5,
+          "max": 5
+        }
+      }
+    },
+    "method": "One warmup each, then five balanced fresh processes per runtime; warm OS filesystem; identical mods and fixed assembler; no forced GC. Clock begins at managed Initialize, after bootstrapper/CoreCLR startup; allocation and GC counters are process-wide. No gameplay FPS measurement."
+  },
+  "libraryCommits": {
+    "upstreamVersion": "4b6231d",
+    "existingModBackport": "b16701c"
+  },
+  "libraryFork": "https://github.com/DuIslingr/Reloaded.Assembler",
+  "productionRuntimeMigrationApplied": false,
+  "causalControl": "Unchanged rebuild of the same old library source fails net11; four-line reordered build succeeds. Compiler, TFM, dependencies and original native bytes matched.",
+  "backwardCompatibility": ".NET 9.0.23",
+  "nativeFasmSha256": "2e3ba7479e764206008e1dcd7754eca23e4f863ebef3f15d3e1df58bbee55497",
+  "fixedManagedAssemblerSha256": "757af2afbedc79a4557dae8646b5c5001cb6cd4afd23befde0ed33eb0ddfcbfc",
+  "cleanup": {
+    "ownedPrefixesIdle": true,
+    "runningProcesses": 0,
+    "gameLoaderSettingRestored": true,
+    "ownedGameRetainsFixedManagedAssembler": true,
+    "originalNativeImageRetained": true
+  },
+  "originalBackup": {
+    "filesBefore": 5879,
+    "filesAfter": 5879,
+    "configHashesChecked": 49,
+    "changed": [],
+    "added": [],
+    "unchanged": true
+  },
+  "evidenceSha256": {
+    "native-loader10/results.json": "c8086e25bcaebc13888085c220c30d2a65790e09c8ae2cad305784e0b53186a6",
+    "native-loader10/loader.trx": "8e207c0dde437dbb458370623e7c9cf6b7fed03704f74564694239f52a10b88e",
+    "native-loader10/ui.trx": "7c94c8373040d02f6ace37b35f8740deb23c1c37bc539c6f73ce044dba0f6c61",
+    "native-loader10/startup.trx": "86b2881a8666debad09f92a8ac0634dd4eb602f3466fe899092f106ca93f1837",
+    "native-loader10/requests.trx": "b2dd3f4fbb17572b2dc94c4fa4be2b1f3dd190651bb458a41d68bdad4b7ac0b6",
+    "native-loader10/steam-trash.trx": "71cc5b7a24b5500fdf7ecd2ec003889d75e886d6c924da2cba02022e094bdf9d",
+    "native-loader10/remaining.trx": "9c36452e8db44dbca62b2c535689eb1af9a5e6df62eaab14be7bc310ce9edd79",
+    "native-assembler10-x64/results.json": "ad2edb51de24ce5453723c151675c5ef21b771cd6f37fb6de1a36dd1f57461ed",
+    "native-assembler10-x64/assembler.trx": "ddef8cf76aa6899c053d68ee61996b9de0bbfbe72e54eabd05246c415cf1b6c4",
+    "native-backport10-x86-validated/results.json": "7c3cf51df1ee965e58647645dd9acba739ab318e63b04bcf568b8f0a6d9b8138",
+    "native-backport10-x86-validated/assembler.trx": "89b6f7d1efa66d43564f3fe90027997420c9dc529103aca3ce0f219ae0fabc95",
+    "native-upstream10-x64-validated/results.json": "1d9fb981d7aa2acbc3e9ec3b60cc56275830c34ba8b7730a95ee637c37299d47",
+    "native-upstream10-x64-validated/assembler.trx": "16e533d0a8367e1646f37ccdbe17c9519619f7dc87c8190ad2d799b9a1244828",
+    "wine-assembler-tests10/tests.jsonl": "122d57a7e6e54ad61d3dd833a6d3099b787ba3a7463304e544172cbe7b3b072c",
+    "wine-upstream-validated10/tests.jsonl": "122d57a7e6e54ad61d3dd833a6d3099b787ba3a7463304e544172cbe7b3b072c",
+    "p3r/hookfix10-stability-60/loader-profile.json": "3f06e1d1cd560ecbd6aec6db2a7cdff97c261eca4088a2ff40bb5bd6a7e017f3",
+    "p3r/hookfix10-stability-60/host-resources.json": "8a5a913af96d42f63f00ab700a761a846851dc53e45da6d16fa67ab3b22643e7",
+    "native-loader11/results.json": "7ceb3752cc30aa414470674a5ed174cdafaaa543a453759f485a179e71911b19",
+    "native-loader11/loader.trx": "fb35d7139bc9ec1b4b242d034b51839b671fab84849356a4e490b45e7cc4082a",
+    "native-loader11/ui.trx": "16281da5a66cf8d424836e63ce69a957e787cf40f8ee14109cce6b9a4eab4805",
+    "native-loader11/startup.trx": "41b9597c2316436e36cfb0f636c51a9ac8205407f776c2c65f9fc08cbb47eadf",
+    "native-loader11/requests.trx": "40b92226c690747ddf0b8e0095bd839e6d328c8fe54ae59e40d0acee9f0d5a75",
+    "native-loader11/steam-trash.trx": "754783b38963517a9503aa3795916d601c3e10db8adf3fca8af977111f683e13",
+    "native-loader11/remaining.trx": "73ed83e8d34738cbbaf5a95d3f3b31126bf85538bc19925b5ac5f4987e3a985a",
+    "native-assembler11-x64/results.json": "d1aa5ed022bef813627bdc8c46c3a6ff09a21593bba1dd0cc91cdab41133eb21",
+    "native-assembler11-x64/assembler.trx": "6ed5ae1dfcdb2b010c294065e0ad0e1cd2b54d16f22aef39b0c3252ad68c30fd",
+    "native-backport11-x86-validated/results.json": "6f76407622e2636a6254e4c54bf5c4e7d2f4dcefdabf7824fd08265b77bbfecf",
+    "native-backport11-x86-validated/assembler.trx": "997fad10acaf492fbd94fc9e98742318f99ab8d4d7a66d17ef727dd8cf274ffc",
+    "native-upstream11-x64-validated/results.json": "d62be6b4c73594d757244c89dcf57405f5ddce0bffed6536d08357c45ee89706",
+    "native-upstream11-x64-validated/assembler.trx": "121cb102a610396bd18ea0443442f09b73bb45ef6fa19d5f2dd0d397ec7415f9",
+    "wine-assembler-tests11/tests.jsonl": "b69cf7bb5b9afdc6265ec382350d28d706cb38e3e899d4a276f459e2a1b4587b",
+    "wine-upstream-validated11/tests.jsonl": "b69cf7bb5b9afdc6265ec382350d28d706cb38e3e899d4a276f459e2a1b4587b",
+    "p3r/hookfix11-stability-60/loader-profile.json": "dda4304bdaf935ac73b675621dfbcc6fe2162d527372fbbc2fe2960de6db8ea2",
+    "p3r/hookfix11-stability-60/host-resources.json": "577db0eb065553aa74eeb24ac86f66b67f67e14d156cb2acca926bfb67e7b2f6",
+    "p3r-matched.json": "51c2f7072da52c2984711f60e24fb173ef80fee726857f404637a49bcc44970c",
+    "cleanup.json": "6e8eefc49362b58c85aa85fd1dfa63520e6aec12ac4cde76c425cf6d65237339",
+    "original-backup-integrity.json": "ce3393c0d317adf3d1495fd3a04b0d11d5abdc187f8dae8ee5384b9dba3a28f0"
+  }
+}

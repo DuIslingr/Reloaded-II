@@ -2,7 +2,7 @@
 
 Current validation and focused upstream review units are recorded in [the Phase 1 index](tools/performance/PHASE1-REVIEW.md). Validated changes are merged to the fork; Wine trash, shared launcher R2R, and general identity-changing export loads retain the documented compatibility limits.
 
-The [.NET 10/11 Windows and Wine comparison](tools/performance/RUNTIME-COMPARISON.md) records the later migration preflight. Both candidates pass the selected native regressions and rendered-client/real-preview checks, but both fail actual P3R/Femc startup in the assembler/process-exit-hook path. Production migration is held; modest .NET 11 Wine improvements do not waive that compatibility gate.
+The initial [.NET 10/11 comparison](tools/performance/RUNTIME-COMPARISON.md) found a real P3R/Femc compatibility blocker. The [subsequent library fix and retest](tools/performance/P3R-HOOK-FIX.md) resolves it by loading FASM before its constrained buffers, preserving native bytes and ASLR flags. Both runtimes now pass the game startup/stability checks and native regressions. .NET 11 is recommended as the next migration candidate for this fork; production runtime targeting remains unchanged.
 
 ## Historical Phase 0 assessment
 

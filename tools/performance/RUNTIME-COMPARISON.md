@@ -1,5 +1,7 @@
 # .NET 10 versus .NET 11: Windows, Wine and P3R/Femc
 
+**Follow-up:** the real-game compatibility blocker described below was subsequently resolved by the [assembler load-order fix and runtime retest](P3R-HOOK-FIX.md). The original results below remain unchanged as historical evidence.
+
 **Hold the production migration.** .NET 11 has the more promising measured Wine results on this machine, but both candidates fail the required real P3R/Femc startup check. Neither is a validated replacement for the current game loader. No production framework, dependency or runtime installation was changed.
 
 The [machine-readable results](baseline-runtime-comparison.json) contain medians, ranges, runtime download provenance, candidate manifests and raw-evidence hashes. Raw logs, TRX files, screenshots and isolated source copies remain under ignored `artifacts/performance/runtime-comparison`; real-game captures remain in the existing owned P3R artifact directory.
