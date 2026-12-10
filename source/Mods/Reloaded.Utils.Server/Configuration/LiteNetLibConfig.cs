@@ -17,7 +17,7 @@ public class LiteNetLibConfig
     [DefaultValue("")]
     [Category(CategoryHost)]
     [DisplayName("Password")]
-    [Description("The password required for remote hosts to join your server.")]
+    [Description("The password required for remote hosts to join your server. Required when external connections are enabled.")]
     public string Password { get; set; } = "";
 
     [DefaultValue((ushort)0)]
@@ -33,6 +33,12 @@ public class LiteNetLibConfig
     [Description("Allows for connections from outside this computer.\n" +
                  "Note: Will likely display Windows Firewall prompt.")]
     public bool AllowExternalConnections { get; set; } = false;
+
+    internal void ValidateListenerOptions()
+    {
+        if (Enable && AllowExternalConnections && string.IsNullOrWhiteSpace(Password))
+            throw new InvalidOperationException("External server connections require a non-empty password.");
+    }
 
     public LiteNetLibConfig() { }
 }

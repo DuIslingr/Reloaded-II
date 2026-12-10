@@ -57,6 +57,12 @@ public class LiteNetLibServer : ServerBase, ILiteNetLibRefAction<SetModState>, I
         if (!config.Enable)
             return;
 
+        try { config.ValidateListenerOptions(); }
+        catch (InvalidOperationException error)
+        {
+            Logger.WriteLine($"[{nameof(LiteNetLibServer)}] {error.Message} Server remains disabled.");
+            return;
+        }
         Host.Password = config.Password;
         if (config.AllowExternalConnections)
             Host.Manager.Start(IPAddress.Any, IPAddress.IPv6Any, config.Port);
