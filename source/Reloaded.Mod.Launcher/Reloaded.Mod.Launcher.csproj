@@ -2,7 +2,8 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net9.0-windows</TargetFramework>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RuntimeFrameworkVersion>11.0.1</RuntimeFrameworkVersion>
     <LangVersion>preview</LangVersion>
     <UseWPF>true</UseWPF>
     <AssemblyName>Reloaded-II</AssemblyName>
