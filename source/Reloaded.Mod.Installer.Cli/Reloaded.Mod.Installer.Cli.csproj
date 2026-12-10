@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
-        <TargetFrameworks>NET472;net11.0-windows</TargetFrameworks>
+        <TargetFrameworks>net472;net11.0-windows</TargetFrameworks>
         <LangVersion>preview</LangVersion>
         <ApplicationManifest>app.manifest</ApplicationManifest>
         <AssemblyName>Setup-Linux</AssemblyName>

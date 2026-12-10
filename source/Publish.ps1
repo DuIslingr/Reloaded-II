@@ -4,6 +4,12 @@ param (
     $Version = "1.0.0"
 )
 
+# PowerShell does not fail a script when an external build command exits nonzero.
+function Assert-NativeBuildSucceeded
+{
+    if ($LASTEXITCODE -ne 0) { throw "Native build command failed with exit code $LASTEXITCODE." }
+}
+
 # .NET 6 Has Issues with Handles and Files Already in use when building
 # single file applications, we have to try work around it here.
 function New-TemporaryDirectory 
@@ -63,28 +69,39 @@ Get-ChildItem "$chocoPath" -Include *.nupkg -Recurse -ErrorAction SilentlyContin
 
 # Build using Visual Studio
 msbuild $bootstrapperPath /p:Configuration=Release /p:Platform=x64 /p:OutDir="$loaderOutputPath"
+Assert-NativeBuildSucceeded
 
 # Build AnyCPU, and then copy 32-bit AppHost. 
 dotnet publish "$launcherProjectPath" -c Release --self-contained false -o "$outputPath"
+Assert-NativeBuildSucceeded
 dotnet publish "$launcherProjectPath" -c Release -r win-x86 --self-contained false -o "$outputPath32"
+Assert-NativeBuildSucceeded
 
 # Build Loader
 dotnet publish "$loaderProjectPath" -c Release -r win-x64 --self-contained false -o "$loader64OutputPath" /p:PublishReadyToRun=true
+Assert-NativeBuildSucceeded
 dotnet publish "$loaderProjectPath" -c Release -r win-x86 --self-contained false -o "$loader32OutputPath" /p:PublishReadyToRun=true
+Assert-NativeBuildSucceeded
 
 # Build Tools
 dotnet publish "$nugetConverterProjectPath" -c Release -r win-x64 --self-contained false -o "$toolsPath" /p:PublishSingleFile=true
+Assert-NativeBuildSucceeded
 dotnet publish "$publisherProjectPath" -c Release -r win-x64 --self-contained false -o "$toolsPath" /p:PublishSingleFile=true
+Assert-NativeBuildSucceeded
 dotnet publish "$communityProjectPath" -c Release -r win-x64 --self-contained false -o "$toolsPath" /p:PublishSingleFile=true
+Assert-NativeBuildSucceeded
 
 # Build Installer
 dotnet publish "$installerProjectPath" -f net472 -o "$installerPublishDirectory"
+Assert-NativeBuildSucceeded
 
 # Build Installer (Static/Linux)
 dotnet publish "$installerCliProjectPath" -f net11.0-windows -r win-x64 -o "$installerStaticPublishDirectory"
+Assert-NativeBuildSucceeded
 
 # Build Templates
 dotnet pack "$templateProjectPath" -o "$templatePublishDirectory"
+Assert-NativeBuildSucceeded
 
 # Copy 32-bit EXE and cleanup folders.
 Move-Item -Path "$outputPath32/Reloaded-II.exe" -Destination "$outputPath/Reloaded-II32.exe"
@@ -131,6 +148,7 @@ Remove-Item "$chocoToolsPath" -Recurse -ErrorAction SilentlyContinue
 New-Item "$chocoToolsPath" -ItemType Directory -ErrorAction SilentlyContinue
 Copy-Item "$toolsPath/*" -Destination "$chocoToolsPath"
 choco pack ./Chocolatey/reloaded-ii-tools.nuspec --out "$chocoPublishDirectory"
+Assert-NativeBuildSucceeded
 
 # Cleanup build items
 Remove-Item "$buildPath" -Recurse
