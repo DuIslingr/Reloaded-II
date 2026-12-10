@@ -75,7 +75,7 @@
 
     <!-- Root the main assembly, whether or not it has IsTrimmable set. -->
     <ItemGroup>
-      <ReloadedLinkRoots Include="@(IntermediateAssembly)" />
+      <ReloadedLinkRoots Include="@(IntermediateAssembly-&gt;'%(Filename)')" />
     </ItemGroup>
 
     <!-- In .NET6+, set the action explicitly for any with IsTrimmable MSBuild metadata -->
