@@ -256,6 +256,8 @@ public class Loader : IDisposable
     internal void LoadWithExportsIntoCurrentALC(string modId)
     {
         var mod      = FindMod(modId, out var allMods);
+        if (modId == "reloaded.sharedlib.hooks")
+            NativeAssemblerPreparation.Preload(mod.Path);
         var modArray = new[] { mod.Config };
         LoadModsWithDependencies(modArray, allMods);
         
