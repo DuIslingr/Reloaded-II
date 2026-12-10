@@ -32,10 +32,17 @@ fcntl.flock(vm_lease, fcntl.LOCK_EX)
 settings = yaml.safe_load((pathlib.Path.home() / ".winboat/docker-compose.yml").read_text())
 service = next(v for v in settings["services"].values() if v.get("container_name") == "WinBoat")
 env = service["environment"]
+bindings = json.loads(subprocess.check_output(
+    ["docker", "inspect", "--format", "{{json .NetworkSettings.Ports}}", "WinBoat"], text=True))
+rdp = bindings.get("3389/tcp") or []
+loopback = next((item for item in rdp if item["HostIp"] in ["127.0.0.1", "0.0.0.0"]), None)
+if loopback is None:
+    raise RuntimeError("WinBoat has no published IPv4 RDP endpoint")
+rdp_endpoint = "127.0.0.1:" + str(int(loopback["HostPort"]))
 script = "& '\\\\tsclient\\reloaded-perf\\" + args.script.replace("'", "''") + "'"
 encoded = base64.b64encode(script.encode("utf-16-le")).decode()
 rdp_args = [
-    "/v:127.0.0.1:47300", "/u:" + str(env["USERNAME"]), "/p:" + str(env["PASSWORD"]),
+    "/v:" + rdp_endpoint, "/u:" + str(env["USERNAME"]), "/p:" + str(env["PASSWORD"]),
     "/cert:ignore", "/auth-pkg-list:ntlm", "/drive:reloaded-perf," + str(share), "/log-level:FATAL", "-clipboard",
     "/app:program:C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe,cmd:"
     + "-NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand " + encoded,
