@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import pathlib
+import re
 import shutil
 import subprocess
 import sys
@@ -17,15 +18,22 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--comparison', type=pathlib.Path, required=True)
 parser.add_argument('--preview-installation', type=pathlib.Path, required=True)
 parser.add_argument('--output', type=pathlib.Path, required=True)
+parser.add_argument('--after-directory', type=pathlib.Path, help='Directory containing the new client/ and preview/ publishes inside the comparison root.')
+parser.add_argument('--name', default='net11-migration', help='Unused simple prefix for raw captures.')
 args = parser.parse_args()
 base, preview, output = args.comparison.resolve(), args.preview_installation.resolve(), args.output.resolve()
 root = base / 'wine-client'
+if not re.fullmatch(r'[A-Za-z0-9_-]+', args.name):
+    parser.error('Capture prefix must be simple.')
 if output.exists() or not (base / '.reloaded-runtime-comparison-owned').is_file() or not (root / '.reloaded-client-stress-owned').is_file():
     parser.error('Requires the owned comparison fixture and an unused output file.')
 if not (preview / '.reloaded-real-preview-owned').is_file():
     parser.error('Requires an owned real installation copy.')
-clients = {'before': base / 'client11/publish', 'after': base / 'net11-migration/client'}
-probes = {'before': base / 'net11/preview', 'after': base / 'net11-migration/preview'}
+after = (args.after_directory or base / 'net11-migration').resolve()
+if not after.is_relative_to(base):
+    parser.error('New candidates must remain inside the owned comparison root.')
+clients = {'before': base / 'client11/publish', 'after': after / 'client'}
+probes = {'before': base / 'net11/preview', 'after': after / 'preview'}
 result = {'method': 'Both use .NET 11.0.1; before retains older app-library TFMs. Fresh processes, warm files, one warmup each, five balanced measured runs each. No forced GC/cache flushing; no other local builds/tests during timing.',
           'rows': [], 'candidates': {}}
 for name, folder in clients.items():
@@ -45,7 +53,7 @@ for index, name in enumerate(['before', 'after', *order]):
                 raise RuntimeError('Owned prefix is still running.')
         except OSError:
             pass
-    label = 'net11-migration-' + str(index) + '-' + name
+    label = args.name + '-' + str(index) + '-' + name
     for path in clients[name].rglob('*'):
         if path.is_file():
             dest = root / 'installation' / path.relative_to(clients[name])

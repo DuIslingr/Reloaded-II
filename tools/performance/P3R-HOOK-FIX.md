@@ -1,6 +1,6 @@
 # P3R/Femc hook crash: library fix and runtime retest
 
-**The demonstrated crash is fixed. Both .NET 10.0.16 and 11.0.1 now initialize the existing 22-mod P3R/Femc workload and survive the post-initialization observation.** The .NET 10 Femc menu was captured directly; the user confirmed the .NET 11 main menu. Production runtime targeting remains unchanged.
+**The demonstrated crash is fixed. Both .NET 10.0.16 and 11.0.1 now initialize the existing 22-mod P3R/Femc workload and survive the post-initialization observation.** The .NET 10 Femc menu was captured directly; the user confirmed the .NET 11 main menu. The subsequent [production .NET 11 migration](NET11-MIGRATION.md) integrates legacy-mod compatibility without requiring replacement mod DLLs.
 
 This supersedes the game compatibility hold in the [initial runtime comparison](RUNTIME-COMPARISON.md). See the [checked results and evidence hashes](baseline-p3r-hook-fix.json).
 

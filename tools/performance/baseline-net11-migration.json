@@ -1,0 +1,1354 @@
+{
+  "date": "2026-12-09",
+  "productionSourceCommit": "a2693d0e620707c92899225bfc83470c9d283fb4",
+  "framework": "net11.0",
+  "applicationMinimumRuntime": "11.0.1",
+  "libraryPolicy": "Reuse existing assets; no additional net11 library variants. IO retains its two established API contracts.",
+  "validation": {
+    "windowsCI": {
+      "conclusion": "success",
+      "headSha": "a2693d0e620707c92899225bfc83470c9d283fb4",
+      "status": "completed",
+      "url": "https://github.com/DuIslingr/Reloaded-II/actions/runs/48457986609",
+      "passed": 334,
+      "skipped": 4
+    },
+    "nativeX86": {
+      "passed": 81,
+      "skipped": 0
+    },
+    "nativeIO": {
+      "passed": 99,
+      "skipped": 0
+    },
+    "nativeInstaller": {
+      "passed": 44,
+      "skipped": 0
+    },
+    "linuxInstaller": {
+      "passed": 44,
+      "skipped": 0
+    },
+    "linuxIO": {
+      "net5.0": {
+        "passed": 91,
+        "skipped": 4
+      },
+      "net7.0": {
+        "passed": 91,
+        "skipped": 4
+      }
+    },
+    "indexBuilder": {
+      "passed": 4,
+      "logSha256": "90193c034c6c83335d56e6ad57ca151c03cd3ddbbe96e4fa4997ce5834aaaeee"
+    },
+    "runtimeUrls": [
+      {
+        "framework": "App",
+        "architecture": "Amd64",
+        "url": "https://dotnetcli.azureedge.net/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x64.exe",
+        "status": 200,
+        "finalUrl": "https://dotnetcli.azureedge.net/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x64.exe",
+        "contentLength": "33044152"
+      },
+      {
+        "framework": "App",
+        "architecture": "x86",
+        "url": "https://dotnetcli.azureedge.net/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x86.exe",
+        "status": 200,
+        "finalUrl": "https://dotnetcli.azureedge.net/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x86.exe",
+        "contentLength": "30542048"
+      },
+      {
+        "framework": "WindowsDesktop",
+        "architecture": "Amd64",
+        "url": "https://dotnetcli.azureedge.net/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x64.exe",
+        "status": 200,
+        "finalUrl": "https://dotnetcli.azureedge.net/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x64.exe",
+        "contentLength": "62426352"
+      },
+      {
+        "framework": "WindowsDesktop",
+        "architecture": "x86",
+        "url": "https://dotnetcli.azureedge.net/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x86.exe",
+        "status": 200,
+        "finalUrl": "https://dotnetcli.azureedge.net/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x86.exe",
+        "contentLength": "57730344"
+      }
+    ],
+    "runtimeDependencyProbe": {
+      "runtime": ".NET 11.0.1",
+      "downloadUrls": [
+        {
+          "framework": "App",
+          "architecture": "Amd64",
+          "url": "https://dotnetcli.azureedge.net/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x64.exe"
+        },
+        {
+          "framework": "App",
+          "architecture": "x86",
+          "url": "https://dotnetcli.azureedge.net/dotnet/Runtime/11.0.1/dotnet-runtime-11.0.1-win-x86.exe"
+        },
+        {
+          "framework": "WindowsDesktop",
+          "architecture": "Amd64",
+          "url": "https://dotnetcli.azureedge.net/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x64.exe"
+        },
+        {
+          "framework": "WindowsDesktop",
+          "architecture": "x86",
+          "url": "https://dotnetcli.azureedge.net/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x86.exe"
+        }
+      ],
+      "dependencies": [
+        {
+          "FriendlyName": "Visual C++ Redist x86",
+          "Url": "https://aka.ms/vs/17/release/vc_redist.x86.exe",
+          "version": null,
+          "framework": null,
+          "architecture": "x86"
+        },
+        {
+          "FriendlyName": ".NET Core 11.0.1 WindowsDesktop (Amd64)",
+          "Url": "https://dotnetcli.azureedge.net/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x64.exe",
+          "version": "11.0.1",
+          "framework": "WindowsDesktop",
+          "architecture": "Amd64"
+        },
+        {
+          "FriendlyName": "Visual C++ Redist x64",
+          "Url": "https://aka.ms/vs/17/release/vc_redist.x64.exe",
+          "version": null,
+          "framework": null,
+          "architecture": "Amd64"
+        },
+        {
+          "FriendlyName": ".NET Core 11.0.1 WindowsDesktop (x86)",
+          "Url": "https://dotnetcli.azureedge.net/dotnet/WindowsDesktop/11.0.1/windowsdesktop-runtime-11.0.1-win-x86.exe",
+          "version": "11.0.1",
+          "framework": "WindowsDesktop",
+          "architecture": "x86"
+        }
+      ]
+    },
+    "backupIntegrity": {
+      "unchanged": true,
+      "filesCompared": 5879,
+      "configHashesCompared": 49,
+      "differences": []
+    },
+    "cleanup": {
+      "ownedPrefixesIdle": true,
+      "baselineAssemblerRestored": true,
+      "baselineAssemblerSha256": "757af2afbedc79a4557dae8646b5c5001cb6cd4afd23befde0ed33eb0ddfcbfc",
+      "loaderPathRestoredByRunner": true,
+      "globalRuntimeInstallation": false,
+      "trimmingScratchRemoved": "/tmp/reloaded-net11-trimming-0y5rml00"
+    }
+  },
+  "macro": {
+    "before": {
+      "runtime": ".NET 10.0.14",
+      "samplesPerCase": 5,
+      "candidateSource": "a3d5fa4e",
+      "rows": [
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "discovery",
+          "medianMs": 7.8024,
+          "minMs": 7.5789,
+          "maxMs": 7.9337,
+          "medianAllocatedBytes": 808568
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "double-discovery",
+          "medianMs": 9.0801,
+          "minMs": 9.0253,
+          "maxMs": 9.145,
+          "medianAllocatedBytes": 1548408
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "dependencies",
+          "medianMs": 0.829,
+          "minMs": 0.8121,
+          "maxMs": 0.9865,
+          "medianAllocatedBytes": 22504
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "sort",
+          "medianMs": 1.1453,
+          "minMs": 1.1335,
+          "maxMs": 1.1952,
+          "medianAllocatedBytes": 17400
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "app-list",
+          "medianMs": 0.6813,
+          "minMs": 0.6761,
+          "maxMs": 0.7727,
+          "medianAllocatedBytes": 8776
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "refresh",
+          "medianMs": 1.6291,
+          "minMs": 1.6038,
+          "maxMs": 1.6551,
+          "medianAllocatedBytes": 59488
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "services",
+          "medianMs": 26.5523,
+          "minMs": 24.123,
+          "maxMs": 27.8415,
+          "medianAllocatedBytes": 1966376
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "runtime-enumeration",
+          "medianMs": 1.4512,
+          "minMs": 1.4177,
+          "maxMs": 1.5975,
+          "medianAllocatedBytes": 26112
+        },
+        {
+          "mods": 50,
+          "profile": "metadata",
+          "case": "discovery",
+          "medianMs": 8.4367,
+          "minMs": 8.1766,
+          "maxMs": 8.7652,
+          "medianAllocatedBytes": 858432
+        },
+        {
+          "mods": 50,
+          "profile": "metadata",
+          "case": "refresh",
+          "medianMs": 2.4814,
+          "minMs": 2.4188,
+          "maxMs": 2.506,
+          "medianAllocatedBytes": 137888
+        },
+        {
+          "mods": 50,
+          "profile": "malformed",
+          "case": "discovery",
+          "medianMs": 21.6346,
+          "minMs": 18.9488,
+          "maxMs": 25.6138,
+          "medianAllocatedBytes": 895088
+        },
+        {
+          "mods": 50,
+          "profile": "malformed",
+          "case": "double-discovery",
+          "medianMs": 22.9631,
+          "minMs": 18.0863,
+          "maxMs": 27.85,
+          "medianAllocatedBytes": 1724760
+        },
+        {
+          "mods": 50,
+          "profile": "large",
+          "case": "discovery",
+          "medianMs": 9.6957,
+          "minMs": 9.6327,
+          "maxMs": 10.2238,
+          "medianAllocatedBytes": 1139368
+        },
+        {
+          "mods": 50,
+          "profile": "large",
+          "case": "services",
+          "medianMs": 35.5855,
+          "minMs": 28.6735,
+          "maxMs": 39.1437,
+          "medianAllocatedBytes": 3338520
+        },
+        {
+          "mods": 50,
+          "profile": "large",
+          "case": "runtime-enumeration",
+          "medianMs": 1.3992,
+          "minMs": 1.3897,
+          "maxMs": 1.4162,
+          "medianAllocatedBytes": 26112
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "discovery",
+          "medianMs": 9.6959,
+          "minMs": 9.6225,
+          "maxMs": 9.7652,
+          "medianAllocatedBytes": 3041248
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "double-discovery",
+          "medianMs": 12.8093,
+          "minMs": 12.7286,
+          "maxMs": 13.2414,
+          "medianAllocatedBytes": 6042256
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "dependencies",
+          "medianMs": 0.9079,
+          "minMs": 0.903,
+          "maxMs": 0.9478,
+          "medianAllocatedBytes": 86664
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "sort",
+          "medianMs": 1.1862,
+          "minMs": 1.1654,
+          "maxMs": 1.2843,
+          "medianAllocatedBytes": 72528
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "app-list",
+          "medianMs": 0.7258,
+          "minMs": 0.7056,
+          "maxMs": 0.7326,
+          "medianAllocatedBytes": 37264
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "refresh",
+          "medianMs": 1.9888,
+          "minMs": 1.9779,
+          "maxMs": 2.0164,
+          "medianAllocatedBytes": 235168
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "services",
+          "medianMs": 35.1543,
+          "minMs": 28.1092,
+          "maxMs": 35.9023,
+          "medianAllocatedBytes": 6703456
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "runtime-enumeration",
+          "medianMs": 1.4246,
+          "minMs": 1.4036,
+          "maxMs": 1.5302,
+          "medianAllocatedBytes": 26136
+        },
+        {
+          "mods": 200,
+          "profile": "metadata",
+          "case": "discovery",
+          "medianMs": 10.1612,
+          "minMs": 10.093,
+          "maxMs": 10.1923,
+          "medianAllocatedBytes": 3287640
+        },
+        {
+          "mods": 200,
+          "profile": "metadata",
+          "case": "refresh",
+          "medianMs": 3.3007,
+          "minMs": 3.2247,
+          "maxMs": 4.1708,
+          "medianAllocatedBytes": 548768
+        },
+        {
+          "mods": 200,
+          "profile": "malformed",
+          "case": "discovery",
+          "medianMs": 24.4818,
+          "minMs": 20.1877,
+          "maxMs": 28.4828,
+          "medianAllocatedBytes": 3313656
+        },
+        {
+          "mods": 200,
+          "profile": "malformed",
+          "case": "double-discovery",
+          "medianMs": 24.4576,
+          "minMs": 22.7418,
+          "maxMs": 31.035,
+          "medianAllocatedBytes": 6590384
+        },
+        {
+          "mods": 200,
+          "profile": "large",
+          "case": "discovery",
+          "medianMs": 11.8817,
+          "minMs": 11.718,
+          "maxMs": 12.9184,
+          "medianAllocatedBytes": 3568856
+        },
+        {
+          "mods": 200,
+          "profile": "large",
+          "case": "services",
+          "medianMs": 44.4794,
+          "minMs": 37.4434,
+          "maxMs": 46.0789,
+          "medianAllocatedBytes": 9470976
+        },
+        {
+          "mods": 200,
+          "profile": "large",
+          "case": "runtime-enumeration",
+          "medianMs": 1.3923,
+          "minMs": 1.3871,
+          "maxMs": 1.402,
+          "medianAllocatedBytes": 26136
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "discovery",
+          "medianMs": 13.1063,
+          "minMs": 12.8392,
+          "maxMs": 14.4592,
+          "medianAllocatedBytes": 7484696
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "double-discovery",
+          "medianMs": 19.6894,
+          "minMs": 19.5668,
+          "maxMs": 21.7461,
+          "medianAllocatedBytes": 14999648
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "dependencies",
+          "medianMs": 1.03,
+          "minMs": 0.9904,
+          "maxMs": 1.1169,
+          "medianAllocatedBytes": 224512
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "sort",
+          "medianMs": 1.2525,
+          "minMs": 1.2423,
+          "maxMs": 1.5698,
+          "medianAllocatedBytes": 171072
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "app-list",
+          "medianMs": 0.7601,
+          "minMs": 0.7563,
+          "maxMs": 0.7695,
+          "medianAllocatedBytes": 83088
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "refresh",
+          "medianMs": 2.7624,
+          "minMs": 2.6405,
+          "maxMs": 2.8127,
+          "medianAllocatedBytes": 580288
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "services",
+          "medianMs": 42.0843,
+          "minMs": 37.4797,
+          "maxMs": 47.1226,
+          "medianAllocatedBytes": 15994904
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "runtime-enumeration",
+          "medianMs": 1.4932,
+          "minMs": 1.4448,
+          "maxMs": 1.5431,
+          "medianAllocatedBytes": 26136
+        },
+        {
+          "mods": 500,
+          "profile": "metadata",
+          "case": "discovery",
+          "medianMs": 14.7306,
+          "minMs": 14.7034,
+          "maxMs": 14.86,
+          "medianAllocatedBytes": 8100256
+        },
+        {
+          "mods": 500,
+          "profile": "metadata",
+          "case": "refresh",
+          "medianMs": 5.0126,
+          "minMs": 4.8446,
+          "maxMs": 5.1747,
+          "medianAllocatedBytes": 1364288
+        },
+        {
+          "mods": 500,
+          "profile": "malformed",
+          "case": "discovery",
+          "medianMs": 26.9953,
+          "minMs": 25.181,
+          "maxMs": 29.1448,
+          "medianAllocatedBytes": 8140920
+        },
+        {
+          "mods": 500,
+          "profile": "malformed",
+          "case": "double-discovery",
+          "medianMs": 35.3652,
+          "minMs": 31.1058,
+          "maxMs": 38.114,
+          "medianAllocatedBytes": 16290736
+        },
+        {
+          "mods": 500,
+          "profile": "large",
+          "case": "discovery",
+          "medianMs": 16.8194,
+          "minMs": 16.6009,
+          "maxMs": 17.0728,
+          "medianAllocatedBytes": 8378936
+        },
+        {
+          "mods": 500,
+          "profile": "large",
+          "case": "services",
+          "medianMs": 66.9554,
+          "minMs": 62.3417,
+          "maxMs": 72.2367,
+          "medianAllocatedBytes": 21571680
+        },
+        {
+          "mods": 500,
+          "profile": "large",
+          "case": "runtime-enumeration",
+          "medianMs": 1.4137,
+          "minMs": 1.4062,
+          "maxMs": 1.4207,
+          "medianAllocatedBytes": 26136
+        }
+      ]
+    },
+    "after": {
+      "runtime": ".NET 11.0.1",
+      "samplesPerCase": 5,
+      "candidateSource": "a2693d0e620707c92899225bfc83470c9d283fb4",
+      "rows": [
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "discovery",
+          "medianMs": 6.9852,
+          "minMs": 6.9408,
+          "maxMs": 7.0558,
+          "medianAllocatedBytes": 794712
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "double-discovery",
+          "medianMs": 8.3479,
+          "minMs": 8.1017,
+          "maxMs": 10.0245,
+          "medianAllocatedBytes": 1558384
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "dependencies",
+          "medianMs": 0.7662,
+          "minMs": 0.7477,
+          "maxMs": 0.8428,
+          "medianAllocatedBytes": 22504
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "sort",
+          "medianMs": 1.1169,
+          "minMs": 1.0049,
+          "maxMs": 1.1972,
+          "medianAllocatedBytes": 17400
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "app-list",
+          "medianMs": 0.6241,
+          "minMs": 0.6158,
+          "maxMs": 0.6855,
+          "medianAllocatedBytes": 8760
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "refresh",
+          "medianMs": 1.4441,
+          "minMs": 1.4343,
+          "maxMs": 1.4656,
+          "medianAllocatedBytes": 59488
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "services",
+          "medianMs": 31.0887,
+          "minMs": 25.0576,
+          "maxMs": 33.7663,
+          "medianAllocatedBytes": 1719656
+        },
+        {
+          "mods": 50,
+          "profile": "clean",
+          "case": "runtime-enumeration",
+          "medianMs": 1.2988,
+          "minMs": 1.2901,
+          "maxMs": 1.3473,
+          "medianAllocatedBytes": 26064
+        },
+        {
+          "mods": 50,
+          "profile": "metadata",
+          "case": "discovery",
+          "medianMs": 7.2357,
+          "minMs": 7.1564,
+          "maxMs": 7.4507,
+          "medianAllocatedBytes": 869784
+        },
+        {
+          "mods": 50,
+          "profile": "metadata",
+          "case": "refresh",
+          "medianMs": 2.144,
+          "minMs": 2.1219,
+          "maxMs": 2.2441,
+          "medianAllocatedBytes": 137888
+        },
+        {
+          "mods": 50,
+          "profile": "malformed",
+          "case": "discovery",
+          "medianMs": 10.7889,
+          "minMs": 9.82,
+          "maxMs": 11.3342,
+          "medianAllocatedBytes": 893200
+        },
+        {
+          "mods": 50,
+          "profile": "malformed",
+          "case": "double-discovery",
+          "medianMs": 10.8431,
+          "minMs": 10.7241,
+          "maxMs": 11.7257,
+          "medianAllocatedBytes": 1722016
+        },
+        {
+          "mods": 50,
+          "profile": "large",
+          "case": "discovery",
+          "medianMs": 8.753,
+          "minMs": 8.7028,
+          "maxMs": 9.1006,
+          "medianAllocatedBytes": 1134272
+        },
+        {
+          "mods": 50,
+          "profile": "large",
+          "case": "services",
+          "medianMs": 32.0445,
+          "minMs": 28.313,
+          "maxMs": 36.9204,
+          "medianAllocatedBytes": 2845632
+        },
+        {
+          "mods": 50,
+          "profile": "large",
+          "case": "runtime-enumeration",
+          "medianMs": 1.334,
+          "minMs": 1.3162,
+          "maxMs": 1.4482,
+          "medianAllocatedBytes": 26064
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "discovery",
+          "medianMs": 9.0992,
+          "minMs": 8.6912,
+          "maxMs": 9.3405,
+          "medianAllocatedBytes": 3037280
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "double-discovery",
+          "medianMs": 12.325,
+          "minMs": 12.1453,
+          "maxMs": 14.5137,
+          "medianAllocatedBytes": 6035000
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "dependencies",
+          "medianMs": 0.8152,
+          "minMs": 0.7948,
+          "maxMs": 0.9299,
+          "medianAllocatedBytes": 86664
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "sort",
+          "medianMs": 1.1939,
+          "minMs": 1.0732,
+          "maxMs": 1.3303,
+          "medianAllocatedBytes": 72528
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "app-list",
+          "medianMs": 0.6391,
+          "minMs": 0.6215,
+          "maxMs": 0.6568,
+          "medianAllocatedBytes": 37248
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "refresh",
+          "medianMs": 1.8755,
+          "minMs": 1.8065,
+          "maxMs": 2.0609,
+          "medianAllocatedBytes": 235168
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "services",
+          "medianMs": 33.8537,
+          "minMs": 31.5733,
+          "maxMs": 39.0063,
+          "medianAllocatedBytes": 6289824
+        },
+        {
+          "mods": 200,
+          "profile": "clean",
+          "case": "runtime-enumeration",
+          "medianMs": 1.356,
+          "minMs": 1.3312,
+          "maxMs": 1.451,
+          "medianAllocatedBytes": 26088
+        },
+        {
+          "mods": 200,
+          "profile": "metadata",
+          "case": "discovery",
+          "medianMs": 9.2941,
+          "minMs": 9.2706,
+          "maxMs": 9.5574,
+          "medianAllocatedBytes": 3271872
+        },
+        {
+          "mods": 200,
+          "profile": "metadata",
+          "case": "refresh",
+          "medianMs": 2.8769,
+          "minMs": 2.8144,
+          "maxMs": 3.5188,
+          "medianAllocatedBytes": 548768
+        },
+        {
+          "mods": 200,
+          "profile": "malformed",
+          "case": "discovery",
+          "medianMs": 11.6664,
+          "minMs": 11.307,
+          "maxMs": 22.2506,
+          "medianAllocatedBytes": 3309320
+        },
+        {
+          "mods": 200,
+          "profile": "malformed",
+          "case": "double-discovery",
+          "medianMs": 15.4325,
+          "minMs": 14.9654,
+          "maxMs": 16.103,
+          "medianAllocatedBytes": 6582744
+        },
+        {
+          "mods": 200,
+          "profile": "large",
+          "case": "discovery",
+          "medianMs": 10.9613,
+          "minMs": 10.7709,
+          "maxMs": 11.8334,
+          "medianAllocatedBytes": 3548976
+        },
+        {
+          "mods": 200,
+          "profile": "large",
+          "case": "services",
+          "medianMs": 51.8507,
+          "minMs": 43.2172,
+          "maxMs": 53.7108,
+          "medianAllocatedBytes": 8491088
+        },
+        {
+          "mods": 200,
+          "profile": "large",
+          "case": "runtime-enumeration",
+          "medianMs": 1.3212,
+          "minMs": 1.3027,
+          "maxMs": 1.432,
+          "medianAllocatedBytes": 26088
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "discovery",
+          "medianMs": 12.3105,
+          "minMs": 12.1184,
+          "maxMs": 12.8745,
+          "medianAllocatedBytes": 7475832
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "double-discovery",
+          "medianMs": 19.4365,
+          "minMs": 18.2612,
+          "maxMs": 20.8004,
+          "medianAllocatedBytes": 14982600
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "dependencies",
+          "medianMs": 0.9253,
+          "minMs": 0.899,
+          "maxMs": 1.0858,
+          "medianAllocatedBytes": 224512
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "sort",
+          "medianMs": 1.1491,
+          "minMs": 1.1199,
+          "maxMs": 1.42,
+          "medianAllocatedBytes": 171072
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "app-list",
+          "medianMs": 0.676,
+          "minMs": 0.6666,
+          "maxMs": 0.8381,
+          "medianAllocatedBytes": 83072
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "refresh",
+          "medianMs": 2.5105,
+          "minMs": 2.4551,
+          "maxMs": 2.6004,
+          "medianAllocatedBytes": 580288
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "services",
+          "medianMs": 42.7476,
+          "minMs": 40.5765,
+          "maxMs": 44.7393,
+          "medianAllocatedBytes": 15260856
+        },
+        {
+          "mods": 500,
+          "profile": "clean",
+          "case": "runtime-enumeration",
+          "medianMs": 1.3041,
+          "minMs": 1.2852,
+          "maxMs": 1.4437,
+          "medianAllocatedBytes": 26088
+        },
+        {
+          "mods": 500,
+          "profile": "metadata",
+          "case": "discovery",
+          "medianMs": 13.1146,
+          "minMs": 12.7418,
+          "maxMs": 13.2238,
+          "medianAllocatedBytes": 8091928
+        },
+        {
+          "mods": 500,
+          "profile": "metadata",
+          "case": "refresh",
+          "medianMs": 4.4698,
+          "minMs": 4.253,
+          "maxMs": 4.9963,
+          "medianAllocatedBytes": 1364288
+        },
+        {
+          "mods": 500,
+          "profile": "malformed",
+          "case": "discovery",
+          "medianMs": 15.3252,
+          "minMs": 15.1116,
+          "maxMs": 16.4918,
+          "medianAllocatedBytes": 8131688
+        },
+        {
+          "mods": 500,
+          "profile": "malformed",
+          "case": "double-discovery",
+          "medianMs": 22.333,
+          "minMs": 22.1858,
+          "maxMs": 22.7491,
+          "medianAllocatedBytes": 16273304
+        },
+        {
+          "mods": 500,
+          "profile": "large",
+          "case": "discovery",
+          "medianMs": 15.9123,
+          "minMs": 15.7449,
+          "maxMs": 16.2984,
+          "medianAllocatedBytes": 8366496
+        },
+        {
+          "mods": 500,
+          "profile": "large",
+          "case": "services",
+          "medianMs": 63.5912,
+          "minMs": 59.2479,
+          "maxMs": 66.8565,
+          "medianAllocatedBytes": 19635248
+        },
+        {
+          "mods": 500,
+          "profile": "large",
+          "case": "runtime-enumeration",
+          "medianMs": 1.3257,
+          "minMs": 1.3087,
+          "maxMs": 1.3422,
+          "medianAllocatedBytes": 26088
+        }
+      ]
+    }
+  },
+  "wine": {
+    "before": {
+      "pathPresenceMs": {
+        "median": 788.3794,
+        "min": 761.2757,
+        "max": 801.2576
+      },
+      "startupAllocatedBytes": {
+        "median": 31892304,
+        "min": 31850208,
+        "max": 31909168
+      },
+      "previewMs": {
+        "median": 332.7776,
+        "min": 315.1917,
+        "max": 352.7673
+      },
+      "previewAllocatedBytes": {
+        "median": 12388440,
+        "min": 12388440,
+        "max": 12400776
+      },
+      "httpEvents": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "after": {
+      "pathPresenceMs": {
+        "median": 798.8189,
+        "min": 783.629,
+        "max": 825.3833
+      },
+      "startupAllocatedBytes": {
+        "median": 31874344,
+        "min": 31852472,
+        "max": 31994600
+      },
+      "previewMs": {
+        "median": 333.2667,
+        "min": 312.7942,
+        "max": 350.1388
+      },
+      "previewAllocatedBytes": {
+        "median": 12388536,
+        "min": 12388536,
+        "max": 12400872
+      },
+      "httpEvents": {
+        "median": 0,
+        "min": 0,
+        "max": 0
+      }
+    },
+    "identicalPreviewSets": true,
+    "catalogConfigs": 53,
+    "previewConfigs": 47,
+    "previewFiles": 5582,
+    "ignoredFiles": 315
+  },
+  "game": {
+    "attempts": [
+      {
+        "trial": "net11-migration-original-mods",
+        "finalLibraryPolicy": false,
+        "observationPassed": true,
+        "observationSeconds": 60,
+        "loaderSha256": "fa82102d0ed1e7386390ff6603c48ba680467f3235155bf960570c88219bdee5",
+        "nativeAssemblerImages": [
+          {
+            "module": "FASMX64.DLL",
+            "baseAddress": "0x7BE50000",
+            "imageBytes": 143360
+          }
+        ]
+      },
+      {
+        "trial": "net11-migration-menu",
+        "finalLibraryPolicy": false,
+        "observationPassed": true,
+        "observationSeconds": 120,
+        "loaderSha256": "fa82102d0ed1e7386390ff6603c48ba680467f3235155bf960570c88219bdee5",
+        "nativeAssemblerImages": [
+          {
+            "module": "FASMX64.DLL",
+            "baseAddress": "0x7BE50000",
+            "imageBytes": 143360
+          }
+        ]
+      },
+      {
+        "trial": "net11-migration-menu-input",
+        "finalLibraryPolicy": false,
+        "observationPassed": false,
+        "observationSeconds": 120,
+        "loaderSha256": "fa82102d0ed1e7386390ff6603c48ba680467f3235155bf960570c88219bdee5",
+        "nativeAssemblerImages": [
+          {
+            "module": "FASMX64.DLL",
+            "baseAddress": "0x7BE50000",
+            "imageBytes": 143360
+          }
+        ]
+      },
+      {
+        "trial": "net11-migration-menu-confirm",
+        "finalLibraryPolicy": false,
+        "observationPassed": true,
+        "observationSeconds": 120,
+        "loaderSha256": "fa82102d0ed1e7386390ff6603c48ba680467f3235155bf960570c88219bdee5",
+        "nativeAssemblerImages": [
+          {
+            "module": "FASMX64.DLL",
+            "baseAddress": "0x7BE50000",
+            "imageBytes": 143360
+          }
+        ]
+      },
+      {
+        "trial": "net11-migration-user-menu",
+        "finalLibraryPolicy": false,
+        "observationPassed": true,
+        "observationSeconds": 120,
+        "loaderSha256": "fa82102d0ed1e7386390ff6603c48ba680467f3235155bf960570c88219bdee5",
+        "nativeAssemblerImages": [
+          {
+            "module": "FASMX64.DLL",
+            "baseAddress": "0x7BE50000",
+            "imageBytes": 143360
+          }
+        ]
+      },
+      {
+        "trial": "net11-migration-window-proof",
+        "finalLibraryPolicy": false,
+        "observationPassed": true,
+        "observationSeconds": 120,
+        "loaderSha256": "fa82102d0ed1e7386390ff6603c48ba680467f3235155bf960570c88219bdee5",
+        "nativeAssemblerImages": [
+          {
+            "module": "FASMX64.DLL",
+            "baseAddress": "0x7BE50000",
+            "imageBytes": 143360
+          }
+        ]
+      },
+      {
+        "trial": "net11-migration-final",
+        "finalLibraryPolicy": true,
+        "observationPassed": true,
+        "observationSeconds": 120,
+        "loaderSha256": "a195e02ef782a13e35eaefe296d31c0425ceac6fdf2c26a8be31208fdfa0fab7",
+        "nativeAssemblerImages": [
+          {
+            "module": "FASMX64.DLL",
+            "baseAddress": "0x7BE50000",
+            "imageBytes": 143360
+          }
+        ]
+      }
+    ],
+    "originalModFiles": {
+      "managedAssemblerSha256": "af966e00321217387b67eceee802ff0e61430031dd07238e31fb1d1e16fb4e7c",
+      "previousAssemblerSha256": "757af2afbedc79a4557dae8646b5c5001cb6cd4afd23befde0ed33eb0ddfcbfc",
+      "nativeAssemblerSha256": "2e3ba7479e764206008e1dcd7754eca23e4f863ebef3f15d3e1df58bbee55497"
+    },
+    "preliminaryCrash": {
+      "exceptionCode": "0xc0000005",
+      "instructionPointer": "0x141739d6e",
+      "accessType": 0,
+      "accessAddress": "0xffffffffffffffff",
+      "modules": [
+        {
+          "module": "P3R.exe",
+          "base": "0x140000000",
+          "bytes": 372727808,
+          "faultOffset": "0x1739d6e"
+        },
+        {
+          "module": "FASMX64.DLL",
+          "base": "0x7be50000",
+          "bytes": 143360,
+          "faultOffset": null
+        }
+      ]
+    },
+    "windowVerification": {
+      "windows": [
+        {
+          "scope": "reloaded-p3r-profile-92c2194ea5db.scope",
+          "processId": 1238030,
+          "argv0": "Z:/home/duislingr/Github/Reloaded-II/artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/game/P3R/Binaries/Win64/P3R.exe",
+          "windowId": "90177540",
+          "windowProcessId": "1238030",
+          "title": "Default IME",
+          "ownedExecutableMapped": true
+        },
+        {
+          "scope": "reloaded-p3r-profile-92c2194ea5db.scope",
+          "processId": 1238030,
+          "argv0": "Z:/home/duislingr/Github/Reloaded-II/artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/game/P3R/Binaries/Win64/P3R.exe",
+          "windowId": "90177541",
+          "windowProcessId": "1238030",
+          "title": "",
+          "ownedExecutableMapped": true
+        },
+        {
+          "scope": "reloaded-p3r-profile-92c2194ea5db.scope",
+          "processId": 1238030,
+          "argv0": "Z:/home/duislingr/Github/Reloaded-II/artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/game/P3R/Binaries/Win64/P3R.exe",
+          "windowId": "90177539",
+          "windowProcessId": "1238030",
+          "title": "P3R",
+          "ownedExecutableMapped": true
+        }
+      ],
+      "checkedAtUtc": "2026-12-10T02:26:36.476798+00:00",
+      "confirmedBy": "user",
+      "menuCapturedAtUtc": "2026-12-10T02:27:39.421782+00:00",
+      "trial": "net11-migration-window-proof",
+      "capturedWindow": {
+        "scope": "reloaded-p3r-profile-92c2194ea5db.scope",
+        "processId": 1238030,
+        "argv0": "Z:/home/duislingr/Github/Reloaded-II/artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/game/P3R/Binaries/Win64/P3R.exe",
+        "windowId": "90177539",
+        "windowProcessId": "1238030",
+        "title": "P3R",
+        "ownedExecutableMapped": true
+      },
+      "screenshot": "artifacts/performance/net11-migration/p3r-net11-menu-verified-bb6a3d4ada6a.png",
+      "screenshotSha256": "bb6a3d4ada6a0ca6547bd20650bbea969afb8d52fe0e98554294be0f5048bec7",
+      "displayMismatch": "User saw the earlier network-prompt preview despite current file containing the menu; uniquely named copy created to avoid reused-path previews."
+    },
+    "finalWindow": [
+      {
+        "pid": 1283088,
+        "windowId": "90177539",
+        "scope": "reloaded-p3r-profile-9ca24d3cc066.scope",
+        "ownedExecutableMapped": true
+      }
+    ],
+    "finalScreenshot": {
+      "path": "tools/performance/screenshots/p3r-net11-final-menu-f26acfea8841.png",
+      "sha256": "f26acfea8841e7488aaa741545cd5aa9c39dfd1bad60335d69c09a243e23dbf8",
+      "trial": "net11-migration-final",
+      "observed": "Femc main menu, PID/window and owned executable mapping checked"
+    }
+  },
+  "package": {
+    "releaseBytes": 24641885,
+    "oldTargetDirectories": false,
+    "bundledCoreRuntime": false,
+    "runtimeConfigs": {
+      "Reloaded-II.runtimeconfig.json": {
+        "tfm": "net11.0",
+        "frameworks": [
+          {
+            "name": "Microsoft.NETCore.App",
+            "version": "11.0.1"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App",
+            "version": "11.0.1"
+          }
+        ],
+        "configProperties": {
+          "System.Net.SocketsHttpHandler.Http3Support": false,
+          "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+          "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false,
+          "CSWINRT_USE_WINDOWS_UI_XAML_PROJECTIONS": false
+        }
+      },
+      "Loader/X64/Reloaded.Mod.Loader.runtimeconfig.json": {
+        "tfm": "net11.0",
+        "rollForward": "Minor",
+        "frameworks": [
+          {
+            "name": "Microsoft.NETCore.App",
+            "version": "11.0.1"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App",
+            "version": "11.0.1"
+          }
+        ],
+        "configProperties": {
+          "System.Globalization.UseNls": true,
+          "System.Net.SocketsHttpHandler.Http3Support": false,
+          "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+          "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false,
+          "CSWINRT_USE_WINDOWS_UI_XAML_PROJECTIONS": false
+        }
+      },
+      "Loader/X86/Reloaded.Mod.Loader.runtimeconfig.json": {
+        "tfm": "net11.0",
+        "rollForward": "Minor",
+        "frameworks": [
+          {
+            "name": "Microsoft.NETCore.App",
+            "version": "11.0.1"
+          },
+          {
+            "name": "Microsoft.WindowsDesktop.App",
+            "version": "11.0.1"
+          }
+        ],
+        "configProperties": {
+          "System.Globalization.UseNls": true,
+          "System.Net.SocketsHttpHandler.Http3Support": false,
+          "System.Reflection.Metadata.MetadataUpdater.IsSupported": false,
+          "System.Runtime.Serialization.EnableUnsafeBinaryFormatterSerialization": false,
+          "CSWINRT_USE_WINDOWS_UI_XAML_PROJECTIONS": false
+        }
+      }
+    }
+  },
+  "evidenceSha256": {
+    "artifacts/performance/net11-migration/final-ci-status.json": "66654433c46ea938e5d8f7b5b6be29e1ca61ab8cf8c77f7fba052dc9fd0e8e76",
+    "artifacts/performance/net11-migration/windows-ci-final.log": "ab40c569d5d84b9e896bd3cb4dbad27ad596864474b05a12fd3bbe04a57ac166",
+    "artifacts/performance/net11-migration/native-x86-final/loader.trx": "4250f86e36c851f5843ea3e2738892145ad4b4ab7db91df345e5b55250ece8a1",
+    "artifacts/performance/net11-migration/native-io-final/io.trx": "6cf18aecdfaf73ea2a46d57caa498154b224bec017cac662b40a39b7a44f33f9",
+    "artifacts/performance/net11-migration/native-installer/windows-tests.trx": "7b9e176e83330aa49436ee2e7caf4fad36fd5e94eeaed573d2cd6f7ba35a589a",
+    "artifacts/performance/net11-migration/installer-results/installer.trx": "c868f9710b22a64894fab56a0bdf86088984095efd86de333bb7235a49692cad",
+    "artifacts/performance/net11-migration/io-results/final-net5.0.trx": "ecaaa77da91ac3011f6c0a4f9ecb1a811abc6b48184f5e997d6a4b79dedfd679",
+    "artifacts/performance/net11-migration/io-results/final-net7.0.trx": "4db642b9af57b13ce7059f9d8d3b4e5e16f4d46c57d5b394a71a61e9b54e0492",
+    "artifacts/performance/net11-migration/index-tests.log": "90193c034c6c83335d56e6ad57ca151c03cd3ddbbe96e4fa4997ce5834aaaeee",
+    "artifacts/performance/net11-migration/runtime-url-checks.json": "2358d800b4ef884d5adcb81423f4c71c8080486ea56a62de842810d06cc28818",
+    "artifacts/performance/net11-migration/native-runtime-probe/dependencies.json": "3ed2cbb127613c52fcab266287eb8f37ece2084c9079576da33b6a867a9c6836",
+    "artifacts/performance/net11-migration/macro-before.json": "750bb6e57df5ca88d06802bfe5551df35acbd5dd3c6ce7d3cef7de7e4bfb20f8",
+    "artifacts/performance/net11-migration/macro-final.json": "996630a900b29449d0b1e472d95a44e1d877d499913b718299b87f4b91d0b807",
+    "artifacts/performance/net11-migration/wine-comparison-final.json": "5ff0c50407bbd381e99441e456eda07347bde853976b680059dc2178254d1edf",
+    "artifacts/performance/runtime-comparison/net11-migration-final-2-before-layout/client.jsonl": "32d08a4040547753232066bc32704bf5a29496ec0877f59c2b261627534cd759",
+    "artifacts/performance/runtime-comparison/net11-migration-final-2-before-preview/preview.json": "32ed13303a75f1086da2abe76e4237128a199b8687aeda21aaa56ea1042f349d",
+    "artifacts/performance/runtime-comparison/net11-migration-final-5-before-layout/client.jsonl": "e740a07b7f42c0e5bc47f090f0d22b5d31117f5fa0684f63cb7f2d5cd2add8ae",
+    "artifacts/performance/runtime-comparison/net11-migration-final-5-before-preview/preview.json": "be19433d9ad7a2f6c5dad9d667e9e75ad25a6b75b4da6465eba67d6ad5a0b54d",
+    "artifacts/performance/runtime-comparison/net11-migration-final-6-before-layout/client.jsonl": "d707ccd7885eedb27b5d44d0a56bf9399fed66041016bfe7740ad0bfa0122399",
+    "artifacts/performance/runtime-comparison/net11-migration-final-6-before-preview/preview.json": "b8886567ab36960d9114ec14cb3f864ec3293a1f46a68f5658b8627faacdc9f8",
+    "artifacts/performance/runtime-comparison/net11-migration-final-9-before-layout/client.jsonl": "6895a8844bb650bd0467f6039dd2d559457ddafb45524f2a01610002d7c25502",
+    "artifacts/performance/runtime-comparison/net11-migration-final-9-before-preview/preview.json": "b36a4584a575620b1408b619fe6088d794327ad52859a1b3e272950f8318a811",
+    "artifacts/performance/runtime-comparison/net11-migration-final-10-before-layout/client.jsonl": "2a0c996aab809061cfcb2c8e69092c9862341ede04798b464bc9dd125549f45d",
+    "artifacts/performance/runtime-comparison/net11-migration-final-10-before-preview/preview.json": "a48692b0bf704756e95d64c5f84256e73fbce92f9d48d403e02410d7e26eeadb",
+    "artifacts/performance/runtime-comparison/net11-migration-final-3-after-layout/client.jsonl": "c8d0a9cf09abca799456d577d53a0b080f8c57bb2d5c223f5972129e25d5c011",
+    "artifacts/performance/runtime-comparison/net11-migration-final-3-after-preview/preview.json": "bbcf33f044568ff2db031c2b2d3886ac9fc316a6b8e73c1c626a046281a6386e",
+    "artifacts/performance/runtime-comparison/net11-migration-final-4-after-layout/client.jsonl": "920b7f45725b5c180d6ac6b33d7d6148ee80e43634642f733d686cd8ba245457",
+    "artifacts/performance/runtime-comparison/net11-migration-final-4-after-preview/preview.json": "53f95aa0f771df4d082e5202a2e419ffb3cefcda950e02f3908c0a96ba6b9799",
+    "artifacts/performance/runtime-comparison/net11-migration-final-7-after-layout/client.jsonl": "7a6a23a1b4ec642e3505b91d2d56710839abbe8e19a6652738e7b66cab5c7bc6",
+    "artifacts/performance/runtime-comparison/net11-migration-final-7-after-preview/preview.json": "cfe661a44aeab2b7010fb480a4fcc8bc0569ba5428ea3fa9aab293330c248c9c",
+    "artifacts/performance/runtime-comparison/net11-migration-final-8-after-layout/client.jsonl": "0f4c8f13a8b516cd7422eb5b454342957e71e61fabb6556c5d47d44e150c4cb7",
+    "artifacts/performance/runtime-comparison/net11-migration-final-8-after-preview/preview.json": "a206746ca52e5753c9f04333894d879c5936e82ef31c296a4e163e089d3aa450",
+    "artifacts/performance/runtime-comparison/net11-migration-final-11-after-layout/client.jsonl": "0cbb3fae8fb17d1f6f067ef34640ec01d8505f426baaf8cba0eea3d696cce707",
+    "artifacts/performance/runtime-comparison/net11-migration-final-11-after-preview/preview.json": "b00895e84a7769ced1fceaf457da4490bf4dfae330e00e3d6f8e4f36cb3d3232",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-original-mods/host-resources.json": "50c363ee0d639f10364297dc789c4ebc6ace028aa983cd6fd8d9ca2fc298bb8c",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-original-mods/loader-profile.json": "21b9cd2a30ca82ba816fd6d9e2bb5a9730c3d5650f507210a079b09094e905a0",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-menu/host-resources.json": "8433a058d7dbcf1bdd7695bc2e6e30bfecef89cb06f83bedfff9e451f7d39be9",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-menu/loader-profile.json": "26223591821c6f979226cd01e0221bd38523d2a25cb17732455709bd2542f204",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-menu-input/host-resources.json": "6db1ec3dd1cc0935501ba2c641e1e64bac8a98fdb53524f35d82a2e4f03b79fe",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-menu-input/loader-profile.json": "c642498698fcf15328270990a3a146c1062c6f3cef23ca47e5e2922b11fbbe3c",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-menu-confirm/host-resources.json": "5d33d3814f96d1be251774efce34cb5b0f4bc0168657d337f2f9bba3f179183f",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-menu-confirm/loader-profile.json": "dd19292ae904f21882bde1ba2a4c61febbd23beea6ededccb096ed929f4d00d3",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-user-menu/host-resources.json": "c4d79ad285badddec37b9535e22d83c69c393b60826883228b98d757baf15d3f",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-user-menu/loader-profile.json": "92ba179b42de13546520407175ab666ba51609d33e8c3a1f49be8d23743eef24",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-window-proof/host-resources.json": "e82745130c3620b00184e706b3ed3c53055e36783046c8f3025f22ba8cbbcabc",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-window-proof/loader-profile.json": "a5df905ea7b12abb53ef3aed91f29b3df26af5c5e51fda903e19fe45526b95c4",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-final/host-resources.json": "8a62c030da6279c4422e74d5bbcc9ffa8419c5059b6f790b3ad4af39ad5b5c20",
+    "artifacts/performance/p3r/run-39a0e33926b54c4497339aefbad3ac78/net11-migration-final/loader-profile.json": "553157b7d6214327b80b044b8ac864f9dc4e8fb5f5fc4c27f724b3f9015ecbb6",
+    "artifacts/performance/net11-migration/game-setup.json": "7991634284d15606f70a7ee2ae0271e128a8569741585c4f99d6abd415d865c4",
+    "artifacts/performance/net11-migration/game-crash-summary.json": "1d68d29c4a3fa1af10d2d09e0726b7b0cded3644917b5b8ec065504d5564fbed",
+    "artifacts/performance/net11-migration/menu-window-verification.json": "79798dbf686cd694a270018eb2e6d41fbcc68791802951641cc9fce695296f8f",
+    "artifacts/performance/net11-migration/final-game-window.json": "fb27ed1414e903ba8cbdc12e578626f631e1a4411f9c5f7277df396a4b65e538",
+    "artifacts/performance/net11-migration/final-menu-capture.json": "91d13a6577c750c3d218237720a8d41a7c99e26927b6b621d3373c7afeedb4be",
+    "tools/performance/screenshots/p3r-net11-final-menu-f26acfea8841.png": "f26acfea8841e7488aaa741545cd5aa9c39dfd1bad60335d69c09a243e23dbf8",
+    "artifacts/performance/net11-migration/ci-final-loader/Release.zip": "13fe0181bbdba244335574a6c885dbf1de48cb2032c2542071924683c5c9669d",
+    "artifacts/performance/net11-migration/ci-final-installer/Installer/Setup.exe": "daaae2205ff2a0fa8c2b2d36d1b39ef84bdbd3a5924361b60898a0baebafd87a",
+    "artifacts/performance/net11-migration/ci-final-installer/Installer-Static/Setup-Linux.exe": "0b2963c67c9e3fccd547762414b68988da43b276103754e471bd8ab394c67e6e",
+    "artifacts/performance/net11-migration/original-backup-integrity.json": "1e73fdf896e91e710f8a70d55093a4ee1e89f89b39ce890feeffaee861524035",
+    "artifacts/performance/net11-migration/cleanup.json": "baf7471445931dbc5c7004beb1fb72dbea21670a611872394430ef774a2a3979"
+  }
+}

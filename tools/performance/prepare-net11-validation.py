@@ -28,6 +28,18 @@ if not (args.tests / assembly).is_file() or not (runtime / 'shared/Microsoft.NET
 trees = {'tests': args.tests, 'dotnet': runtime,
          'test-platform': repo / 'artifacts/performance/windows-remaining/test-platform',
          'app-local-vc': repo / 'artifacts/performance/windows-remaining/app-local-vc'}
+if args.kind == 'loader':
+    for name in ['TestModA', 'TestModB', 'TestModC', 'TestModD', 'TestModE']:
+        fixture = args.tests / 'Mods' / name
+        if not (fixture / 'ModConfig.json').is_file():
+            # The legacy fixture projects only set OutputPath for AnyCPU.
+            # Architecture-specific builds keep their normal bin/<arch> output.
+            fixture = args.tests.resolve().parent.parent / 'Testing/Mods' / name / 'bin' / args.architecture / 'Release'
+            if not (fixture / 'ModConfig.json').is_file():
+                parser.error(f'Missing built loader fixture: {name}')
+            trees['tests/Mods/' + name] = fixture
+        if json.loads((fixture / 'ModConfig.json').read_text(encoding='utf-8-sig'))['ModId'] != name:
+            parser.error(f'Unexpected loader fixture: {name}')
 if args.kind == 'installer':
     if args.architecture != 'x64' or not args.worker or not (args.worker / 'Installer.dll').is_file():
         parser.error('Installer tests require an x64 host and the harmless worker directory.')
