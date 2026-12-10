@@ -9,7 +9,9 @@ $options=if(Test-Path $optionsPath){Get-Content $optionsPath -Raw | ConvertFrom-
 $completion=if($options -and $options.completion){$options.completion}else{'unit-results.json'}
 $framework=if($options -and $options.framework){[string]$options.framework}else{'9.0'}
 $platform=if($options -and $options.platform){[string]$options.platform}else{'x64'}
+$assembly=if($options -and $options.assembly){[string]$options.assembly}else{'Reloaded.Mod.Loader.Tests.dll'}
 if($framework -notin @('9.0','10.0','11.0') -or $platform -notin @('x64','x86')){throw 'Unsupported test framework/platform'}
+if($assembly -notmatch '^[A-Za-z0-9_.-]+\.dll$'){throw 'Test assembly must be a simple DLL filename'}
 $p=$null
 try {
     if((Test-Path $profile) -or (Test-Path $localProfile)){throw 'Existing Reloaded profile/cache; refusing to overwrite.'}
@@ -41,7 +43,7 @@ try {
     foreach($name in $groups.Keys) {
         $output=Join-Path $scratch $name;New-Item -ItemType Directory $output | Out-Null
         $s=[Diagnostics.ProcessStartInfo]::new();$s.FileName=$runner;$s.WorkingDirectory=$tests
-        $s.Arguments='"'+(Join-Path $tests 'Reloaded.Mod.Loader.Tests.dll')+'" /Platform:'+$platform+' /Framework:.NETCoreApp,Version=v'+$framework+' /TestAdapterPath:"'+$tests+'" /TestCaseFilter:"'+$groups[$name]+'" /Logger:trx;LogFileName=tests.trx /ResultsDirectory:"'+$output+'"'
+        $s.Arguments='"'+(Join-Path $tests $assembly)+'" /Platform:'+$platform+' /Framework:.NETCoreApp,Version=v'+$framework+' /TestAdapterPath:"'+$tests+'" /TestCaseFilter:"'+$groups[$name]+'" /Logger:trx;LogFileName=tests.trx /ResultsDirectory:"'+$output+'"'
         $s.UseShellExecute=$false;$s.RedirectStandardOutput=$true;$s.RedirectStandardError=$true;$s.CreateNoWindow=$true
         $p=[Diagnostics.Process]::new();$p.StartInfo=$s;[void]$p.Start()
         $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()

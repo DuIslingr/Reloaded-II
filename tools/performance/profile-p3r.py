@@ -17,8 +17,11 @@ parser.add_argument('--loader-directory', type=pathlib.Path, required=True)
 parser.add_argument('--trial', required=True)
 parser.add_argument('--mode', choices=['femc', 'essentials'], default='femc')
 parser.add_argument('--dotnet-root', type=pathlib.Path, help='Private runtime inside the owned game root.')
+parser.add_argument('--observe-after-init-seconds', type=int, default=0, help='Keep the owned game alive for a bounded observation after initialization.')
 parser.add_argument('--observe-startup-gc', action='store_true', help='Wait for the GC probe\'s bounded30-second observation, rather than stopping at initialization.')
 args = parser.parse_args()
+if not 0 <= args.observe_after_init_seconds <= 120 or (args.observe_startup_gc and args.observe_after_init_seconds):
+    parser.error('Observation must be 0–120 seconds and separate from the GC observation mode.')
 root = args.root.resolve()
 loader = args.loader_directory.resolve() / 'Reloaded.Mod.Loader.dll'
 if not (root / '.reloaded-p3r-owned').is_file() or not loader.is_file() or not loader.is_relative_to(root):
@@ -62,6 +65,7 @@ group = None
 started = time.monotonic()
 success = False
 child = None
+observation_started = None
 
 def sample(group):
     row = {'elapsedSeconds': time.monotonic() - started}
@@ -76,10 +80,13 @@ def sample(group):
         for pid in file.read_text().split():
             p = pathlib.Path('/proc') / pid
             try:
-                if (p / 'comm').read_text().strip() != 'P3R.exe':
+                # Unreal can rename the main thread to GameThread after startup.
+                # Read only argv[0], never unrelated process arguments.
+                executable = (p / 'cmdline').read_bytes().split(b'\0', 1)[0].decode(errors='replace')
+                if (p / 'comm').read_text().strip() != 'P3R.exe' and executable.replace('\\', '/').rsplit('/', 1)[-1].lower() != 'p3r.exe':
                     continue
                 stat = (p / 'stat').read_text().rsplit(')', 1)[1].split()
-                game = {'cpuSeconds': (int(stat[11]) + int(stat[12])) / os.sysconf('SC_CLK_TCK'),
+                game = {'pid': int(pid), 'cpuSeconds': (int(stat[11]) + int(stat[12])) / os.sysconf('SC_CLK_TCK'),
                         'rssBytes': int(stat[21]) * os.sysconf('SC_PAGE_SIZE')}
                 try:
                     game['io'] = dict((key, int(value)) for key, value in
@@ -97,7 +104,7 @@ try:
     profile.write_text(json.dumps(config, indent=2) + '\n')
     with (root / (args.trial + '-driver.log')).open('w') as log:
         child = subprocess.Popen(command, env=env, stdout=log, stderr=subprocess.STDOUT)
-        while time.monotonic() - started < 60:
+        while time.monotonic() - started < 60 + args.observe_after_init_seconds:
             if group is None:
                 value = subprocess.run(['systemctl', '--user', 'show', unit, '-p', 'ControlGroup', '--value'],
                                        capture_output=True, text=True).stdout.strip()
@@ -113,6 +120,15 @@ try:
                 if args.observe_startup_gc and not any(e['name'] == 'Observation complete' for e in data['events']):
                     time.sleep(0.1)
                     continue
+                if args.observe_after_init_seconds:
+                    if observation_started is None:
+                        observation_started = time.monotonic()
+                    if child.poll() is not None or not samples or not samples[-1]['gameProcesses']:
+                        success = False
+                        raise RuntimeError('Owned game exited or could not be tracked during post-initialization observation.')
+                    if time.monotonic() - observation_started < args.observe_after_init_seconds:
+                        time.sleep(0.1)
+                        continue
                 # The ordinary logger flushes every 250 ms. Keep this delay
                 # outside the trace/resource window to retain its final lines.
                 time.sleep(1.2)
@@ -141,6 +157,7 @@ finally:
             'profileRunnerSha256': hashlib.sha256(pathlib.Path(__file__).read_bytes()).hexdigest(),
             'pollIntervalSeconds': 0.1, 'samples': samples,
             'observedStartupGc': args.observe_startup_gc,
+            'postInitializationObservationSeconds': args.observe_after_init_seconds,
             'postTraceLogFlushWaitSeconds': 1.2,
             'caveat': 'Whole game/scope counters include Proton, graphics and mod work; not loader-only resource usage.'
         }, indent=2) + '\n')

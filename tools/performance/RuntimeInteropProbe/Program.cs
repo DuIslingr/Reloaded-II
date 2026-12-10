@@ -6,6 +6,12 @@ using System.Runtime.InteropServices;
 using System.Runtime.Loader;
 using System.Text.Json;
 
+if (args.Length == 3 && args[0] == "library-tests")
+{
+    RunLibraryTests(args[1], args[2]);
+    return;
+}
+
 if (args.Length is < 2 or > 4 || (args.Length == 4 && args[3] != "threadpool"))
     throw new ArgumentException("ASSEMBLER_DLL NEW_JSONL [LOADER_DLL [threadpool]]");
 var assemblyPath = Path.GetFullPath(args[0]);
@@ -71,4 +77,35 @@ catch (Exception error)
 {
     Mark("failed", new { error = error.ToString() });
     Environment.ExitCode = 1;
+}
+
+// Run the library's unchanged synchronous tests under Wine without requiring
+// the .NET Framework VSTest console. Native Windows uses its normal xUnit runner.
+static void RunLibraryTests(string testAssembly, string trace)
+{
+    var path = Path.GetFullPath(testAssembly);
+    var folder = Path.GetDirectoryName(path)!;
+    using var output = new StreamWriter(new FileStream(trace, FileMode.CreateNew)) { AutoFlush = true };
+    AssemblyLoadContext.Default.Resolving += (context, name) =>
+    {
+        var candidate = Path.Combine(folder, name.Name + ".dll");
+        return File.Exists(candidate) ? context.LoadFromAssemblyPath(candidate) : null;
+    };
+    Directory.SetCurrentDirectory(folder);
+    var type = AssemblyLoadContext.Default.LoadFromAssemblyPath(path).GetType("Reloaded.Assembler.Tests.Assemble", true)!;
+    foreach (var name in new[] { "GetVersion", "AssembleMnemonics", "ConcurrentAssembleMnemonics",
+                 "AssemblerSpam", "AssembleException", "AssembleFile", "AssembleOutOfTextMemory" })
+    {
+        try
+        {
+            type.GetMethod(name)!.Invoke(Activator.CreateInstance(type), null);
+            output.WriteLine(JsonSerializer.Serialize(new { name, passed = true, runtime = RuntimeInformation.FrameworkDescription }));
+        }
+        catch (Exception error)
+        {
+            output.WriteLine(JsonSerializer.Serialize(new { name, passed = false, error = error.ToString(), runtime = RuntimeInformation.FrameworkDescription }));
+            Environment.ExitCode = 1;
+            return;
+        }
+    }
 }
