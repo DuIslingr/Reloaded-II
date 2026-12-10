@@ -5,6 +5,8 @@ $scratch=Join-Path $env:TEMP ('rti-'+[Guid]::NewGuid().ToString('N'))
 $manifest=Get-Content (Join-Path $Share 'installer-tests-manifest.json') -Raw | ConvertFrom-Json
 $options=Get-Content (Join-Path $Share 'installer-tests-options.json') -Raw | ConvertFrom-Json
 $result=[ordered]@{success=$false;manifest=$manifest}
+$framework=if($options.framework){[string]$options.framework}else{'11.0'}
+if($framework -notin @('9.0','10.0','11.0')){throw 'Unsupported test framework'}
 $p=$null
 try {
     New-Item -ItemType Directory $scratch | Out-Null
@@ -21,7 +23,7 @@ try {
     New-Item -ItemType Directory $env:TEMP | Out-Null
     $runner=Join-Path $bin 'test-platform\tools\net462\Common7\IDE\Extensions\TestPlatform\vstest.console.exe'
     $info=[Diagnostics.ProcessStartInfo]::new();$info.FileName=$runner;$info.WorkingDirectory=$tests
-    $info.Arguments='"'+(Join-Path $tests 'Reloaded.Mod.Installer.DependencyInstaller.Tests.dll')+'" /Platform:x64 /Framework:.NETCoreApp,Version=v9.0 /TestAdapterPath:"'+$tests+'" /Logger:trx;LogFileName=installer.trx /ResultsDirectory:"'+$scratch+'"'
+    $info.Arguments='"'+(Join-Path $tests 'Reloaded.Mod.Installer.DependencyInstaller.Tests.dll')+'" /Platform:x64 /Framework:.NETCoreApp,Version=v'+$framework+' /TestAdapterPath:"'+$tests+'" /Logger:trx;LogFileName=installer.trx /ResultsDirectory:"'+$scratch+'"'
     $info.UseShellExecute=$false;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true;$info.CreateNoWindow=$true
     $p=[Diagnostics.Process]::new();$p.StartInfo=$info;[void]$p.Start()
     $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()

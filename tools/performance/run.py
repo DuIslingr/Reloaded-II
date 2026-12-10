@@ -4,7 +4,8 @@ import argparse, datetime, json, os, pathlib, platform, statistics, subprocess, 
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--dll", type=pathlib.Path, default=ROOT / "source/Reloaded.Mod.Performance/bin/x64/Release/net10.0/Reloaded.Mod.Performance.dll")
+parser.add_argument("--dll", type=pathlib.Path, default=ROOT / "source/Reloaded.Mod.Performance/bin/x64/Release/net11.0/Reloaded.Mod.Performance.dll")
+parser.add_argument("--dotnet", default="dotnet", help="Runtime host, including a private runtime; SDK metadata still comes from the installed SDK.")
 parser.add_argument("--output", type=pathlib.Path, required=True)
 parser.add_argument("--samples", type=int, default=5)
 parser.add_argument("--sizes", type=int, nargs="+", default=[50, 200, 500])
@@ -28,6 +29,7 @@ result = {
     "timestampUtc": datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "sourceCommit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
     "sdk": subprocess.check_output(["dotnet", "--version"], text=True).strip(),
+    "runtimeHost": args.dotnet,
     "machine": platform.machine(), "platform": platform.platform(), "cpu": platform.processor(),
     "method": "Fresh child process per sample. Stopwatch excludes process launch, fixture generation and case setup; first measured call includes remaining JIT/type initialization. Generated fixtures warm filesystem caches. No cache flushing or forced GC. Allocation is process-wide managed bytes, not peak RSS.",
     "samplesPerCase": args.samples, "smokeOnly": args.smoke, "rows": []
@@ -38,7 +40,7 @@ def run(arguments, root, timeout=30, check=True):
     env["XDG_CONFIG_HOME"] = str(root / "isolated-config")
     env["APPDATA"] = str(root / "isolated-config")
     env["LOCALAPPDATA"] = str(root / "isolated-local")
-    return subprocess.run(["dotnet", str(args.dll.resolve()), *arguments], env=env,
+    return subprocess.run([args.dotnet, str(args.dll.resolve()), *arguments], env=env,
                           text=True, capture_output=True, check=check, timeout=timeout)
 
 args.fixture_parent.mkdir(parents=True, exist_ok=True)
