@@ -30,7 +30,7 @@ The initially added `net11` variants were removed after checking the user's pack
 
 One portable target is possible where the API/dependency surface permits it. IO needs special care: [`IConfig<T>`](../../source/Reloaded.Mod.Loader.IO/Config/IConfig.cs) has an instance `GetJsonTypeInfoNet5` contract for .NET 5 and a static-abstract `GetJsonTypeInfo` contract for .NET 7+. Replacing these with one .NET Standard assembly is an API compatibility project, rather than a target-name edit. A shared implementation plus small compatibility facades is another option. This migration preserves those established contracts.
 
-The remaining copies in the application package serve a different purpose: shared AnyCPU launcher IL, an x86 apphost, and separately compiled x86/x64 loader R2R trees. Consolidating the visible launcher/helper packaging remains deferred to the UI rewrite as requested.
+The remaining copies in the application package serve a different purpose: shared AnyCPU launcher IL, an x86 apphost, and separately compiled x86/x64 loader R2R trees. Consolidating the visible launcher/helper packaging remains deferred. Output-folder cleanup and DLL organization are explicitly scheduled **after the UI rewrite**, at the user's request; no output layout change is part of this migration.
 
 ## Legacy hooks compatibility
 
