@@ -1,0 +1,517 @@
+{
+  "date": "2026-12-10",
+  "libraryBase": "0613d2c",
+  "libraryHead": "2453795a4339dac509ff181048b4512248476b5f",
+  "libraryCommits": [
+    "2453795a4339dac509ff181048b4512248476b5f Validate fixed-width serializer input before copying a structure",
+    "72723ce53ac4d485da2c5970888bd9d99e658d36 Await loopback fixture connection before sending its test message",
+    "ac46ecc47bb7261272c01157d773363a5ae18558 Bound decompression allocations and reject incomplete compressor output",
+    "b1963f9aaf96afc7d7f9e1c21781d4bf5b298354 Validate message header bounds and cover the full public dispatch index range"
+  ],
+  "baseline": {
+    "total": 12,
+    "executed": 12,
+    "passed": 11,
+    "failed": 1
+  },
+  "linux": {
+    "netcoreapp3.1": {
+      "total": 29,
+      "executed": 29,
+      "passed": 29,
+      "failed": 0
+    },
+    "net5.0": {
+      "total": 29,
+      "executed": 29,
+      "passed": 29,
+      "failed": 0
+    },
+    "net6.0": {
+      "total": 30,
+      "executed": 30,
+      "passed": 30,
+      "failed": 0
+    }
+  },
+  "nativeLibrary": {
+    "total": 30,
+    "executed": 30,
+    "passed": 30,
+    "failed": 0
+  },
+  "nativePasswordPolicy": {
+    "total": 5,
+    "executed": 5,
+    "passed": 5,
+    "failed": 0
+  },
+  "nativeLoader": {
+    "total": 81,
+    "executed": 81,
+    "passed": 81,
+    "failed": 0
+  },
+  "retiredRuntimeExecution": false,
+  "executionRuntime": "Linux installed .NET 11 via roll-forward; native Windows private .NET 11.0.1",
+  "decompressionLimitBytes": 67108864,
+  "wireMessageRange": [
+    0,
+    127
+  ],
+  "publicLookupRange": [
+    0,
+    255
+  ],
+  "libraryPackageReferencesChanged": false,
+  "nugetReleasePublished": false,
+  "upstreamPrCreated": false,
+  "macro": {
+    "samples": 225,
+    "rows": [
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "discovery",
+        "medianMs": 6.9699,
+        "minMs": 6.7603,
+        "maxMs": 7.1645,
+        "medianAllocatedBytes": 807048
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "double-discovery",
+        "medianMs": 8.4219,
+        "minMs": 7.8687,
+        "maxMs": 8.9934,
+        "medianAllocatedBytes": 1546048
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "dependencies",
+        "medianMs": 0.7303,
+        "minMs": 0.7253,
+        "maxMs": 0.7536,
+        "medianAllocatedBytes": 22504
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "sort",
+        "medianMs": 1.0073,
+        "minMs": 0.9973,
+        "maxMs": 1.0936,
+        "medianAllocatedBytes": 17400
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "app-list",
+        "medianMs": 0.5983,
+        "minMs": 0.589,
+        "maxMs": 0.6022,
+        "medianAllocatedBytes": 8760
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "refresh",
+        "medianMs": 1.462,
+        "minMs": 1.4374,
+        "maxMs": 1.54,
+        "medianAllocatedBytes": 59488
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "services",
+        "medianMs": 26.2983,
+        "minMs": 24.7295,
+        "maxMs": 29.8636,
+        "medianAllocatedBytes": 1719656
+      },
+      {
+        "mods": 50,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "medianMs": 1.2997,
+        "minMs": 1.288,
+        "maxMs": 1.3246,
+        "medianAllocatedBytes": 26064
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "discovery",
+        "medianMs": 7.1741,
+        "minMs": 7.0778,
+        "maxMs": 7.6118,
+        "medianAllocatedBytes": 869784
+      },
+      {
+        "mods": 50,
+        "profile": "metadata",
+        "case": "refresh",
+        "medianMs": 2.1975,
+        "minMs": 2.0939,
+        "maxMs": 2.2551,
+        "medianAllocatedBytes": 137888
+      },
+      {
+        "mods": 50,
+        "profile": "malformed",
+        "case": "discovery",
+        "medianMs": 9.5148,
+        "minMs": 9.2391,
+        "maxMs": 11.0074,
+        "medianAllocatedBytes": 880864
+      },
+      {
+        "mods": 50,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "medianMs": 10.7455,
+        "minMs": 10.601,
+        "maxMs": 10.7574,
+        "medianAllocatedBytes": 1709680
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "discovery",
+        "medianMs": 10.1924,
+        "minMs": 8.6847,
+        "maxMs": 10.5141,
+        "medianAllocatedBytes": 1134272
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "services",
+        "medianMs": 31.2745,
+        "minMs": 30.1416,
+        "maxMs": 38.7039,
+        "medianAllocatedBytes": 2845632
+      },
+      {
+        "mods": 50,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "medianMs": 1.3185,
+        "minMs": 1.2936,
+        "maxMs": 1.3429,
+        "medianAllocatedBytes": 26064
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "discovery",
+        "medianMs": 8.52,
+        "minMs": 8.4449,
+        "maxMs": 8.6543,
+        "medianAllocatedBytes": 3024944
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "double-discovery",
+        "medianMs": 11.7556,
+        "minMs": 11.5466,
+        "maxMs": 11.928,
+        "medianAllocatedBytes": 6035000
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "dependencies",
+        "medianMs": 0.8016,
+        "minMs": 0.7931,
+        "maxMs": 0.8435,
+        "medianAllocatedBytes": 86664
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "sort",
+        "medianMs": 1.0768,
+        "minMs": 1.0428,
+        "maxMs": 1.1499,
+        "medianAllocatedBytes": 72528
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "app-list",
+        "medianMs": 0.6327,
+        "minMs": 0.6295,
+        "maxMs": 0.6625,
+        "medianAllocatedBytes": 37248
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "refresh",
+        "medianMs": 1.8071,
+        "minMs": 1.7878,
+        "maxMs": 1.8541,
+        "medianAllocatedBytes": 235168
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "services",
+        "medianMs": 31.9065,
+        "minMs": 30.7299,
+        "maxMs": 35.2752,
+        "medianAllocatedBytes": 6289824
+      },
+      {
+        "mods": 200,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "medianMs": 1.3472,
+        "minMs": 1.2949,
+        "maxMs": 1.4636,
+        "medianAllocatedBytes": 26088
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "discovery",
+        "medianMs": 9.4001,
+        "minMs": 9.3667,
+        "maxMs": 9.4826,
+        "medianAllocatedBytes": 3271872
+      },
+      {
+        "mods": 200,
+        "profile": "metadata",
+        "case": "refresh",
+        "medianMs": 2.8936,
+        "minMs": 2.8869,
+        "maxMs": 3.0418,
+        "medianAllocatedBytes": 548768
+      },
+      {
+        "mods": 200,
+        "profile": "malformed",
+        "case": "discovery",
+        "medianMs": 11.3933,
+        "minMs": 11.2489,
+        "maxMs": 12.056,
+        "medianAllocatedBytes": 3309320
+      },
+      {
+        "mods": 200,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "medianMs": 14.4117,
+        "minMs": 14.3388,
+        "maxMs": 14.6381,
+        "medianAllocatedBytes": 6582744
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "discovery",
+        "medianMs": 11.0051,
+        "minMs": 10.9651,
+        "maxMs": 11.3009,
+        "medianAllocatedBytes": 3548976
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "services",
+        "medianMs": 43.9783,
+        "minMs": 41.334,
+        "maxMs": 46.5522,
+        "medianAllocatedBytes": 8491088
+      },
+      {
+        "mods": 200,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "medianMs": 1.3708,
+        "minMs": 1.3546,
+        "maxMs": 1.6851,
+        "medianAllocatedBytes": 26088
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "discovery",
+        "medianMs": 13.3388,
+        "minMs": 13.1606,
+        "maxMs": 13.7632,
+        "medianAllocatedBytes": 7475832
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "double-discovery",
+        "medianMs": 20.3565,
+        "minMs": 19.854,
+        "maxMs": 20.8267,
+        "medianAllocatedBytes": 14982600
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "dependencies",
+        "medianMs": 0.9156,
+        "minMs": 0.8965,
+        "maxMs": 0.9715,
+        "medianAllocatedBytes": 224512
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "sort",
+        "medianMs": 1.1407,
+        "minMs": 1.1231,
+        "maxMs": 1.1536,
+        "medianAllocatedBytes": 171072
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "app-list",
+        "medianMs": 0.696,
+        "minMs": 0.6857,
+        "maxMs": 0.7825,
+        "medianAllocatedBytes": 83072
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "refresh",
+        "medianMs": 2.6479,
+        "minMs": 2.5809,
+        "maxMs": 2.7233,
+        "medianAllocatedBytes": 580288
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "services",
+        "medianMs": 46.9184,
+        "minMs": 44.0476,
+        "maxMs": 51.2713,
+        "medianAllocatedBytes": 15260856
+      },
+      {
+        "mods": 500,
+        "profile": "clean",
+        "case": "runtime-enumeration",
+        "medianMs": 1.3007,
+        "minMs": 1.2885,
+        "maxMs": 1.3257,
+        "medianAllocatedBytes": 26088
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "discovery",
+        "medianMs": 13.185,
+        "minMs": 13.1368,
+        "maxMs": 13.8036,
+        "medianAllocatedBytes": 8104264
+      },
+      {
+        "mods": 500,
+        "profile": "metadata",
+        "case": "refresh",
+        "medianMs": 4.5316,
+        "minMs": 4.4178,
+        "maxMs": 5.2337,
+        "medianAllocatedBytes": 1364288
+      },
+      {
+        "mods": 500,
+        "profile": "malformed",
+        "case": "discovery",
+        "medianMs": 15.811,
+        "minMs": 15.7062,
+        "maxMs": 15.9658,
+        "medianAllocatedBytes": 8131688
+      },
+      {
+        "mods": 500,
+        "profile": "malformed",
+        "case": "double-discovery",
+        "medianMs": 24.3924,
+        "minMs": 24.1914,
+        "maxMs": 27.5144,
+        "medianAllocatedBytes": 16273304
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "discovery",
+        "medianMs": 14.7216,
+        "minMs": 14.5819,
+        "maxMs": 14.8994,
+        "medianAllocatedBytes": 8366496
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "services",
+        "medianMs": 66.3819,
+        "minMs": 61.3364,
+        "maxMs": 71.0026,
+        "medianAllocatedBytes": 19635248
+      },
+      {
+        "mods": 500,
+        "profile": "large",
+        "case": "runtime-enumeration",
+        "medianMs": 1.3256,
+        "minMs": 1.3025,
+        "maxMs": 1.4325,
+        "medianAllocatedBytes": 26088
+      }
+    ],
+    "speedupClaim": false
+  },
+  "evidenceSha256": {
+    "artifacts/performance/library-messaging/results/baseline.trx": "d551cc0dd051bcd90b55447de53af1d29f06ca8d4ad94a5dd68828cf99d59a6f",
+    "artifacts/performance/library-messaging/results/complete-netcoreapp3.1.trx": "6cf361e24166b3c8378bad58b1ebaa88bbc9ee260bbdc5019faf6b7049541e63",
+    "artifacts/performance/library-messaging/results/complete-net5.0.trx": "1136d8a51d7b888570f5b8324710e7e326f7a1dab349115cf13b82e2ee35d7dc",
+    "artifacts/performance/library-messaging/results/complete-net6.0.trx": "a6c2c39288afb1111cb4e8524451cb008f67615105ea27ab2221d6402faefa5d",
+    "artifacts/performance/library-messaging/native-library-complete/messaging.trx": "1cfb2a9926cffdc016f16775e904d28289f71840e37de7bf4e73ecfa14e60c1c",
+    "artifacts/performance/library-messaging/native-policy-complete/policy.trx": "e6e1ab4e214f5d6a6114c2807f3b74e6b142f18d6ac48a2082d5cb06155a2306",
+    "artifacts/performance/library-messaging/native-policy-complete/loader.trx": "013e2378df5f6e33f0f88e4b6421dcb65cef7be951ce1ca24d4af131fae53c24",
+    "artifacts/performance/library-messaging/macro-after.json": "2268b2d17b9ec6a02d7d3ea7176b08c511f8c86ddb36f07ed744f90196d5b4e3",
+    "artifacts/performance/library-messaging/baseline.log": "4c97ec48d885c1c8995591bf41eb9ab8b00399ca047475d1c94c6d3d15a16c04",
+    "artifacts/performance/library-messaging/native-library-driver.log": "29bc862964c8ed682bb72dc74511a9885549ce46d8bb386573bd705061e819fc",
+    "artifacts/performance/library-messaging/native-policy-retry.log": "29bc862964c8ed682bb72dc74511a9885549ce46d8bb386573bd705061e819fc",
+    "artifacts/performance/library-messaging/native-library-complete/results.json": "8c3f73feaf66e6520a3c7c12bae2341ea44b36425f9b14770146e373509074a9",
+    "artifacts/performance/library-messaging/native-policy-complete/results.json": "9d8e2e93afb2ab8c6160175a8e5aab262496b67d85538702da9dbbe3b1afa44a",
+    "artifacts/performance/library-messaging/all-targets-driver.log": "8c2c50d05e6b0beb82a0e43e6cec897a9a9e2924fcf399a283bc881dd5e0696c",
+    "artifacts/performance/library-messaging/all-Reloaded.Messaging.log": "c260ef4d08a84ca5768930477788c019c9b1c0185cebc7a62572eec657781784",
+    "artifacts/performance/library-messaging/all-Reloaded.Messaging.Interfaces.log": "35a5fc7b9214209fc391bba6bdf1bf70d94128a06dd3fda11befd6e6a481fbf7",
+    "artifacts/performance/library-messaging/all-Reloaded.Messaging.Extras.Runtime.log": "4418db8863860c71b14c1beb2a42311c9435d1dd609ff7c691b16f5ca5b68491",
+    "artifacts/performance/library-messaging/all-Reloaded.Messaging.Compressor.ZStandard.log": "73ba0369e46bda61b6787378b3f8a6e00b90ea45532c54b1a18ab512f56ab719",
+    "artifacts/performance/library-messaging/all-Reloaded.Messaging.Serializer.ReloadedMemory.log": "7ae89bbee28ebe0106f6b06cc1cb9bc832d5f817e24a7954e2ecfb4276ce2239",
+    "artifacts/performance/library-messaging/ci-status.json": "4c6f1e63085951f27309eb48a65d1d5dc6e68f8989597ab7194a690d53cb896a"
+  },
+  "applicationCI": {
+    "conclusion": "success",
+    "headSha": "a4cfb24eb5317e763242567ba86f1b6eae34c229",
+    "status": "completed",
+    "url": "https://github.com/DuIslingr/Reloaded-II/actions/runs/48535821656",
+    "passed": 339,
+    "skipped": 4
+  },
+  "cleanup": {
+    "nativeProfilesAbsent": true,
+    "nativeCachesAbsent": true,
+    "winboatOriginalState": "exited",
+    "winboatRestoredState": "exited",
+    "globalRuntimeInstallation": false
+  }
+}

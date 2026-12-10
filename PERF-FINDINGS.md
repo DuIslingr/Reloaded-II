@@ -4,6 +4,10 @@ Current validation and focused upstream review units are recorded in [the Phase 
 
 The initial [.NET 10/11 comparison](tools/performance/RUNTIME-COMPARISON.md) found a real P3R/Femc compatibility blocker. The [subsequent library fix and retest](tools/performance/P3R-HOOK-FIX.md) resolves it by loading FASM before its constrained buffers, preserving native bytes and ASLR flags. Both runtimes now pass the game startup/stability checks and native regressions. The [.NET 11 migration](tools/performance/NET11-MIGRATION.md) now updates the application hosts while reusing compatible shared-library assets. Its report records the final Windows/Wine checks, P3R menu evidence, performance results and remaining test limits.
 
+## Library audit progress
+
+The [Messaging receive-path and listener-policy item](tools/performance/LIBRARY-MESSAGING-AUDIT.md) is completed and validated. Its report corrects the earlier wire-type-255 assumption, records bounded decompression and codec/serializer validation, and separates the fork's source fixes from the application's unchanged released NuGet dependencies. The application now refuses external listening without a nonblank password. Hooks and Buffers remain the next unfinished library audits; the updater redesign follows them. Output-folder cleanup remains deferred until after the UI rewrite.
+
 ## Historical Phase 0 assessment
 
 Assessed 2026-12-08 against `458987f2` on branch `perf/phase-0-assessment`.
