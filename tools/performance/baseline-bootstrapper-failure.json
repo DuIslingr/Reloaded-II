@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-11",
+  "fixCommit": "05d8937f",
+  "branch": "fix/bootstrapper-failure-status",
+  "environment": "WinBoat native Windows x64, private .NET 11.0.1 runtime, launcher/loader/probe from test/bootstrapper-failure-scenarios",
+  "fixedBootstrapperBuild": "clang-cl/lld-link with xwin MSVC CRT + Windows SDK; Release flags mirrored from the vcxproj; exports and imported DLLs match the official 1.31.0 binary",
+  "fixedBootstrapperSha256": {
+    "x64": "ad0b658af256411467cc399c1cf8f53178542567da6a743a485bda909efd4c9e",
+    "x86": "94d21c059cf6075865d8740c6145da45e4d4c7fdb81f2b88b3c8539096a08862"
+  },
+  "official": {
+    "release": "1.31.0",
+    "cases": [
+      {
+        "scenario": "bootstrap-runtime",
+        "passed": false,
+        "timedOut": false,
+        "elapsedMs": 689.811,
+        "errorType": "InvalidOperationException",
+        "errorMessage": "The application exited before loader initialization completed.",
+        "targetExited": true,
+        "nativeRan": false,
+        "bootstrapperDialogs": []
+      },
+      {
+        "scenario": "bootstrap-config",
+        "passed": false,
+        "timedOut": true,
+        "elapsedMs": 65029.3298,
+        "errorType": null,
+        "errorMessage": null,
+        "targetExited": true,
+        "nativeRan": false,
+        "bootstrapperDialogs": [
+          "[Bootstrapper] Failed to Prepare Reloaded-II Loading"
+        ]
+      },
+      {
+        "scenario": "failure",
+        "passed": true,
+        "timedOut": false,
+        "elapsedMs": 620.1702,
+        "errorType": "InvalidOperationException",
+        "errorMessage": "Owned readiness fixture failure.",
+        "targetExited": true,
+        "nativeRan": false,
+        "bootstrapperDialogs": []
+      },
+      {
+        "scenario": "no-injection",
+        "passed": true,
+        "timedOut": false,
+        "elapsedMs": 57.0983,
+        "errorType": null,
+        "errorMessage": null,
+        "targetExited": true,
+        "nativeRan": true,
+        "bootstrapperDialogs": []
+      }
+    ]
+  },
+  "fixed": {
+    "cases": [
+      {
+        "scenario": "bootstrap-runtime",
+        "passed": true,
+        "timedOut": false,
+        "elapsedMs": 1112.0081,
+        "errorType": "InvalidOperationException",
+        "errorMessage": "Failed to load .NET Core Runtime",
+        "targetExited": true,
+        "nativeRan": false,
+        "bootstrapperDialogs": [
+          "[Bootstrapper] Failed to Load Reloaded-II"
+        ]
+      },
+      {
+        "scenario": "bootstrap-config",
+        "passed": true,
+        "timedOut": false,
+        "elapsedMs": 177.5694,
+        "errorType": "InvalidOperationException",
+        "errorMessage": "Reloaded-II Loader DLL has not been found.\nTo fix this, start the Reloaded launcher.\n\nIf you intended to uninstall Reloaded, delete:\n\nC:\\Users\\duislingr\\AppData\\Local\\Temp\\reloaded-readiness-5ed83d9bab7c4807ae77bd94c1e1ba38\\bin\\official\\Loader\\X64\\Bootstrapper\\Reloaded.Mod.Loader.Bootstrapper.dll",
+        "targetExited": true,
+        "nativeRan": false,
+        "bootstrapperDialogs": [
+          "[Bootstrapper] Failed to Prepare Reloaded-II Loading"
+        ]
+      },
+      {
+        "scenario": "failure",
+        "passed": true,
+        "timedOut": false,
+        "elapsedMs": 4330.0945,
+        "errorType": "InvalidOperationException",
+        "errorMessage": "Owned readiness fixture failure.",
+        "targetExited": true,
+        "nativeRan": false,
+        "bootstrapperDialogs": []
+      },
+      {
+        "scenario": "no-injection",
+        "passed": true,
+        "timedOut": false,
+        "elapsedMs": 56.8633,
+        "errorType": null,
+        "errorMessage": null,
+        "targetExited": true,
+        "nativeRan": true,
+        "bootstrapperDialogs": []
+      }
+    ]
+  },
+  "limits": [
+    "x64 only at runtime; the x86 build compiled and linked but was not run.",
+    "The official MSVC build of the fix was not produced; release CI must build it.",
+    "Synthetic triggers (missing loader DLL, runtime config naming .NET 99.0.0), not a real user installation."
+  ]
+}
