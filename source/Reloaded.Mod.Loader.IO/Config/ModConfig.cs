@@ -319,12 +319,18 @@ public class ModConfig : ObservableObject, IConfig<ModConfig>, IModConfig
     public static ModDependencySet GetDependencies(IEnumerable<ModConfig> configurations, IEnumerable<ModConfig> allMods = null, string modDirectory = null)
     {
         var allModsCollection   = allMods ?? GetAllMods(modDirectory).Select(x => x.Config);
-        var dependencySets      = new List<ModDependencySet>();
+        Dictionary<string, Node<ModConfig>> allModsDict = null;
+        var dependencies = new ModDependencySet();
 
+        // Build the graph once and share it between all mods. Nodes already visited from an
+        // earlier mod were added to the result then, so they don't need to be walked again.
         foreach (var config in configurations)
-            dependencySets.Add(GetDependencies(config, allModsCollection));
-            
-        return new ModDependencySet(dependencySets);
+        {
+            allModsDict ??= PopulateNodeDictionary(allModsCollection);
+            GetDependenciesVisitNode(new Node<ModConfig>(config), allModsDict, dependencies);
+        }
+
+        return dependencies;
     }
 
     /// <summary>
@@ -344,7 +350,7 @@ public class ModConfig : ObservableObject, IConfig<ModConfig>, IModConfig
         // Populate whole list of nodes (graph).
         var allModsDict = PopulateNodeDictionary(allMods);
 
-        // Recursive resolution.
+        // Resolve the dependency graph.
         GetDependenciesVisitNode(new Node<ModConfig>(config), allModsDict, dependencySet);
 
         return dependencySet;
@@ -366,39 +372,39 @@ public class ModConfig : ObservableObject, IConfig<ModConfig>, IModConfig
         foreach (var node in allMods)
             PopulateNodeDependencies(node, allModsDict, null);
 
-        // Perform a depth first search so long a node is unvisited.
-        Node<ModConfig> firstUnvisitedNode;
-        while ((firstUnvisitedNode = allMods.FirstOrDefault(node => node.Visited == Mark.NotVisited)) != null)
-        {
-            SortModsVisitNode(firstUnvisitedNode, sortedMods);
-        }
+        // Perform a depth first search from each node that hasn't been visited yet.
+        foreach (var node in allMods)
+            SortModsVisitNode(node, sortedMods);
 
         return sortedMods;
     }
 
     /// <summary>
-    /// Recursive function which given an unsorted node and the list it's going to be stored in, arranges
+    /// Given an unsorted node and the list it is going to be stored in, arranges
     /// a set of mod configurations.
     /// </summary>
     private static void SortModsVisitNode(Node<ModConfig> node, List<ModConfig> sortedMods)
     {
-        // Already fully visited, already in list.
-        if (node.Visited == Mark.Visited)
-            return;
-
-        // Disallow looping on itself.
-        // Not a directed acyclic graph.
-        if (node.Visited == Mark.Visiting)
-            return;
-
-        node.Visited = Mark.Visiting;
-
-        // Visit all children, depth first.
-        foreach (var dependency in node.Edges)
-            SortModsVisitNode(dependency, sortedMods);
-
-        node.Visited = Mark.Visited;
-        sortedMods.Add(node.Element);
+        if (node.Visited != Mark.NotVisited) return;
+        // Same order as a recursive depth first search, without running out of stack on long dependency chains.
+        var pending = new Stack<(Node<ModConfig> Node, bool Exit)>();
+        pending.Push((node, false));
+        while (pending.Count > 0)
+        {
+            var frame = pending.Pop();
+            var current = frame.Node;
+            if (frame.Exit)
+            {
+                current.Visited = Mark.Visited;
+                sortedMods.Add(current.Element);
+                continue;
+            }
+            if (current.Visited != Mark.NotVisited) continue;
+            current.Visited = Mark.Visiting;
+            pending.Push((current, true));
+            for (var i = current.Edges.Count - 1; i >= 0; i--)
+                pending.Push((current.Edges[i], false));
+        }
     }
 
     /// <summary>
@@ -409,32 +415,23 @@ public class ModConfig : ObservableObject, IConfig<ModConfig>, IModConfig
     /// <param name="dependencySet">Accumulator for all missing dependencies.</param>
     private static void GetDependenciesVisitNode(Node<ModConfig> node, Dictionary<string, Node<ModConfig>> allModsDict, ModDependencySet dependencySet)
     {
-        // Already fully visited, already in list.
-        if (node.Visited == Mark.Visited)
-            return;
-
-        // Disallow looping on itself.
-        // Not a directed acyclic graph.
-        if (node.Visited == Mark.Visiting)
-            return;
-
-        node.Visited = Mark.Visiting;
-
-        // Get all dependencies (children/edge nodes).
-        PopulateNodeDependencies(node, allModsDict, dependencySet);
-
-        // Visit all children, depth first.
-        foreach (var dependency in node.Edges)
-            GetDependenciesVisitNode(dependency, allModsDict, dependencySet);
-
-        // Set visited and return to next in stack.
-        node.Visited = Mark.Visited;
+        var pending = new Stack<Node<ModConfig>>();
+        pending.Push(node);
+        while (pending.Count > 0)
+        {
+            var current = pending.Pop();
+            if (current.Visited != Mark.NotVisited) continue;
+            current.Visited = Mark.Visited;
+            PopulateNodeDependencies(current, allModsDict, dependencySet);
+            for (var i = current.Edges.Count - 1; i >= 0; i--)
+                pending.Push(current.Edges[i]);
+        }
     }
 
     private static void PopulateNodeDependencies(Node<ModConfig> node, Dictionary<string, Node<ModConfig>> allModsDict, ModDependencySet dependencySet)
     {
         // Populates the dependencies for each node given a dictionary of all available mods.
-        node.Edges = new List<Node<ModConfig>>(allModsDict.Count);
+        node.Edges = new List<Node<ModConfig>>(node.Element.ModDependencies.Length);
         foreach (string dependencyId in node.Element.ModDependencies)
         {
             if (allModsDict.TryGetValue(dependencyId, out var dependency))
