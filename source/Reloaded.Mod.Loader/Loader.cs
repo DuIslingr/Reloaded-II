@@ -5,6 +5,7 @@ namespace Reloaded.Mod.Loader;
 
 public class Loader : IDisposable
 {
+    private List<PathTuple<ModConfig>> _initializationMods;
     public bool IsLoaded { get; private set; }
     public IApplicationConfig Application { get; private set; }
     public Logger Logger { get; }
@@ -48,6 +49,7 @@ public class Loader : IDisposable
 
     public void Dispose()
     {
+        _initializationMods = null;
         Manager?.Dispose();
         LogWriter?.Dispose();
         GC.SuppressFinalize(this);
@@ -111,18 +113,32 @@ public class Loader : IDisposable
         Wrappers.ThrowIfENotEqual(IsLoaded, false, Errors.ModLoaderAlreadyInitialized);
         Application   = applicationConfig;
 
-        // Get all mods and their paths.
-        var allModsForApplication  = ApplicationConfig.GetAllMods(Application, out var allMods, LoaderConfig.GetModConfigDirectory());
+        try
+        {
+            // Reuse the mod list read when the hooks library was loaded instead of scanning the mods folder again.
+            var allMods = GetModsForOperation();
+            var allModsForApplication = ApplicationConfig.GetAllMods(Application, allMods);
 
-        // Get list of mods to load and load them.
-        var modsToLoad = allModsForApplication.Where(x => x.Enabled).Select(x => x.Generic.Config);
-        LoadModsWithDependencies(modsToLoad, allMods);
-        Manager.LoaderApi.OnModLoaderInitialized();
-        IsLoaded = true;
+            // Get list of mods to load and load them.
+            var modsToLoad = allModsForApplication.Where(x => x.Enabled).Select(x => x.Generic.Config);
+            LoadModsWithDependencies(modsToLoad, allMods);
+            Manager.LoaderApi.OnModLoaderInitialized();
+            IsLoaded = true;
+        }
+        finally
+        {
+            // Mods loaded later at runtime must see changes made after startup, even if initialization failed.
+            _initializationMods = null;
+        }
     }
+
+    private List<PathTuple<ModConfig>> GetModsForOperation() => IsLoaded
+        ? ModConfig.GetAllMods(LoaderConfig.GetModConfigDirectory())
+        : _initializationMods ??= ModConfig.GetAllMods(LoaderConfig.GetModConfigDirectory());
 
     /// <summary>
     /// Gets a list of all mods from filesystem and returns a mod with a matching ModId.
+    /// Until the loader is initialized, the list is read once and reused.
     /// </summary>
     /// <param name="modId">The modId to find.</param>
     /// <param name="allMods">List of all mod configurations, read during the operation.</param>
@@ -130,7 +146,9 @@ public class Loader : IDisposable
     public PathTuple<ModConfig> FindMod(string modId, out List<PathTuple<ModConfig>> allMods)
     {
         // Get mod with ID
-        allMods = ModConfig.GetAllMods(LoaderConfig.GetModConfigDirectory());
+        var discovered = GetModsForOperation();
+        // Callers may modify the returned list, so don't hand out the shared one.
+        allMods = IsLoaded ? discovered : new List<PathTuple<ModConfig>>(discovered);
         var mod = allMods.FirstOrDefault(x => x.Config.ModId == modId);
 
         if (mod != null)
