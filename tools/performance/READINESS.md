@@ -87,6 +87,11 @@ failure distinctly. Failures before managed status publication may require user
 cancellation. Runtime tests are x64; x86 compilation succeeded through the existing
 dual-build target. No real asset workload exceeded 30 seconds.
 
+**Since closed:** the .NET 11 migration ran the loader suite, including the 11 readiness cases, natively at
+x86: 81/81 passed ([NET11-MIGRATION.md](NET11-MIGRATION.md)). Pre-managed bootstrapper failures are addressed
+on branch `fix/bootstrapper-failure-status` (publishes a failed status before .NET starts); it is not built or
+tested yet because neither this machine nor the WinBoat VM has MSVC.
+
 ## Reproduction
 
 Build the launcher, loader and test project using the repository's memory-capped
