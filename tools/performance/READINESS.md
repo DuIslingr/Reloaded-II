@@ -89,8 +89,18 @@ dual-build target. No real asset workload exceeded 30 seconds.
 
 **Since closed:** the .NET 11 migration ran the loader suite, including the 11 readiness cases, natively at
 x86: 81/81 passed ([NET11-MIGRATION.md](NET11-MIGRATION.md)). Pre-managed bootstrapper failures are addressed
-on branch `fix/bootstrapper-failure-status` (publishes a failed status before .NET starts); it is not built or
-tested yet because neither this machine nor the WinBoat VM has MSVC.
+on branch `fix/bootstrapper-failure-status`: the bootstrapper publishes a failed status, with its error text, before
+.NET starts. Built with clang-cl and xwin's MSVC/SDK files, then tested natively on x64 against the official 1.31.0
+bootstrapper ([baseline-bootstrapper-failure.json](baseline-bootstrapper-failure.json)):
+
+| Case | Official 1.31.0 | Fixed |
+|---|---|---|
+| Runtime config names an absent .NET | Game crashes (uncaught exception); launcher reports only an early exit | Fails in about 1 s with "Failed to load .NET Core Runtime" |
+| Loader DLL missing | Launcher waits indefinitely after the error box (probe timeout at 65 s) | Fails in under 0.2 s with the bootstrapper's message |
+| Managed failure, no injection (controls) | Pass | Pass |
+
+Reproduce with `prepare-readiness.py --bootstrapper <dll> --runtime <private runtime> --cases bootstrap-runtime
+bootstrap-config failure no-injection`. The x86 build was linked but not run.
 
 ## Reproduction
 

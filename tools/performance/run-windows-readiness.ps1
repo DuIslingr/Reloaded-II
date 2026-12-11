@@ -45,7 +45,7 @@ try {
         $row=$line.Substring('RELOADED_READINESS_RESULT:'.Length)|ConvertFrom-Json
         $native=($text -split "`n"|Where-Object{-not $_.StartsWith('RELOADED_READINESS_RESULT:')}) -join "`n"
         $row|Add-Member -NotePropertyName nativeRan -NotePropertyValue ($native.Contains('Hello World!'))
-        if($case -in @('failure','cancel','exit','legacy-loading','unsupported','injection-failure','ui-cancel') -and $row.nativeRan){$row.passed=$false}
+        if($case -in @('failure','cancel','exit','legacy-loading','unsupported','injection-failure','ui-cancel','bootstrap-config','bootstrap-runtime') -and $row.nativeRan){$row.passed=$false}
         if(-not $row.targetExited){$row.passed=$false}
         if(Test-Path (Join-Path $fixture 'loader-progress.png')){Copy-Item (Join-Path $fixture 'loader-progress.png') (Join-Path $Share ($case+'.png'))}
         $result.cases+=@($row)
