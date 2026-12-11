@@ -222,6 +222,7 @@ provider/download/publish tests are excluded. Each group runs in a fresh VSTest 
 its TRX and console log. `unit-options.json` can select narrower named filters and an unused completion
 filename for a rerun. The checked-in `baseline-windows-unit.json` retains the initial failure as well
 as three isolated reruns; the passing reruns do not erase the combined-run failure.
+**Resolved later:** the updater-group crash went away with the watcher/snapshot rewrite (`1168e621`; combined 74/74). The loopback `LoadedModsCount` timeout was a test-fixture race: the fixture sent before its asynchronous connection completed (`d5436de1` here, `72723ce` in Reloaded.Messaging); corrected-fixture regressions then passed 79/79, and the final Phase 1 run passed all 228.
 
 Run guest suites sequentially: they use the same temporary profile location. The RDP wrapper's
 `--desktop-scale 150` option requests session scaling without editing DPI registry settings; always
@@ -452,6 +453,7 @@ theories explicitly skipped), and 43/43 per target on Windows with no skips.
 Both guest suites used local owned NTFS scratch and left no owned processes/test
 directories; the entire scratch tree was removed. Existing combined watcher/loopback
 regression failures from [READINESS.md](READINESS.md) remain separate unresolved work.
+**Resolved later:** the updater-group crash went away with the watcher/snapshot rewrite (`1168e621`; combined 74/74). The loopback `LoadedModsCount` timeout was a test-fixture race: the fixture sent before its asynchronous connection completed (`d5436de1` here, `72723ce` in Reloaded.Messaging); corrected-fixture regressions then passed 79/79, and the final Phase 1 run passed all 228.
 
 To reproduce from the repository root, build/test and stage each target separately:
 

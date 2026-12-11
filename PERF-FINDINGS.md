@@ -516,7 +516,7 @@ The selected existing suite ran on .NET 9.0.23 using Microsoft TestPlatform 17.1
 
 Keep the combined-run failure visible. It is consistent with a timing/order-sensitive test or product
 interaction; the cause is unproven. The fixture does not dispose its client/server, which is a source
-lead, not a demonstrated cause. Passing local package updates does not validate the external self-updater,
+lead, not a demonstrated cause. (**Resolved later:** the updater-group crash went away with the watcher/snapshot rewrite (`1168e621`; combined 74/74). The loopback `LoadedModsCount` timeout was a test-fixture race: the fixture sent before its asynchronous connection completed (`d5436de1` here, `72723ce` in Reloaded.Messaging); corrected-fixture regressions then passed 79/79, and the final Phase 1 run passed all 228.) Passing local package updates does not validate the external self-updater,
 remote providers, cancellation, rollback, or the user's failed-update scenario. Remote provider and
 publish/download tests were deliberately outside this local suite.
 
@@ -784,6 +784,7 @@ recorded `NullReferenceException`. The missing-file probe still exceeds its two-
 bound, as expected before the next IO fix. These runs establish behavior, not an
 installer speed improvement. The broader watcher/loopback regression failures recorded
 in Phase 1.1 remain unresolved; this isolated suite does not supersede them.
+**Resolved later:** the updater-group crash went away with the watcher/snapshot rewrite (`1168e621`; combined 74/74). The loopback `LoadedModsCount` timeout was a test-fixture race: the fixture sent before its asynchronous connection completed (`d5436de1` here, `72723ce` in Reloaded.Messaging); corrected-fixture regressions then passed 79/79, and the final Phase 1 run passed all 228.
 
 Cancellation stops pending work and downloads; an already-started installer is allowed
 to finish before cancellation returns. Exit codes 0, 1641 and 3010 are accepted vendor
@@ -851,6 +852,7 @@ cancellation cannot undo a committed rename. macOS, network filesystems, new
 crash-durability guarantees and rendered launcher-error dialogs were not tested.
 The diagnostic delivery is tested; UI/logger subscriptions were build-checked.
 The earlier broader combined watcher/loopback regression failures remain unresolved.
+**Resolved later:** the updater-group crash went away with the watcher/snapshot rewrite (`1168e621`; combined 74/74). The loopback `LoadedModsCount` timeout was a test-fixture race: the fixture sent before its asynchronous connection completed (`d5436de1` here, `72723ce` in Reloaded.Messaging); corrected-fixture regressions then passed 79/79, and the final Phase 1 run passed all 228.
 
 ## Revised Phase 1 order
 
@@ -900,6 +902,7 @@ Failed checks, corrected or superseded:
 - The prior sandbox-only systemd bus check needed approved outside-sandbox execution.
 - Initial launch-probe exit-code/log sharing collection, premature GUI readiness milestone and outbound-rule setup checks were corrected; superseded raw UI fields are explicitly labeled.
 - The combined-run loopback LoadMod failure remains unresolved despite three isolated passes.
+  **Resolved later:** the updater-group crash went away with the watcher/snapshot rewrite (`1168e621`; combined 74/74). The loopback `LoadedModsCount` timeout was a test-fixture race: the fixture sent before its asynchronous connection completed (`d5436de1` here, `72723ce` in Reloaded.Messaging); corrected-fixture regressions then passed 79/79, and the final Phase 1 run passed all 228.
 
 Not run / remaining measurements:
 - A real >30-second game/mod asset workload and real DRM deferred-startup validation. Synthetic process exit/failure/cancel contracts were subsequently tested in Phase 1.1; the owned P3R/ASI path was also exercised as recorded above.

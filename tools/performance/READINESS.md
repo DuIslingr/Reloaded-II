@@ -72,6 +72,7 @@ the local updater group crashed in dictionary snapshotting on a watcher thread.
 The affected loopback test and all three updater tests passed separately. Those
 isolated passes do not erase the combined failures. Watcher implementation is
 unchanged and remains a separate plan item.
+**Resolved later:** the updater-group crash went away with the watcher/snapshot rewrite (`1168e621`; combined 74/74). The loopback `LoadedModsCount` timeout was a test-fixture race: the fixture sent before its asynchronous connection completed (`d5436de1` here, `72723ce` in Reloaded.Messaging); corrected-fixture regressions then passed 79/79, and the final Phase 1 run passed all 228.
 
 The Linux 45-case/five-sample suite completed all 225 measurements. Some other
 host/VM work overlapped, so no controlled speed comparison is claimed. The owned
