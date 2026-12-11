@@ -13,4 +13,8 @@
     <PackageReference Include="System.Text.Json" Version="10.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="Reloaded.Mod.Loader.Tests" />
+  </ItemGroup>
+
 </Project>

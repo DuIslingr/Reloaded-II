@@ -10,22 +10,7 @@ public static class DependencyInstaller
     /// <param name="reloadedFolderPath">Folder path for an application, library will check every runtimeconfig.json inside this folder.</param>
     public static async Task<HashSet<MissingDependency>> GetMissingDependencies(string reloadedFolderPath)
     {
-        // Folders to exclude from dependency scanning
-        var excludedFolders = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-        {
-            "Apps", "Mods", "Plugins", "User", "Theme", "Assets"
-        };
-
-        var allFiles = Directory.GetFiles(reloadedFolderPath, "*.*", SearchOption.AllDirectories)
-            .Where(file => 
-            {
-                var normalizedBasePath = reloadedFolderPath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
-                var relativePath = file.Substring(normalizedBasePath.Length + 1);
-                var topLevelFolder = relativePath.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)[0];
-                return !excludedFolders.Contains(topLevelFolder);
-            })
-            .ToArray();
-        var filesWithRuntimeConfigs = allFiles.Where(x => x.EndsWith(".runtimeconfig.json")).ToArray();
+        var filesWithRuntimeConfigs = EnumerateRuntimeConfigs(reloadedFolderPath).ToArray();
 
         // Now that we have the runtime config files, get all missing deps from them.
         var urlSet = new HashSet<MissingDependency>();
@@ -104,6 +89,30 @@ public static class DependencyInstaller
 
         return urlSet;
     }
+
+    /// <summary>
+    /// Finds every runtimeconfig.json file in the Reloaded folder, except those in the excluded top level folders.
+    /// The excluded folders are skipped before searching, so large folders such as Mods are never walked.
+    /// </summary>
+    internal static IEnumerable<string> EnumerateRuntimeConfigs(string reloadedFolderPath)
+    {
+        var root = Path.GetFullPath(reloadedFolderPath);
+        foreach (var file in Directory.EnumerateFiles(root, "*.runtimeconfig.json", SearchOption.TopDirectoryOnly))
+            if (file.EndsWith(".runtimeconfig.json", StringComparison.Ordinal)) yield return file;
+
+        foreach (var directory in Directory.EnumerateDirectories(root))
+        {
+            if (ExcludedRuntimeFolders.Contains(Path.GetFileName(directory))) continue;
+            foreach (var file in Directory.EnumerateFiles(directory, "*.runtimeconfig.json", SearchOption.AllDirectories))
+                if (file.EndsWith(".runtimeconfig.json", StringComparison.Ordinal)) yield return file;
+        }
+    }
+
+    // Folders to exclude from dependency scanning
+    private static readonly HashSet<string> ExcludedRuntimeFolders = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Apps", "Mods", "Plugins", "User", "Theme", "Assets"
+    };
 
     /// <summary>
     /// [Requires Admin Permission]
