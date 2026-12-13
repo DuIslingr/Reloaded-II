@@ -30,16 +30,38 @@ public class AutoInjector
                 // The watcher raises this on its own thread (holding its lock) and disposes the borrowed
                 // process afterwards, so inject on a worker with our own process object; the
                 // parameterless Inject bounds the loader wait.
-                var processId = newProcess.Id;
+                // Open our own handle now and check the path again through it: while the handle is open the
+                // process ID can't be given to another process, so the worker injects into the one checked here.
+                var process = Process.GetProcessById(newProcess.Id);
+                try
+                {
+                    _ = process.Handle;
+                    if (!string.Equals(process.GetExecutablePath(), fullPath, StringComparison.OrdinalIgnoreCase))
+                    {
+                        process.Dispose();
+                        return;
+                    }
+                }
+                catch
+                {
+                    process.Dispose();
+                    throw;
+                }
+
                 _ = Task.Run(() =>
                 {
-                    try
+                    using (process)
                     {
-                        using var process = Process.GetProcessById(processId);
-                        using var appInjector = new ApplicationInjector(process);
-                        appInjector.Inject();
+                        try
+                        {
+                            if (process.HasExited)
+                                return;
+
+                            using var appInjector = new ApplicationInjector(process);
+                            appInjector.Inject();
+                        }
+                        catch (Exception) { /* Ignored */ }
                     }
-                    catch (Exception) { /* Ignored */ }
                 });
             }
         }
