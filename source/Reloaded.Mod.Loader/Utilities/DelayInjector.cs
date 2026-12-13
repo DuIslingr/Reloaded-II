@@ -17,6 +17,7 @@ public unsafe class DelayInjector
     private List<IReverseWrapper<Macros.AsmAction>> _wrappers = new();
 
     private Action _method;
+    private int _triggered;
     private int* _asmEntryDllOrdinal;
     private int* _asmEntryFunctionOrdinal;
     private Logger _logger;
@@ -39,29 +40,56 @@ public unsafe class DelayInjector
         _method = action;
         _dlls = JsonSerializer.Deserialize<List<DllEntry>>(File.ReadAllText(predefinedDllPath));
 
-        for (var x = 0; x < _dlls.Count; x++)
+        // Game threads may already call a hooked function while later hooks are still being made;
+        // HookImpl takes the same lock before it touches the hook list.
+        lock (_hooks)
         {
-            var dll = _dlls[x];
-            var handle = GetModuleHandle(dll.Name);
-            if (handle == IntPtr.Zero)
-                continue;
-
-            for (var y = 0; y < dll.Functions.Length; y++)
+            try
             {
-                var functionAddr = GetProcAddress(handle, dll.Functions[y]);
-                if (functionAddr == IntPtr.Zero)
-                    continue;
+                for (var x = 0; x < _dlls.Count; x++)
+                {
+                    var dll = _dlls[x];
+                    var handle = GetModuleHandle(dll.Name);
+                    if (handle == IntPtr.Zero)
+                        continue;
 
-                // Before hooking, assert that our functions are executable. 
-                MEMORY_BASIC_INFORMATION mi = default;
-                VirtualQuery((nuint)functionAddr, &mi, (nuint)sizeof(MEMORY_BASIC_INFORMATION));
-                var isExecutable =
-                    (mi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE |
-                                   PAGE_EXECUTE_WRITECOPY)) != 0;
+                    for (var y = 0; y < dll.Functions.Length; y++)
+                    {
+                        var functionAddr = GetProcAddress(handle, dll.Functions[y]);
+                        if (functionAddr == IntPtr.Zero)
+                            continue;
 
-                if (mi.State == COMMIT && isExecutable)
-                    _hooks.Add(CreateHook((ulong)functionAddr, x, y, hooks));
+                        // Before hooking, assert that our functions are executable. 
+                        MEMORY_BASIC_INFORMATION mi = default;
+                        VirtualQuery((nuint)functionAddr, &mi, (nuint)sizeof(MEMORY_BASIC_INFORMATION));
+                        var isExecutable =
+                            (mi.Protect & (PAGE_EXECUTE | PAGE_EXECUTE_READ | PAGE_EXECUTE_READWRITE |
+                                           PAGE_EXECUTE_WRITECOPY)) != 0;
+
+                        if (mi.State != COMMIT || !isExecutable)
+                            continue;
+
+                        // Track the hook before activating it, so it is disabled with the others.
+                        // If one already fired (on this thread), the rest are no longer needed.
+                        var hook = CreateHook((ulong)functionAddr, x, y, hooks);
+                        _hooks.Add(hook);
+                        if (Volatile.Read(ref _triggered) == 0)
+                            hook.Activate();
+                    }
+                }
             }
+            catch
+            {
+                // Don't leave hooks active that would later run the loader after this setup failed.
+                Dispose();
+                throw;
+            }
+
+            // Without any hook, nothing would ever start the delayed load and the game would run without mods
+            // while the launcher sees Reloaded as started.
+            if (_hooks.Count == 0)
+                throw new Exception("Delayed loading (DRM workaround) found none of the functions it hooks to start late, so mods would never be loaded.\n" +
+                                    "Please report this game, and use ASI Loader instead: `Edit Application -> Deploy ASI Loader`.");
         }
     }
 
@@ -108,7 +136,7 @@ public unsafe class DelayInjector
             PreferRelativeJump = true,
             MaxOpcodeSize = 5,
             hookLength = -1,
-        }).Activate();
+        });
         // dw 'address' is still unsigned, it's signed in API for backcompat
     }
 
@@ -117,11 +145,26 @@ public unsafe class DelayInjector
     /// </summary>
     private void HookImpl()
     {
-        // Dispose first to prevent potential recursion.
-        var entryDll = _dlls[*_asmEntryDllOrdinal];
-        _logger.LogWriteLineAsync($"Delay Injection via Entry Point: {entryDll.Name}, {entryDll.Functions[*_asmEntryFunctionOrdinal]}", _logger.ColorInformation);
-        Dispose();
-        _method?.Invoke();
+        // Several game threads can be inside hooks at once, and a disabled hook can still be entered by a
+        // thread that was already in its stub. Only the first one runs the load.
+        if (Interlocked.Exchange(ref _triggered, 1) != 0)
+            return;
+
+        // This is called from native code; an exception escaping here would crash the game.
+        try
+        {
+            // Dispose first to prevent potential recursion.
+            var entryDll = _dlls[*_asmEntryDllOrdinal];
+            _logger.LogWriteLineAsync($"Delay Injection via Entry Point: {entryDll.Name}, {entryDll.Functions[*_asmEntryFunctionOrdinal]}", _logger.ColorInformation);
+            lock (_hooks)
+                Dispose();
+
+            _method?.Invoke();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWriteLineAsync($"Delayed load failed: {ex.Message}\n{ex.StackTrace}", _logger.ColorError);
+        }
     }
 
     /// <summary>
@@ -132,7 +175,8 @@ public unsafe class DelayInjector
         foreach (var hook in _hooks)
             hook.Disable();
 
-        _wrappers.Clear();
+        // The wrappers are kept: a thread that entered a stub before it was disabled still calls through
+        // its wrapper, which must not be collected under it. Later calls return at the check above.
     }
 
     private struct DllEntry
