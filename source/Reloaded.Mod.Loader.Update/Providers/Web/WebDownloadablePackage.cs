@@ -212,7 +212,7 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
             Version = pkg.Identity.Version,
             ProjectUri = pkg.ProjectUrl,
             DownloadCount = pkg.DownloadCount,
-            Tags = pkg.Tags?.Split(new[] {';'}, StringSplitOptions.RemoveEmptyEntries)
+            Tags = SplitNuGetTags(pkg.Tags)
         };
 
         var resolver = GetNuGetUpdateResolver(pkg, repository);
@@ -230,6 +230,15 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
 
         return result;
     }
+
+    private static readonly char[] NuGetTagSeparators = { ';', ',', ' ', '\t', '\r', '\n' };
+
+    /// <summary>
+    /// Splits a NuGet tag string into individual tags.
+    /// NuGet.Protocol joins tag arrays from JSON feeds with ", " and nuspec tags are space separated,
+    /// so all of these separators have to be accepted.
+    /// </summary>
+    internal static string[]? SplitNuGetTags(string? tags) => tags?.Split(NuGetTagSeparators, StringSplitOptions.RemoveEmptyEntries);
 
     [SuppressMessage("ReSharper", "AsyncVoidLambda")]
     private static async Task InitNuGetAsyncData(WebDownloadablePackage package, IPackageSearchMetadata pkg,
