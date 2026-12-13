@@ -38,6 +38,24 @@ public class Program : IMod
     private bool _unloaded;
 
     /// <summary>
+    /// Serialises server restarts. Restarting stops the transport, which waits for its receive thread, and a request on
+    /// that thread can unload this mod; so <see cref="Unload"/> never waits for this lock, and <see cref="_serverLock"/>
+    /// is never held while restarting.
+    /// </summary>
+    private readonly object _restartLock = new();
+
+    /// <summary>
+    /// True while a restart is in progress. Guarded by <see cref="_serverLock"/>.
+    /// </summary>
+    private bool _restarting;
+
+    /// <summary>
+    /// A server that was unloaded during a restart; the restarting thread disposes it when it finishes.
+    /// Guarded by <see cref="_serverLock"/>.
+    /// </summary>
+    private LiteNetLibServer? _disposeAfterRestart;
+
+    /// <summary>
     /// Entry point for your mod.
     /// </summary>
     public async void StartEx(IModLoaderV1 loaderApi, IModConfigV1 modConfig)
@@ -69,20 +87,24 @@ public class Program : IMod
             // Start the server on another thread so we don't delay startup with JIT overhead.
             var startConfig = _configuration;
             var server = await Task.Run(() => LiteNetLibServer.Create(_logger, _modLoader, startConfig));
+            bool unloaded;
             lock (_serverLock)
             {
-                if (_unloaded)
-                {
-                    server.Dispose();
-                    return;
-                }
-
-                _lnlServer = server;
-
-                // Apply a configuration that arrived while the server was being created.
-                if (!ReferenceEquals(startConfig, _configuration))
-                    _lnlServer.RestartWithConfig(_configuration);
+                unloaded = _unloaded;
+                if (!unloaded)
+                    _lnlServer = server;
             }
+
+            // Disposing stops the transport, which waits for its receive thread, so don't hold the lock for it.
+            if (unloaded)
+            {
+                server.Dispose();
+                return;
+            }
+
+            // Apply a configuration that arrived while the server was being created.
+            if (!ReferenceEquals(startConfig, _configuration))
+                RestartServer();
         }
         catch (Exception ex)
         {
@@ -104,8 +126,44 @@ public class Program : IMod
             // Replace configuration with new.
             _configuration = (Config)obj;
             _logger.WriteLine($"[{_modConfig.ModId}] Config Updated: Restarting Server!");
-            try { _lnlServer?.RestartWithConfig(_configuration); }
+        }
+
+        RestartServer();
+    }
+
+    /// <summary>
+    /// Restarts the server with the latest configuration, unless the mod has been unloaded.
+    /// </summary>
+    private void RestartServer()
+    {
+        lock (_restartLock)
+        {
+            LiteNetLibServer? server;
+            Config configuration;
+            lock (_serverLock)
+            {
+                if (_unloaded || _lnlServer == null)
+                    return;
+
+                server = _lnlServer;
+                configuration = _configuration;
+                _restarting = true;
+            }
+
+            try { server.RestartWithConfig(configuration); }
             catch (Exception ex) { _logger.WriteLine($"[{_modConfig.ModId}] Failed to restart server: {ex.Message}"); }
+            finally
+            {
+                LiteNetLibServer? unloadedServer;
+                lock (_serverLock)
+                {
+                    _restarting = false;
+                    unloadedServer = _disposeAfterRestart;
+                    _disposeAfterRestart = null;
+                }
+
+                unloadedServer?.Dispose();
+            }
         }
     }
 
@@ -116,6 +174,7 @@ public class Program : IMod
 
     public void Unload()
     {
+        LiteNetLibServer? server;
         lock (_serverLock)
         {
             _unloaded = true;
@@ -127,9 +186,19 @@ public class Program : IMod
                 _configuration.DisposeEvents();
             }
 
-            _lnlServer?.Dispose();
+            server = _lnlServer;
             _lnlServer = null;
+
+            // This can run on the server's receive thread while a restart waits for that thread to stop,
+            // so don't wait for the restart: it disposes the server when it is done.
+            if (_restarting)
+            {
+                _disposeAfterRestart = server;
+                return;
+            }
         }
+
+        server?.Dispose();
     }
 
     /*  If CanSuspend == false, suspend and resume button are disabled in Launcher and Suspend()/Resume() will never be called.
