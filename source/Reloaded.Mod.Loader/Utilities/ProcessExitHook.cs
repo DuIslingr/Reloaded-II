@@ -24,8 +24,10 @@ public class ProcessExitHook
 
     private void ExitProcessImpl(uint uexitcode)
     {
-        OnProcessExit?.Invoke();
-        _exitProcessHook.OriginalFunction(uexitcode);
+        // Saving the log must never stop the process from exiting.
+        try { OnProcessExit?.Invoke(); }
+        catch (Exception) { /* Ignored: logging is best effort at this point. */ }
+        finally { _exitProcessHook.OriginalFunction(uexitcode); }
     }
 
     [Hooks.Definitions.X64.Function(Hooks.Definitions.X64.CallingConventions.Microsoft)]
