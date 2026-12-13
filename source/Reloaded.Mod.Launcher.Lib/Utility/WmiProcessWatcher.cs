@@ -21,6 +21,7 @@ public class WmiProcessWatcher : ObservableObject, IProcessWatcher
     private bool _disposed;
     private int _restarts;
     private bool _usingFallback;
+    private readonly HashSet<ManagementEventWatcher> _recovering = new();
 
     /// <inheritdoc />
     public WmiProcessWatcher()
@@ -60,10 +61,12 @@ public class WmiProcessWatcher : ObservableObject, IProcessWatcher
         _stopWatcher.Stopped -= WatcherStopped;
         _startWatcher.EventArrived -= ApplicationLaunched;
         _stopWatcher.EventArrived -= ApplicationExited;
-        _startWatcher.Stop();
-        _stopWatcher.Stop();
-        _startWatcher.Dispose();
-        _stopWatcher.Dispose();
+
+        // Stop can throw; clean up each watcher regardless of the other.
+        ActionWrappers.TryCatchDiscard(_startWatcher.Stop);
+        ActionWrappers.TryCatchDiscard(_stopWatcher.Stop);
+        ActionWrappers.TryCatchDiscard(_startWatcher.Dispose);
+        ActionWrappers.TryCatchDiscard(_stopWatcher.Dispose);
         GC.SuppressFinalize(this);
     }
     
@@ -88,28 +91,48 @@ public class WmiProcessWatcher : ObservableObject, IProcessWatcher
 
     // WMI can cancel a subscription (e.g. when the WMI service restarts). Nothing would be reported after
     // that and IProcessWatcher.Get caches this instance, so restart it, or switch to polling if that fails.
+    // This runs inside WMI's status callback, which must not cancel or restart subscriptions, so only queue it here.
     private void WatcherStopped(object sender, StoppedEventArgs e)
+    {
+        var watcher = (ManagementEventWatcher)sender;
+        lock (_stateLock)
+        {
+            if (_disposed || _usingFallback || !_recovering.Add(watcher)) return;
+        }
+
+        ThreadPool.QueueUserWorkItem(_ => Recover(watcher));
+    }
+
+    private void Recover(ManagementEventWatcher watcher)
     {
         lock (_stateLock)
         {
-            if (_disposed || _usingFallback) return;
-            if (_restarts++ < MaxRestarts)
+            try
             {
-                try
+                if (_disposed || _usingFallback) return;
+                if (_restarts++ < MaxRestarts)
                 {
-                    ((ManagementEventWatcher)sender).Start();
-                    return;
+                    try
+                    {
+                        watcher.Start();
+                        return;
+                    }
+                    catch (Exception) { /* Fall back below. */ }
                 }
-                catch (Exception) { /* Fall back below. */ }
-            }
 
-            _usingFallback = true;
-            _startWatcher.Stopped -= WatcherStopped;
-            _stopWatcher.Stopped -= WatcherStopped;
-            ActionWrappers.TryCatchDiscard(_startWatcher.Stop);
-            ActionWrappers.TryCatchDiscard(_stopWatcher.Stop);
-            ProcessWatcher.Instance.OnNewProcess += FallbackNewProcess;
-            ProcessWatcher.Instance.OnRemovedProcess += FallbackRemovedProcess;
+                _usingFallback = true;
+                _startWatcher.Stopped -= WatcherStopped;
+                _stopWatcher.Stopped -= WatcherStopped;
+                ActionWrappers.TryCatchDiscard(_startWatcher.Stop);
+                ActionWrappers.TryCatchDiscard(_stopWatcher.Stop);
+                ProcessWatcher.Instance.OnNewProcess += FallbackNewProcess;
+                ProcessWatcher.Instance.OnRemovedProcess += FallbackRemovedProcess;
+            }
+            finally
+            {
+                // Removed last: a Stopped raised for the old subscription while restarting is ignored.
+                _recovering.Remove(watcher);
+            }
         }
     }
 
