@@ -74,7 +74,9 @@ bool preload_setup_info()
 {
 	try
 	{
-		if (!is_reloaded_already_loaded() || !is_reloaded_bootstrapper_already_loaded())
+		// Only the first bootstrapper in the process may load Reloaded. Another copy (e.g. an ASI copy plus launcher
+		// injection) has created the bootstrapper mapping; a loader started some other way has created the server mapping.
+		if (!is_reloaded_already_loaded() && !is_reloaded_bootstrapper_already_loaded())
 		{
 			/* Set bootstrapper loaded flag. */
 			set_reloaded_bootstrapper_already_loaded();
