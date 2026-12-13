@@ -43,6 +43,9 @@ env:
 jobs:
   build:
     runs-on: windows-latest
+    # Creating the GitHub release on tags needs write access; new repositories default to a read-only token.
+    permissions:
+      contents: write
     defaults:
       run:
         shell: pwsh
