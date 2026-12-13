@@ -46,7 +46,18 @@ public static class Routes
         /// <summary>
         /// Link to expected path for a NuGet repository.
         /// </summary>
-        public static string GetNuGetPackageListPath(string url) => $"Search/NuGet/{Utility.IO.SanitizeFileName(url)}/Index{FileExtension}{CompressionExtension}";
+        /// <remarks>
+        ///     The folder name keeps only URI-safe characters of the URL for readability and appends a hash
+        ///     of the full URL, so that different URLs never share a folder and the path is a valid URI path.
+        /// </remarks>
+        public static string GetNuGetPackageListPath(string url) => $"Search/NuGet/{GetNuGetFolderName(url)}/Index{FileExtension}{CompressionExtension}";
+
+        private static string GetNuGetFolderName(string url)
+        {
+            var readable = new string(url.Where(x => x is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '.' or '-' or '_').ToArray());
+            var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(url)), 0, 8);
+            return $"{readable}-{hash}";
+        }
     }
 
     /// <summary>
