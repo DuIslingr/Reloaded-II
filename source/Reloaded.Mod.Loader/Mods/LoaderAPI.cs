@@ -40,6 +40,18 @@ public class LoaderAPI : IModLoader
         GC.Collect();
     }
 
+    /// <summary>
+    /// Removes the controllers and plugins registered by a mod, e.g. one that failed to start.
+    /// </summary>
+    internal void RemoveRegistrationsOf(IModV1 mod)
+    {
+        if (mod == null)
+            return;
+
+        AutoDisposeController_NoInline(mod);
+        AutoDisposePlugin_NoInline(mod);
+    }
+
     [MethodImpl(MethodImplOptions.NoInlining)]
     private void AutoDisposePlugin_NoInline(IModV1 modToRemove)
     {

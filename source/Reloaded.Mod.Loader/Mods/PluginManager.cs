@@ -122,10 +122,12 @@ public class PluginManager : IDisposable
             throw new ReloadedException(Errors.ModUnloadNotSupported(modId));
 
         LoaderApi.ModUnloading(mod.Mod, mod.ModConfig);
+
+        // Forget the mod only once it has unloaded; if Dispose throws, it stays listed and can be unloaded again.
+        mod.Dispose();
         _modIdToFolder.Remove(modId, out _);
         _modIdToExports.Remove(modId, out _);
         _modifications.Remove(modId, out _);
-        mod.Dispose();
     }
 
     /// <summary>
@@ -343,7 +345,20 @@ public class PluginManager : IDisposable
         try
         {
             LoaderApi.ModLoading(instance.Mod, instance.ModConfig);
-            instance.Start(LoaderApi);
+            try
+            {
+                instance.Start(LoaderApi);
+            }
+            catch (Exception)
+            {
+                // The mod is not recorded as loaded, so it will never be unloaded; drop what it registered
+                // before failing, so other mods don't pick up controllers or plugins of a mod that isn't running.
+                LoaderApi.RemoveRegistrationsOf(instance.Mod);
+                _modIdToExports.Remove(instance.ModConfig.ModId, out _);
+                _modIdToFolder.Remove(instance.ModConfig.ModId, out _);
+                throw;
+            }
+
             _modifications[instance.ModConfig.ModId] = instance;
             LoaderApi.ModLoaded(instance.Mod, instance.ModConfig);
         }
