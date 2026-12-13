@@ -306,14 +306,15 @@ public static class EntryPoint
             using var crashDumpFile = new FileStream(dumpPath, FileMode.OpenOrCreate, FileAccess.ReadWrite);
             var exceptionInfo = new Kernel32.MinidumpExceptionInformation()
             {
-                ThreadId = Kernel32.GetCurrentThread(),
+                ThreadId = Kernel32.GetCurrentThreadId(),
                 ExceptionPointers = (IntPtr)exceptionPointers,
                 ClientPointers = true
             };
 
             // 289 is the default for Minidumps made by Windows Error Reporting.
             // Figured this out by opening one in hex editor.
-            Kernel32.MiniDumpWriteDump(_process.Handle, (uint)_process.Id, crashDumpFile.SafeFileHandle, (MinidumpType)289, ref exceptionInfo, IntPtr.Zero, IntPtr.Zero);
+            var dumpWritten = Kernel32.MiniDumpWriteDump(_process.Handle, (uint)_process.Id, crashDumpFile.SafeFileHandle, (MinidumpType)289, ref exceptionInfo, IntPtr.Zero, IntPtr.Zero);
+            var dumpStatus = dumpWritten ? "" : $"The crash dump could not be written (error 0x{Marshal.GetLastWin32Error():X8}); the log and info.json were still saved.\n\n";
 
             // Inform the user.
             var info = new CrashDumpInfo(_loader, exceptionPointers);
@@ -323,6 +324,7 @@ public static class EntryPoint
                 Converters = { new JsonStringEnumConverter() }
             }));
             User32.MessageBox(0, $"Crash information saved. If you believe this crash is mod related, ask for mod author(s) support. Otherwise, delete the generated files.\n\n" +
+                                 dumpStatus +
                                  $"Info for nerds:\n" +
                                  $"Crash Address: {info.CrashAddress}\n" +
                                  $"Faulting Module: {info.FaultingModulePath}", "Shit! Program Crashed in Application Code!", 0);

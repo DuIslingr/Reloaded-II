@@ -37,9 +37,19 @@ public class CrashDumpInfo
     /// <param name="exceptionPointers">Exception pointers.</param>
     public unsafe CrashDumpInfo(Loader loader, Kernel32.EXCEPTION_POINTERS* exceptionPointers)
     {
-        EnabledMods = loader.Application.EnabledMods;
-        foreach (var loadedMod in loader.GetLoadedModInfo())
-            RunningMods.Add(new EnabledModInfo(loadedMod));
+        // A crash can happen before the loader finished initializing: Application may not be set yet
+        // and GetLoadedModInfo throws until then. Record whatever is known so far.
+        EnabledMods = loader.Application?.EnabledMods ?? Array.Empty<string>();
+        try
+        {
+            var loadedMods = loader.Manager?.GetLoadedModInfo();
+            if (loadedMods != null)
+            {
+                foreach (var loadedMod in loadedMods)
+                    RunningMods.Add(new EnabledModInfo(loadedMod));
+            }
+        }
+        catch (Exception) { /* Mod list was being changed when the crash happened; leave it out. */ }
 
         var crashAddress = exceptionPointers->ExceptionRecord->ExceptionAddress;
         CrashAddress = crashAddress.ToString("X");

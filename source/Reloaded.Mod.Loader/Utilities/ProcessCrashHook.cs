@@ -10,6 +10,7 @@ public unsafe class ProcessCrashHook
     private static IHook<UnhandledExceptionFilterFuncPtr> _unhandledExceptionFilterHook;
     private static delegate*<IntPtr, int> _handleCrash;
     private static bool _initialized;
+    private const int ExceptionContinueExecution = -1;
 
     public ProcessCrashHook(delegate*<IntPtr, int> handler, IReloadedHooks hooks)
     {
@@ -28,7 +29,12 @@ public unsafe class ProcessCrashHook
     private static int CrashHandlerImpl(IntPtr exceptionPointers)
     {
         var result = _unhandledExceptionFilterHook.OriginalFunction.Value.Invoke(exceptionPointers);
-        _handleCrash(exceptionPointers);
+
+        // EXCEPTION_CONTINUE_EXECUTION (-1): the exception was handled and the process carries on,
+        // so don't shut down logging or show the crash dialog.
+        if (result != ExceptionContinueExecution)
+            _handleCrash(exceptionPointers);
+
         return result;
     }
 
