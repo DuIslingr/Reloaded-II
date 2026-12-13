@@ -111,11 +111,29 @@ public class Updater
                 retryPolicy.ExecuteAsync(async () =>
                 {
                     await manager.PrepareUpdateAsync(version!, slice);
+                    if (manager.TryGetPackageContentDirPath(version!, out var packageContentDir))
+                        ThrowIfAnyTargetFileInUse(packageContentDir, Path.GetDirectoryName(pair.ModTuple.Path)!);
+
                     await manager.StartUpdateAsync(version!, new OutOfProcessOptions(), new UpdateOptions() { CleanupAfterUpdate = true });
                     manager.Dispose();
                 }).GetAwaiter().GetResult();
             });
         });
+    }
+
+    /// <summary>
+    /// Throws if a file the update would overwrite can't be opened for writing, e.g. a mod DLL loaded by a running game.
+    /// Sewer56.Update waits without a time limit for such files when applying some (legacy) packages, which would hang
+    /// the update; throwing instead lets the retry policy above give up after a bounded number of attempts.
+    /// </summary>
+    internal static void ThrowIfAnyTargetFileInUse(string packageContentDir, string targetDir)
+    {
+        foreach (var sourceFile in Directory.EnumerateFiles(packageContentDir, "*", SearchOption.AllDirectories))
+        {
+            var targetFile = Path.Combine(targetDir, Path.GetRelativePath(packageContentDir, sourceFile));
+            if (File.Exists(targetFile) && !Reloaded.Mod.Loader.IO.Utility.IOEx.CheckFileAccess(targetFile, FileMode.Open, FileAccess.Write))
+                throw new IOException($"Cannot update the mod in '{targetDir}' because '{targetFile}' is in use or read-only.");
+        }
     }
 
     private List<ResolverModPair> GetResolvers()
