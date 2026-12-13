@@ -43,7 +43,7 @@ public class ModConfigService : ConfigServiceBase<ModConfig>
     {
         // Get list of all mods.
         var allMods = GetSnapshot();
-        var allModIds = new HashSet<string>(allMods.Length);
+        var allModIds = new HashSet<string>(allMods.Length, StringComparer.OrdinalIgnoreCase);
         foreach (var mod in allMods)
             allModIds.Add(mod.Config.ModId);
 
@@ -71,8 +71,18 @@ public class ModConfigService : ConfigServiceBase<ModConfig>
     protected override void OnSnapshotApplied(IReadOnlyList<PathTuple<ModConfig>> items)
     {
         ItemsById.Clear();
-        foreach (var item in items) ItemsById[item.Config.ModId] = item;
+        foreach (var item in items)
+        {
+            // Configs updated by the file watcher don't go through AddItem, so update their display path here.
+            item.Config.RefreshSubdirectoryPaths(ConfigDirectory, item.Path);
+            ItemsById[item.Config.ModId] = item;
+        }
     }
+
+    protected override string GetConfigError(ModConfig config) => config.ModId == null ? "The mod has no ModId." : null;
+
+    // Full discovery drops mods with a duplicate ID, so an edit that changes the ID needs a full re-read.
+    protected override bool IsSameEntry(ModConfig current, ModConfig updated) => string.Equals(current.ModId, updated.ModId, StringComparison.Ordinal);
 
     protected override void AddItem(PathTuple<ModConfig> obj)
     {

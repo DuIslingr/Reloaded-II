@@ -37,6 +37,8 @@ public class ModUserConfigService : ConfigServiceBase<ModUserConfig>
         foreach (var item in items) ItemsById[item.Config.ModId] = item;
     }
 
+    protected override string GetConfigError(ModUserConfig config) => config.ModId == null ? "The user config has no ModId." : null;
+
     public override void Dispose()
     {
         if (_modConfigService != null) _modConfigService.OnAddItem -= CreateUserConfigOnNewConfigCreated;
@@ -59,7 +61,18 @@ public class ModUserConfigService : ConfigServiceBase<ModUserConfig>
 
     private List<PathTuple<ModUserConfig>> GetAllConfigs() => ModUserConfig.GetAllUserConfigs(base.ConfigDirectory);
 
-    private void CreateUserConfigOnNewConfigCreated(PathTuple<ModConfig> tuple)
+    // Report a failed save instead of throwing, so it doesn't stop the remaining mods (or a mod install) from being handled.
+    // The file is created again the next time the service starts.
+    private void CreateUserConfigOnNewConfigCreated(PathTuple<ModConfig> mod)
+    {
+        try { CreateUserConfig(mod); }
+        catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+        {
+            ConfigReadDiagnostics.Report(ConfigDirectory, error);
+        }
+    }
+
+    private void CreateUserConfig(PathTuple<ModConfig> tuple)
     {
         var filePath = ModUserConfig.GetUserConfigPathForMod(tuple.Config.ModId, ConfigDirectory);
         if (!File.Exists(filePath))

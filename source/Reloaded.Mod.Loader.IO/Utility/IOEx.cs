@@ -47,7 +47,7 @@ public static class IOEx
     // Bound retry waiting, not an individual OS filesystem call (e.g. an unresponsive network share).
     private const int SharingRetryBudgetMs = 1000;
 
-    private static bool IsSharingViolation(IOException error) =>
+    internal static bool IsSharingViolation(IOException error) =>
         error.HResult == unchecked((int)0x80070020) || error.HResult == unchecked((int)0x80070021) ||
         (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && error.HResult == 11) ||
         (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) && error.HResult == 35);
