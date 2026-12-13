@@ -28,4 +28,16 @@ public class LauncherUtilityTests
         var taken = new HashSet<string> { @"C:\game\version.dll.bak", @"C:\game\version.dll.1.bak" };
         Assert.Equal(@"C:\game\version.dll.2.bak", AsiLoaderDeployer.GetFreeBackupPath(@"C:\game\version.dll", taken.Contains));
     }
+
+    [Theory]
+    [InlineData("http://example.com/a", "http://example.com/a")]
+    [InlineData("HTTPS://example.com/a", "HTTPS://example.com/a")]
+    [InlineData("//example.com/a", "http://example.com/a")]
+    [InlineData("example.com", "http://example.com")]
+    [InlineData("httpbin.org", "http://httpbin.org")]
+    [InlineData("file:///C:/Windows/System32/calc.exe", "http://file:///C:/Windows/System32/calc.exe")]
+    public void HyperlinksAreKeptOrMadeHttp(string input, string expected)
+    {
+        Assert.Equal(expected, ProcessExtensions.NormalizeHyperlink(input));
+    }
 }
