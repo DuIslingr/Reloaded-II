@@ -35,6 +35,7 @@ EntryPointParameters entryPointParameters;
 
 // Reloaded Init Functions
 DWORD WINAPI load_reloaded_async(LPVOID lpParam);
+bool claim_reloaded_loading();
 bool preload_setup_info();
 
 void reboot_via_launcher(); // If ReloadedPortable.txt exists in DLL directory.
@@ -44,6 +45,7 @@ void set_reloaded_bootstrapper_already_loaded();
 std::wstring get_reloaded_bootstrapper_name();
 bool load_reloaded(ReloadedPaths& reloadedPaths);
 void report_failure(const char* message, const char* title);
+void publish_failure_status(const char* message);
 
 /* Entry point */
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReserved)
@@ -51,10 +53,14 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
     switch (ul_reason_for_call)
     {
 		case DLL_PROCESS_ATTACH:
+			// Keep this minimal: it runs under the loader lock. Config, portable-mode relaunch and error dialogs
+			// happen on the initialisation thread, which starts once the loader lock is released.
 			thisProcessModule = hModule;
-			if (preload_setup_info())
+			if (claim_reloaded_loading())
 			{
 				initializeThreadHandle = CreateThread(nullptr, 0, &load_reloaded_async, 0, 0, nullptr);
+				if (initializeThreadHandle == nullptr)
+					publish_failure_status("[Bootstrapper] Failed to start the Reloaded-II initialisation thread.");
 			}
 			break;
 
@@ -70,7 +76,11 @@ BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReser
     return TRUE;
 }
 
-bool preload_setup_info()
+/**
+ * \brief Returns true if this bootstrapper should load Reloaded, and marks the process so other copies don't.
+ *        Called from DllMain; DllMain calls are serialised by the loader lock, so check and mark can't interleave.
+ */
+bool claim_reloaded_loading()
 {
 	try
 	{
@@ -80,22 +90,35 @@ bool preload_setup_info()
 		{
 			/* Set bootstrapper loaded flag. */
 			set_reloaded_bootstrapper_already_loaded();
-
-			/* Reboot via launcher if in portable mode. */
-			auto dllDirectory = Utilities::get_current_directory(thisProcessModule);
-			if (Utilities::file_exists(dllDirectory + L"\\" + PORTABLE_MODE_FILE))
-				reboot_via_launcher();
-
-			/* Add current directory to list of DLL paths. */
-			SetDllDirectoryW(dllDirectory.c_str());
-
-			/* Find Reloaded */
-			LoaderConfig config = LoaderConfig();
-
-			/* Load Reloaded */
-			paths = config.get_loader_paths();
 			return true;
 		}
+	}
+	catch (std::exception&)
+	{
+		// Exceptions must not escape DllMain.
+	}
+
+	return false;
+}
+
+bool preload_setup_info()
+{
+	try
+	{
+		/* Reboot via launcher if in portable mode. */
+		auto dllDirectory = Utilities::get_current_directory(thisProcessModule);
+		if (Utilities::file_exists(dllDirectory + L"\\" + PORTABLE_MODE_FILE))
+			reboot_via_launcher();
+
+		/* Add current directory to list of DLL paths. */
+		SetDllDirectoryW(dllDirectory.c_str());
+
+		/* Find Reloaded */
+		LoaderConfig config = LoaderConfig();
+
+		/* Load Reloaded */
+		paths = config.get_loader_paths();
+		return true;
 	}
 	catch (std::exception& exception)
 	{
@@ -107,6 +130,9 @@ bool preload_setup_info()
 
 DWORD WINAPI load_reloaded_async(LPVOID lpParam)
 {
+	if (!preload_setup_info())
+		return 0;
+
 	// An exception escaping this thread would terminate the game without telling anyone why.
 	try
 	{
@@ -128,7 +154,15 @@ DWORD WINAPI load_reloaded_async(LPVOID lpParam)
 void report_failure(const char* message, const char* title)
 {
 	std::cerr << message << std::endl;
+	publish_failure_status(message);
+	MessageBoxA(nullptr, message, title, MB_OK);
+}
 
+/**
+ * \brief Publishes a failed status in the loader's shared state without showing anything, so it is safe in DllMain.
+ */
+void publish_failure_status(const char* message)
+{
 	constexpr DWORD allocationSize = 4096;
 	constexpr size_t isInitializedOffset = 4, protocolVersionOffset = 8, statusOffset = 12;
 	constexpr size_t failureLengthOffset = 16, failureTextOffset = 32, maximumFailureCharacters = 512;
@@ -166,8 +200,6 @@ void report_failure(const char* message, const char* title)
 		// Keep the mapping alive for the process lifetime so the launcher can read it.
 		failureStatusMappedFileHandle = mapping;
 	}
-
-	MessageBoxA(nullptr, message, title, MB_OK);
 }
 
 /**
