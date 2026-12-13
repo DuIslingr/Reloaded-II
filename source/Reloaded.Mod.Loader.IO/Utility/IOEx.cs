@@ -5,9 +5,8 @@ public static class IOEx
     private static readonly char[] InvalidFilePathChars = Path.GetInvalidPathChars().Union(Path.GetInvalidFileNameChars()).ToArray();
 
     /// <summary>
-    /// Hard ceiling on recursion depth to prevent infinite loops via reparse point
-    /// (junction/symlink) cycles, since the runtime follows reparse points without
-    /// cycle detection. 256 is well above any legitimate mod directory depth.
+    /// Hard ceiling on recursion depth. Reparse point (junction/symlink) cycles are detected
+    /// separately; this is a backstop. 256 is well above any legitimate mod directory depth.
     /// </summary>
     private const int MaxRecursionDepthCap = 256;
 
@@ -175,11 +174,12 @@ public static class IOEx
         token.ThrowIfCancellationRequested();
         maxDepth = Math.Min(maxDepth, MaxRecursionDepthCap);
         var files = new List<string>();
+        var activePath = new List<string> { GetRealDirectoryPath(directory) };
 
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-            GetFilesExDirectories_Generic(directory, fileName, maxDepth, minDepth, 0, files, recurseOnFound, token);
+            GetFilesExDirectories_Generic(directory, fileName, maxDepth, minDepth, 0, files, recurseOnFound, activePath, token);
         else
-            GetFilesExDirectories_Windows(directory, fileName, maxDepth, minDepth, 0, files, recurseOnFound, token);
+            GetFilesExDirectories_Windows(directory, fileName, maxDepth, minDepth, 0, files, recurseOnFound, activePath, token);
 
         token.ThrowIfCancellationRequested();
         return files;
@@ -205,7 +205,7 @@ public static class IOEx
         var filePaths = new List<string>(files.Count);
         foreach (var file in files)
         {
-            if (file.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase))
+            if (MatchesFileName(fileName, file.FileName))
                 filePaths.Add(Path.Combine(file.DirectoryPath, file.FileName));
         }
 #pragma warning restore CA1416
@@ -288,14 +288,68 @@ public static class IOEx
         catch (Exception) { /* Ignored */ }
     }
 
+    // Same '*' and '?' wildcards that Directory.GetFiles accepts on the non-Windows path.
+    private static bool MatchesFileName(string pattern, string fileName) =>
+        System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, fileName, ignoreCase: true);
+
+    private static StringComparison PathComparison => RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+        ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+    /// <summary>
+    /// Gets the full path of a directory, following it if it is a link, so that two routes to the same folder compare equal.
+    /// </summary>
+    internal static string GetRealDirectoryPath(string directory)
+    {
+        var fullPath = Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory));
+#if NET6_0_OR_GREATER
+        try
+        {
+            var target = new DirectoryInfo(fullPath).ResolveLinkTarget(true);
+            if (target != null)
+                return Path.TrimEndingDirectorySeparator(Path.GetFullPath(target.FullName));
+        }
+        catch (IOException) { /* Broken or unreadable link; use the path as is. */ }
+        catch (UnauthorizedAccessException) { }
+#endif
+        return fullPath;
+    }
+
+    /// <summary>
+    /// Gets the real path of a subdirectory of the last entry in <paramref name="activePath"/>, or null if it is a link
+    /// back to a folder that is already being searched (or to one of that folder's parents), which would loop.
+    /// </summary>
+    internal static string GetRealSubdirectoryPath(List<string> activePath, string subdirectory, bool isReparsePoint)
+    {
+        if (!isReparsePoint)
+            return Path.Combine(activePath[^1], Path.GetFileName(subdirectory));
+
+        var realPath = GetRealDirectoryPath(subdirectory);
+        foreach (var searched in activePath)
+        {
+            if (IsSameOrParentDirectory(realPath, searched))
+                return null;
+        }
+
+        return realPath;
+    }
+
+    private static bool IsSameOrParentDirectory(string parent, string path)
+    {
+        if (!path.StartsWith(parent, PathComparison))
+            return false;
+
+        return path.Length == parent.Length || Path.EndsInDirectorySeparator(parent) ||
+               path[parent.Length] == Path.DirectorySeparatorChar || path[parent.Length] == Path.AltDirectorySeparatorChar;
+    }
+
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    private static void GetFilesExDirectories_Windows(string directory, string fileName, int maxDepth, int minDepth, int currentDepth, List<string> files, bool recurseOnFound, CancellationToken token)
+    private static void GetFilesExDirectories_Windows(string directory, string fileName, int maxDepth, int minDepth, int currentDepth, List<string> files, bool recurseOnFound, List<string> activePath, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
 #pragma warning disable CA1416 // Validate platform compatibility
         var listFileInfo = new List<NtQueryDirectoryFileSearcher.FileInformation>();
         var listDirInfo = new List<NtQueryDirectoryFileSearcher.DirectoryInformation>();
-        GetFilesExDirectories_Windows_Internal(directory, fileName, maxDepth, minDepth, currentDepth, files, listFileInfo, listDirInfo, recurseOnFound, token);
+        GetFilesExDirectories_Windows_Internal(directory, fileName, maxDepth, minDepth, currentDepth, files, listFileInfo, listDirInfo, recurseOnFound, activePath, token);
 #pragma warning restore CA1416 // Validate platform compatibility
     }
 
@@ -304,7 +358,7 @@ public static class IOEx
     private static void GetFilesExDirectories_Windows_Internal(string directory, string fileName, int maxDepth,
         int minDepth, int currentDepth, List<string> files,
         List<NtQueryDirectoryFileSearcher.FileInformation> fileInfoBuffer,
-        List<NtQueryDirectoryFileSearcher.DirectoryInformation> dirInfoBuffer, bool recurseOnFound, CancellationToken token)
+        List<NtQueryDirectoryFileSearcher.DirectoryInformation> dirInfoBuffer, bool recurseOnFound, List<string> activePath, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var stopSearch = false;
@@ -312,13 +366,17 @@ public static class IOEx
         dirInfoBuffer.Clear();
         
         // We always need to query because we need directories.
-        NtQueryDirectoryFileSearcher.TryGetDirectoryContents(directory, fileInfoBuffer, dirInfoBuffer);
+        // If the native query fails, don't report the folder as empty: ask the runtime, which reports why.
+        if (!NtQueryDirectoryFileSearcher.TryGetDirectoryContents(directory, fileInfoBuffer, dirInfoBuffer) &&
+            !TryGetDirectoryContentsManaged(directory, currentDepth, fileInfoBuffer, dirInfoBuffer))
+            return;
+
         if (currentDepth >= minDepth - 1 && currentDepth < maxDepth)
         {
             foreach (var fileInfo in fileInfoBuffer)
             {
                 token.ThrowIfCancellationRequested();
-                if (fileInfo.FileName.Equals(fileName, StringComparison.OrdinalIgnoreCase))
+                if (MatchesFileName(fileName, fileInfo.FileName))
                 {
                     stopSearch = !recurseOnFound;
                     files.Add(Path.Combine(fileInfo.DirectoryPath, fileInfo.FileName));
@@ -330,11 +388,70 @@ public static class IOEx
             return;
 
         foreach (var subdir in dirInfoBuffer.ToArray())
-            GetFilesExDirectories_Windows_Internal(subdir.FullPath, fileName, maxDepth, minDepth, currentDepth + 1, files, fileInfoBuffer, dirInfoBuffer, recurseOnFound, token);
+        {
+            var realPath = GetRealSubdirectoryPath(activePath, subdir.FullPath, (subdir.Attributes & FileAttributes.ReparsePoint) != 0);
+            if (realPath == null)
+                continue;
+
+            activePath.Add(realPath);
+            GetFilesExDirectories_Windows_Internal(subdir.FullPath, fileName, maxDepth, minDepth, currentDepth + 1, files, fileInfoBuffer, dirInfoBuffer, recurseOnFound, activePath, token);
+            activePath.RemoveAt(activePath.Count - 1);
+        }
+    }
+
+    /// <summary>
+    /// Lists a directory with the runtime's own enumeration, after the native query failed.
+    /// Returns false to skip a subdirectory that is gone (e.g. a broken link) or not readable, as the native query did.
+    /// Failures on the starting directory itself (other than it not existing) are thrown, so a caller never mistakes
+    /// an unreadable folder for an empty one.
+    /// </summary>
+    [SupportedOSPlatform("windows5.1.2600")]
+    private static bool TryGetDirectoryContentsManaged(string directory, int currentDepth,
+        List<NtQueryDirectoryFileSearcher.FileInformation> fileInfoBuffer,
+        List<NtQueryDirectoryFileSearcher.DirectoryInformation> dirInfoBuffer)
+    {
+        try
+        {
+            foreach (var entry in new DirectoryInfo(directory).EnumerateFileSystemInfos())
+            {
+                if ((entry.Attributes & FileAttributes.Directory) != 0)
+                {
+                    dirInfoBuffer.Add(new NtQueryDirectoryFileSearcher.DirectoryInformation
+                    {
+                        FullPath = Path.Combine(directory, entry.Name),
+                        LastWriteTime = entry.LastWriteTimeUtc,
+                        Attributes = entry.Attributes
+                    });
+                }
+                else
+                {
+                    fileInfoBuffer.Add(new NtQueryDirectoryFileSearcher.FileInformation
+                    {
+                        DirectoryPath = directory,
+                        FileName = entry.Name,
+                        LastWriteTime = entry.LastWriteTimeUtc
+                    });
+                }
+            }
+
+            return true;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            fileInfoBuffer.Clear();
+            dirInfoBuffer.Clear();
+            return false;
+        }
+        catch (UnauthorizedAccessException) when (currentDepth > 0)
+        {
+            fileInfoBuffer.Clear();
+            dirInfoBuffer.Clear();
+            return false;
+        }
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-    private static void GetFilesExDirectories_Generic(string directory, string fileName, int maxDepth, int minDepth, int currentDepth, List<string> files, bool recurseOnFound, CancellationToken token)
+    private static void GetFilesExDirectories_Generic(string directory, string fileName, int maxDepth, int minDepth, int currentDepth, List<string> files, bool recurseOnFound, List<string> activePath, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
         var stopSearch = false;
@@ -348,7 +465,16 @@ public static class IOEx
         if (currentDepth + 1 >= maxDepth || stopSearch) 
             return;
 
-        foreach (var subdir in Directory.GetDirectories(directory))
-            GetFilesExDirectories_Generic(subdir, fileName, maxDepth, minDepth, currentDepth + 1, files, recurseOnFound, token);
+        foreach (var subdirInfo in new DirectoryInfo(directory).GetDirectories())
+        {
+            var subdir = Path.Combine(directory, subdirInfo.Name);
+            var realPath = GetRealSubdirectoryPath(activePath, subdir, (subdirInfo.Attributes & FileAttributes.ReparsePoint) != 0);
+            if (realPath == null)
+                continue;
+
+            activePath.Add(realPath);
+            GetFilesExDirectories_Generic(subdir, fileName, maxDepth, minDepth, currentDepth + 1, files, recurseOnFound, activePath, token);
+            activePath.RemoveAt(activePath.Count - 1);
+        }
     }
 }
