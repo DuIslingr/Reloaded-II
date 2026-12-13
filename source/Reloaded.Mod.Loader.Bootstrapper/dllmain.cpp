@@ -34,6 +34,7 @@ HANDLE failureStatusMappedFileHandle;
 EntryPointParameters entryPointParameters;
 string_t addedDllDirectory;
 string_t previousDllDirectory;
+bool previousDllDirectoryKnown = false;
 
 // Reloaded Init Functions
 DWORD WINAPI load_reloaded_async(LPVOID lpParam);
@@ -50,7 +51,7 @@ std::wstring get_reloaded_bootstrapper_name();
 bool load_reloaded(ReloadedPaths& reloadedPaths);
 void report_failure(const char* message, const char* title);
 void publish_failure_status(const char* message);
-string_t get_dll_directory();
+bool try_get_dll_directory(string_t& directory);
 void restore_dll_directory();
 
 /* Entry point */
@@ -118,7 +119,7 @@ bool preload_setup_info()
 
 		/* Add current directory to list of DLL paths while Reloaded starts. SetDllDirectoryW replaces any directory
 		   the game set, so remember it and put it back afterwards (see restore_dll_directory). */
-		previousDllDirectory = get_dll_directory();
+		previousDllDirectoryKnown = try_get_dll_directory(previousDllDirectory);
 		if (SetDllDirectoryW(dllDirectory.c_str()))
 			addedDllDirectory = dllDirectory;
 
@@ -131,6 +132,8 @@ bool preload_setup_info()
 	}
 	catch (std::exception& exception)
 	{
+		// The game keeps running while the dialog is open, so give it its DLL directory back first.
+		restore_dll_directory();
 		report_failure(exception.what(), "[Bootstrapper] Failed to Prepare Reloaded-II Loading");
 	}
 
@@ -148,6 +151,7 @@ DWORD WINAPI load_reloaded_async(LPVOID lpParam)
 		}
 		catch (std::exception& exception)
 		{
+			restore_dll_directory();
 			report_failure(exception.what(), "[Bootstrapper] Failed to Load Reloaded-II");
 		}
 	}
@@ -157,18 +161,32 @@ DWORD WINAPI load_reloaded_async(LPVOID lpParam)
 }
 
 /**
- * \brief Returns the directory set with SetDllDirectoryW, or an empty string if none is set.
+ * \brief Gets the directory set with SetDllDirectoryW (empty if none is set). Returns false if it can't be read.
  */
-string_t get_dll_directory()
+bool try_get_dll_directory(string_t& directory)
 {
-	const DWORD size = GetDllDirectoryW(0, nullptr);
-	if (size == 0)
-		return string_t();
+	// Another thread can set a longer directory between calls, so grow the buffer until it fits.
+	DWORD size = MAX_PATH;
+	for (int attempt = 0; attempt < 8; attempt++)
+	{
+		directory.assign(size, L'\0');
+		SetLastError(ERROR_SUCCESS);
+		const DWORD length = GetDllDirectoryW(size, &directory[0]);
+		if (length == 0 && GetLastError() != ERROR_SUCCESS)
+			break;
 
-	string_t directory(size, L'\0');
-	const DWORD length = GetDllDirectoryW(size, &directory[0]);
-	directory.resize(length < size ? length : 0);
-	return directory;
+		if (length < size)
+		{
+			directory.resize(length);
+			return true;
+		}
+
+		// The return value is the required size, including the terminating null.
+		size = length;
+	}
+
+	directory.clear();
+	return false;
 }
 
 /**
@@ -177,11 +195,18 @@ string_t get_dll_directory()
  */
 void restore_dll_directory()
 {
-	if (addedDllDirectory.empty() || get_dll_directory() != addedDllDirectory)
+	// If the previous directory couldn't be read, keep the bootstrapper's directory rather than guess.
+	string_t currentDirectory;
+	if (addedDllDirectory.empty() || !previousDllDirectoryKnown
+		|| !try_get_dll_directory(currentDirectory) || currentDirectory != addedDllDirectory)
 		return;
 
-	// A null directory restores the default search order.
-	SetDllDirectoryW(previousDllDirectory.empty() ? nullptr : previousDllDirectory.c_str());
+	// An empty result can mean either no directory or SetDllDirectoryW(L""), which removes the current directory
+	// from the search order; the two can't be told apart. Restore it as L"" so the current directory stays out of
+	// the search order, as it was while the bootstrapper's directory was set, instead of passing null, which would
+	// put it back in.
+	SetDllDirectoryW(previousDllDirectory.c_str());
+	addedDllDirectory.clear();
 }
 
 /**
