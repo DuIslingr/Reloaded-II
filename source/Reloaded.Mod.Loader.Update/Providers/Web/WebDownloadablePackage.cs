@@ -141,19 +141,23 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
     /// Finds all mods in <paramref name="tempExtractDir"/> and copies them to appropriate subfolders in <paramref name="packageFolder"/>.
     /// </summary>
     /// <returns>Path to last folder copied.</returns>
+    /// <exception cref="ArgumentException">A mod ID can't be used as a folder name directly inside <paramref name="packageFolder"/>. Nothing is installed in that case.</exception>
     public async static Task<string> CopyPackagesFromExtractFolderToTargetDir(string packageFolder, string tempExtractDir, CancellationToken token)
     {
         var configs = ConfigReader<ModConfig>.ReadConfigurations(tempExtractDir, ModConfig.ConfigFileName, token, int.MaxValue, 0);
-        var returnResult = "";
 
+        // The IDs come from the downloaded archive: check all of them before changing anything in the mods folder.
+        var moves = new List<(string Source, string Target)>(configs.Count);
         foreach (var config in configs)
+            moves.Add((Path.GetDirectoryName(config.Path)!, IOEx.GetChildFolderPath(packageFolder, config.Config.ModId)));
+
+        var returnResult = "";
+        foreach (var (source, target) in moves)
         {
-            string configId = config.Config.ModId;
-            string configDirectory = Path.GetDirectoryName(config.Path)!;
-            returnResult = Path.Combine(packageFolder, IO.Utility.IOEx.ForceValidFilePath(configId));
-            try { Directory.Delete(returnResult, true); }
+            try { Directory.Delete(target, true); }
             catch (Exception) { }
-            IOEx.MoveDirectory(configDirectory, returnResult);
+            IOEx.MoveDirectory(source, target);
+            returnResult = target;
         }
 
         return returnResult;

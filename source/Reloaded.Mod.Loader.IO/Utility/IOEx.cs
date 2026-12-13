@@ -213,17 +213,61 @@ public static class IOEx
     }
 
     /// <summary>
-    /// Removes invalid characters from a specified file path.
+    /// Removes invalid file name characters, including directory separators, from the given text.
+    /// The result can still be empty, "." or "..": use <see cref="GetChildFolderPath"/> to build a folder path from it.
     /// </summary>
     public static string ForceValidFilePath(string text)
     {
         foreach (char c in InvalidFilePathChars)
-        {
-            if (c != '\\' || c != '/')
-                text = text.Replace(c.ToString(), "");
-        }
+            text = text.Replace(c.ToString(), "");
 
         return text;
+    }
+
+    /// <summary>
+    /// Builds the path of a folder named after <paramref name="name"/> (for example a mod ID) inside <paramref name="parentFolder"/>.
+    /// Invalid characters are removed as in <see cref="ForceValidFilePath"/>; the result is guaranteed to be a direct child of the parent.
+    /// </summary>
+    /// <param name="parentFolder">The folder that must contain the result.</param>
+    /// <param name="name">The untrusted name, e.g. a mod ID read from a downloaded config.</param>
+    /// <returns><c>Path.Combine(parentFolder, sanitizedName)</c>.</returns>
+    /// <exception cref="ArgumentException">The name is empty, consists only of dots/spaces (e.g. "." or ".."), or resolves anywhere other than directly inside <paramref name="parentFolder"/>.</exception>
+    public static string GetChildFolderPath(string parentFolder, string name)
+    {
+        if (!TryGetChildFolderPath(parentFolder, name, out var result))
+            throw new ArgumentException($"'{name}' cannot be used as a folder name inside '{parentFolder}'.", nameof(name));
+
+        return result;
+    }
+
+    /// <summary>
+    /// Non-throwing version of <see cref="GetChildFolderPath"/>.
+    /// </summary>
+    public static bool TryGetChildFolderPath(string parentFolder, string name, out string result)
+    {
+        result = string.Empty;
+        var folderName = ForceValidFilePath(name ?? string.Empty);
+
+        // Windows drops trailing dots and spaces, so e.g. ". ." or "..." would also resolve to the parent.
+        if (folderName.Trim(' ', '.').Length == 0 || Path.IsPathRooted(folderName))
+            return false;
+
+        var combined = Path.Combine(parentFolder, folderName);
+        try
+        {
+            var parentFull = Path.TrimEndingDirectorySeparator(Path.GetFullPath(parentFolder));
+            var childFull = Path.GetFullPath(combined);
+            var comparison = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+            if (Path.GetFileName(childFull).Length == 0 || !string.Equals(Path.GetDirectoryName(childFull), parentFull, comparison))
+                return false;
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return false;
+        }
+
+        result = combined;
+        return true;
     }
 
     /// <summary>
