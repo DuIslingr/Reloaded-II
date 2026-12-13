@@ -19,6 +19,12 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
     /// </summary>
     public int GameId { get; private set; }
 
+    /// <summary>
+    /// If true, a release metadata file that fails to download fails the search instead of being skipped.
+    /// Used when building the index, where a skipped file would silently drop the submission from the published list.
+    /// </summary>
+    public bool ThrowOnMetadataFailure { get; set; }
+
     private string _dummyFolderForReleaseVerification = Path.GetTempPath();
 
     /// <summary/>
@@ -178,13 +184,13 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
     private async Task<int> TryAddResultFromReleaseMetadataFile(ConcurrentBag<IDownloadablePackage> results, GameBananaModFile file, GameBananaMod item, CancellationToken token)
     {
         // The metadata file is optional; if it can't be downloaded, fall back to the raw files
-        // instead of failing the whole search.
+        // instead of failing the whole search (unless asked to fail, see ThrowOnMetadataFailure).
         byte[] metadata;
         try
         {
             metadata = await Caches.GameBananaFiles.GetOrDownloadFileFromUrlBrotli(new Uri(file.DownloadUrl!), file.Id, Caches.ReleaseMetadataExpiration, true, token);
         }
-        catch (Exception) when (!token.IsCancellationRequested)
+        catch (Exception) when (!token.IsCancellationRequested && !ThrowOnMetadataFailure)
         {
             return 0;
         }

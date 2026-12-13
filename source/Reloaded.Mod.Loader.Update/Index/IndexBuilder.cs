@@ -152,7 +152,8 @@ public class IndexBuilder
     {
         // Max for GameBanana
         const int take = 50;
-        var provider = new GameBananaPackageProvider((int)indexSourceEntry.GameBananaId!.Value);
+        // A metadata download that fails must fail (and retry) the page, not drop the submission from the index.
+        var provider = new GameBananaPackageProvider((int)indexSourceEntry.GameBananaId!.Value) { ThrowOnMetadataFailure = true };
 
         var packagesList = PackageList.Create();
         await SearchForAllResults(take, provider, packagesList, 8);
