@@ -88,15 +88,20 @@ public class ModUpdateSummary
             }
 
             // NuGet has special case, since it doesn't support release metadata but supports changelogs in nuspec.
-            if (string.IsNullOrEmpty(changelog) && resolver is NuGetUpdateResolver nugetResolver)
+            // The resolver is an aggregate, so look for the NuGet resolver that provides the new version inside it.
+            if (string.IsNullOrEmpty(changelog))
             {
                 try
                 {
-                    var copiedSettings = nugetResolver.GetResolverSettings();
-                    var repository = NugetRepository.FromSourceUrl(copiedSettings.NugetRepository!.SourceUrl);
-                    var reader = await repository.DownloadNuspecReaderAsync(new PackageIdentity(copiedSettings.PackageId, newVersion!)).ConfigureAwait(false);
-                    if (reader != null)
-                        changelog = reader?.GetReleaseNotes();
+                    var nugetResolver = await FindNuGetResolverAsync(resolver, newVersion!, resultPairs.ModTuple.GetVerificationInfo()).ConfigureAwait(false);
+                    if (nugetResolver != null)
+                    {
+                        var copiedSettings = nugetResolver.GetResolverSettings();
+                        var repository = NugetRepository.FromSourceUrl(copiedSettings.NugetRepository!.SourceUrl);
+                        var reader = await repository.DownloadNuspecReaderAsync(new PackageIdentity(copiedSettings.PackageId, newVersion!)).ConfigureAwait(false);
+                        if (reader != null)
+                            changelog = reader?.GetReleaseNotes();
+                    }
                 }
                 catch (Exception) { /* Ignored */ }
             }
@@ -119,5 +124,24 @@ public class ModUpdateSummary
             idToItemDict.Remove(disabledId);
 
         ManagerModResultPairs = idToItemDict.Values.ToList();
+        _updates = null;
+    }
+
+    private static async Task<NuGetUpdateResolver?> FindNuGetResolverAsync(Sewer56.Update.Interfaces.IPackageResolver resolver, NuGetVersion version, ReleaseMetadataVerificationInfo verificationInfo)
+    {
+        if (resolver is NuGetUpdateResolver nugetResolver)
+            return nugetResolver;
+
+        if (resolver is AggregatePackageResolver aggregate)
+        {
+            foreach (var result in await aggregate.GetResolversForVersionAsync(version, verificationInfo, default).ConfigureAwait(false))
+            {
+                var found = await FindNuGetResolverAsync(result.Resolver, version, verificationInfo).ConfigureAwait(false);
+                if (found != null)
+                    return found;
+            }
+        }
+
+        return null;
     }
 }
