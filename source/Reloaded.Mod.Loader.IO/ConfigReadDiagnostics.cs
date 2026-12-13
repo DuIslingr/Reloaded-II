@@ -6,9 +6,17 @@ public static class ConfigReadDiagnostics
     /// <summary>Called on the reading thread for each failed config read. Subscribers must marshal UI work.</summary>
     public static event Action<string, Exception> ReadFailed;
 
+    /// <summary>
+    /// Set by a config service while it reads all configs on this thread; collects the files that could not be read
+    /// because another process had them locked, so they can be kept and read again instead of being dropped.
+    /// </summary>
+    [ThreadStatic] internal static HashSet<string> LockedPaths;
+
     internal static void Report(string path, Exception error)
     {
         Trace.TraceWarning($"Could not read configuration '{path}': {error.Message}");
+        if (LockedPaths != null && error is IOException ioError && Utility.IOEx.IsSharingViolation(ioError))
+            LockedPaths.Add(path);
         var handlers = ReadFailed;
         if (handlers == null) return;
         foreach (Action<string, Exception> handler in handlers.GetInvocationList())

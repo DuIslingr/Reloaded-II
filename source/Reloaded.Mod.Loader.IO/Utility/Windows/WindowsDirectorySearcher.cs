@@ -98,9 +98,21 @@ public class NtQueryDirectoryFileSearcher
     /// <param name="files">The files present in this directory.</param>
     /// <param name="directories">The directories present in this directory.</param>
     /// <returns>True on success, else false.</returns>
+    public static bool TryGetDirectoryContents_Internal(string dirPath, List<FileInformation> files, List<DirectoryInformation> directories)
+        => TryGetDirectoryContentsCore(dirPath, files, directories, false);
+
+    /// <summary>
+    /// Same as <see cref="TryGetDirectoryContents_Internal"/>, but if the directory was opened and listing it then fails
+    /// part way through, throws instead of returning false, so an incomplete listing can't pass for an empty directory.
+    /// Still returns false if the directory can't be opened (e.g. it no longer exists).
+    /// </summary>
+    /// <exception cref="IOException">The directory could not be listed completely.</exception>
+    internal static bool TryGetCompleteDirectoryContents(string dirPath, List<FileInformation> files, List<DirectoryInformation> directories)
+        => TryGetDirectoryContentsCore(dirPath, files, directories, true);
+
     [SkipLocalsInit]
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-    public static unsafe bool TryGetDirectoryContents_Internal(string dirPath, List<FileInformation> files, List<DirectoryInformation> directories)
+    private static unsafe bool TryGetDirectoryContentsCore(string dirPath, List<FileInformation> files, List<DirectoryInformation> directories, bool throwIfIncomplete)
     {
         // 128K seemed to have good enough size to fill most queries in while still preserving stack.
         const int BufferSize = 1024 * 16;
@@ -175,6 +187,9 @@ public class NtQueryDirectoryFileSearcher
                 {
                     files.RemoveRange(initialFileCount, files.Count - initialFileCount);
                     directories.RemoveRange(initialDirectoryCount, directories.Count - initialDirectoryCount);
+                    if (throwIfIncomplete)
+                        throw new IOException($"Listing the directory '{originalDirPath}' failed part way through (NTSTATUS 0x{ntstatus:X8}).");
+
                     return false;
                 }
                 else

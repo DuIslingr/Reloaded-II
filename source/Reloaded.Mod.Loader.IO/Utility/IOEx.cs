@@ -283,7 +283,9 @@ public static class IOEx
         dirInfoBuffer.Clear();
         
         // We always need to query because we need directories.
-        NtQueryDirectoryFileSearcher.TryGetDirectoryContents(directory, fileInfoBuffer, dirInfoBuffer);
+        // A directory that can't be opened (e.g. removed meanwhile) is skipped, but one whose listing breaks off part way
+        // throws: treating it as empty would make everything in it look deleted.
+        NtQueryDirectoryFileSearcher.TryGetCompleteDirectoryContents(directory, fileInfoBuffer, dirInfoBuffer);
         if (currentDepth >= minDepth - 1 && currentDepth < maxDepth)
         {
             foreach (var fileInfo in fileInfoBuffer)

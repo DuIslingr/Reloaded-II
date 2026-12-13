@@ -99,6 +99,22 @@ public class LoaderIOEdgeCaseTests : IDisposable
         Assert.True(File.Exists(ModUserConfig.GetUserConfigPathForMod("mod.renamed", UserFolder)));
     }
 
+    [Fact]
+    public void FullRefresh_KeepsModWhoseConfigIsLocked()
+    {
+        var path = WriteMod("A", """{ "ModId": "mod.a" }""");
+        using var service = new ModConfigService(MakeLoaderConfig(), new SynchronizationContext());
+        Assert.True(service.ItemsById.ContainsKey("mod.a"));
+
+        var removed = new List<string>();
+        service.OnRemoveItem += x => { lock (removed) removed.Add(x.Config.ModId); };
+        using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            service.ForceRefresh();
+
+        Assert.True(service.ItemsById.ContainsKey("mod.a"));
+        lock (removed) Assert.Empty(removed);
+    }
+
     /* Mod config helpers */
 
     [Fact]
