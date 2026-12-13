@@ -154,13 +154,57 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         var returnResult = "";
         foreach (var (source, target) in moves)
         {
-            try { Directory.Delete(target, true); }
-            catch (Exception) { }
-            IOEx.MoveDirectory(source, target);
+            ReplaceDirectory(source, target);
             returnResult = target;
         }
 
         return returnResult;
+    }
+
+    /// <summary>
+    /// Moves <paramref name="source"/> to <paramref name="target"/>, replacing any folder already there.
+    /// The new files are first moved next to the target, and the old folder is only removed once the new one is in place;
+    /// if anything fails the old folder is put back (or, if even that fails, left next to the target with an ".old-" name).
+    /// </summary>
+    internal static void ReplaceDirectory(string source, string target)
+    {
+        var parent = Path.GetDirectoryName(Path.GetFullPath(target))!;
+        var name = Path.GetFileName(target);
+        Directory.CreateDirectory(parent);
+
+        // Same folder as the target, so the swap below is a rename on one volume.
+        var staging = Path.Combine(parent, $".{name}.installing-{Path.GetRandomFileName()}");
+        var backup = Path.Combine(parent, $".{name}.old-{Path.GetRandomFileName()}");
+        var movedOld = false;
+        var replaced = false;
+        try
+        {
+            IOEx.MoveDirectory(source, staging);
+            if (Directory.Exists(target))
+            {
+                Directory.Move(target, backup);
+                movedOld = true;
+            }
+
+            Directory.Move(staging, target);
+            replaced = true;
+        }
+        catch
+        {
+            if (movedOld && !Directory.Exists(target))
+            {
+                try { Directory.Move(backup, target); movedOld = false; }
+                catch (Exception) { /* Keep the backup; the original error is more useful. */ }
+            }
+
+            throw;
+        }
+        finally
+        {
+            IOEx.TryDeleteDirectory(staging);
+            if (replaced && movedOld)
+                IOEx.TryDeleteDirectory(backup);
+        }
     }
 
     private async Task GetNameAndSize(Uri url)
