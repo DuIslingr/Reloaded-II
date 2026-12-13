@@ -22,8 +22,16 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
+                <Grid.Resources>
+                    <!-- Buttons that look like their content, so the links are keyboard and screen reader accessible. -->
+                    <ControlTemplate x:Key="LinkButtonTemplate" TargetType="Button">
+                        <ContentPresenter/>
+                    </ControlTemplate>
+                </Grid.Resources>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" Focusable="True" PreviewMouseDown="Documents_PreviewMouseDown" KeyDown="Documents_KeyDown">
+                <Button Grid.Column="0" Template="{StaticResource LinkButtonTemplate}" Click="Documents_Click"
+                        AutomationProperties.Name="{DynamicResource FirstLaunchLineDocumentation}">
+                <StackPanel Orientation="Horizontal">
                     <Image Height="48" 
                                Source="{DynamicResource IconGitHub}"
                                Style="{DynamicResource HighQualityImage}"
@@ -35,8 +43,11 @@
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
                 </StackPanel>
+                </Button>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Focusable="True" PreviewMouseDown="UserGuide_PreviewMouseDown" KeyDown="UserGuide_KeyDown">
+                <Button Grid.Column="1" Template="{StaticResource LinkButtonTemplate}" Click="UserGuide_Click"
+                        AutomationProperties.Name="{DynamicResource FirstLaunchLineUserguide}">
+                <StackPanel Orientation="Horizontal">
                     <Image Height="48" 
                                Source="{DynamicResource IconInfo}"
                                Style="{DynamicResource HighQualityImage}"
@@ -48,6 +59,7 @@
                                    HorizontalAlignment="Center"
                                    VerticalAlignment="Center"/>
                 </StackPanel>
+                </Button>
             </Grid>
 
             <!-- Text -->
