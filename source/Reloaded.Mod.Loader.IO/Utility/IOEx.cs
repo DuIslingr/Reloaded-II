@@ -232,7 +232,7 @@ public static class IOEx
     /// <param name="parentFolder">The folder that must contain the result.</param>
     /// <param name="name">The untrusted name, e.g. a mod ID read from a downloaded config.</param>
     /// <returns><c>Path.Combine(parentFolder, sanitizedName)</c>.</returns>
-    /// <exception cref="ArgumentException">The name is empty, consists only of dots/spaces (e.g. "." or ".."), or resolves anywhere other than directly inside <paramref name="parentFolder"/>.</exception>
+    /// <exception cref="ArgumentException">The name is empty, consists only of dots/spaces (e.g. "." or ".."), has the format of a temporary install folder (<see cref="ModInstallFolders"/>), or resolves anywhere other than directly inside <paramref name="parentFolder"/>.</exception>
     public static string GetChildFolderPath(string parentFolder, string name)
     {
         if (!TryGetChildFolderPath(parentFolder, name, out var result))
@@ -251,6 +251,10 @@ public static class IOEx
 
         // Windows drops trailing dots and spaces, so e.g. ". ." or "..." would also resolve to the parent.
         if (folderName.Trim(' ', '.').Length == 0 || Path.IsPathRooted(folderName))
+            return false;
+
+        // Names of in-progress install folders are skipped by mod discovery, so a mod installed under one would vanish.
+        if (ModInstallFolders.IsTemporaryFolderName(folderName))
             return false;
 
         var combined = Path.Combine(parentFolder, folderName);

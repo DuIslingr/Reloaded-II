@@ -164,18 +164,17 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
     /// <summary>
     /// Moves <paramref name="source"/> to <paramref name="target"/>, replacing any folder already there.
     /// The new files are first moved next to the target, and the old folder is only removed once the new one is in place;
-    /// if anything fails the old folder is put back (or, if even that fails, left next to the target with an ".old-" name).
+    /// if anything fails the old folder is put back (or, if even that fails, left next to the target with a ".reloaded-old-" name).
     /// </summary>
     internal static void ReplaceDirectory(string source, string target)
     {
         var parent = Path.GetDirectoryName(Path.GetFullPath(target))!;
-        var name = Path.GetFileName(target);
         Directory.CreateDirectory(parent);
 
         // Same folder as the target, so the swap below is a rename on one volume.
         // Mod discovery ignores both folders, so a leftover copy is never loaded in place of the real mod.
-        var staging = Path.Combine(parent, ModInstallFolders.GetStagingFolderName(name));
-        var backup = Path.Combine(parent, ModInstallFolders.GetBackupFolderName(name));
+        var staging = Path.Combine(parent, ModInstallFolders.GetStagingFolderName());
+        var backup = Path.Combine(parent, ModInstallFolders.GetBackupFolderName());
         var movedOld = false;
         var replaced = false;
         try

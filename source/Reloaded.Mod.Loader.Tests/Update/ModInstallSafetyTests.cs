@@ -133,8 +133,8 @@ public class ModInstallSafetyTests : IDisposable
     {
         var installed = Path.Combine(_mods, "test.mod");
         WriteMod(installed, "test.mod", "new.dll");
-        WriteMod(Path.Combine(_mods, ModInstallFolders.GetBackupFolderName("test.mod")), "test.mod", "old.dll");
-        WriteMod(Path.Combine(_mods, ModInstallFolders.GetStagingFolderName("other.mod")), "other.mod", "partial.dll");
+        WriteMod(Path.Combine(_mods, ModInstallFolders.GetBackupFolderName()), "test.mod", "old.dll");
+        WriteMod(Path.Combine(_mods, ModInstallFolders.GetStagingFolderName()), "other.mod", "partial.dll");
 
         var mods = ModConfig.GetAllMods(_mods);
 
@@ -142,14 +142,37 @@ public class ModInstallSafetyTests : IDisposable
     }
 
     [Theory]
-    [InlineData(".test.mod.old-abcd1234.xyz", true)]
-    [InlineData(".test.mod.installing-abcd1234.xyz", true)]
-    [InlineData("test.mod.old-abcd1234.xyz", false)]
+    [InlineData(".reloaded-old-abcd1234.xyz", true)]
+    [InlineData(".reloaded-installing-abcd1234.xyz", true)]
+    [InlineData(".foo.old-abcd1234.xyz", false)]
+    [InlineData("reloaded-old-abcd1234.xyz", false)]
     [InlineData(".test.mod", false)]
     [InlineData("test.mod", false)]
     public void ModInstallFolders_RecognisesOnlyItsOwnNames(string name, bool expected)
     {
         Assert.Equal(expected, ModInstallFolders.IsTemporaryFolderName(name));
+    }
+
+    [Fact]
+    public void ModInstallFolders_NamesAreShortAndNeverAcceptedAsModFolders()
+    {
+        foreach (var name in new[] { ModInstallFolders.GetStagingFolderName(), ModInstallFolders.GetBackupFolderName() })
+        {
+            Assert.True(ModInstallFolders.IsTemporaryFolderName(name));
+            Assert.True(name.Length <= 40);
+            Assert.False(IOEx.TryGetChildFolderPath(_mods, name, out _));
+        }
+    }
+
+    [Fact]
+    public void ModDiscovery_KeepsModsWhoseIdLooksLikeAnOldTemporaryName()
+    {
+        var installed = IOEx.GetChildFolderPath(_mods, ".foo.old-abcd1234.xyz");
+        WriteMod(installed, ".foo.old-abcd1234.xyz", "mod.dll");
+
+        var mods = ModConfig.GetAllMods(_mods);
+
+        Assert.Equal(new[] { Path.Combine(installed, ModConfig.ConfigFileName) }, mods.Select(x => x.Path));
     }
 
     [Fact]
