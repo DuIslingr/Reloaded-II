@@ -15,4 +15,11 @@ public class HtmlUtilitiesTests
     {
         Assert.Equal("one", HtmlUtilities.ConvertToPlainText(" <b>one</b> "));
     }
+
+    [Fact]
+    public void ConvertToPlainText_DoesNotAddSpaceBeforeEmptyElement()
+    {
+        Assert.Equal("one", HtmlUtilities.ConvertToPlainText("<b>one</b> <i></i>"));
+        Assert.Equal("one two", HtmlUtilities.ConvertToPlainText("<b>one</b> <i></i> <u>two</u>"));
+    }
 }
