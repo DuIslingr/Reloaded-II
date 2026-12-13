@@ -86,7 +86,12 @@ public class Program : IMod
 
             // Start the server on another thread so we don't delay startup with JIT overhead.
             var startConfig = _configuration;
-            var server = await Task.Run(() => LiteNetLibServer.Create(_logger, _modLoader, startConfig));
+            var server = await Task.Run(() =>
+            {
+                var created = LiteNetLibServer.Create(_logger, _modLoader, startConfig);
+                WarmUpSerialization();
+                return created;
+            });
             bool unloaded;
             lock (_serverLock)
             {
@@ -164,6 +169,30 @@ public class Program : IMod
 
                 unloadedServer?.Dispose();
             }
+        }
+    }
+
+    /// <summary>
+    /// Serializes and deserializes a dummy loaded-mods response, so its serializer is generated and compiled now
+    /// rather than while the first client waits for an answer.
+    /// </summary>
+    private void WarmUpSerialization()
+    {
+        try
+        {
+            var mods = new[] { new Reloaded.Mod.Interfaces.Structs.ModInfo(Reloaded.Mod.Interfaces.Structs.Enums.ModState.Running, new Reloaded.Mod.Loader.Server.Messages.Structures.Config.ModConfig(), true, true) };
+            var response = new GetLoadedModsResponse(mods);
+            using (response.Serialize(ref response)) { }
+
+            var serializer = response.GetSerializer();
+            var buffer = new System.Buffers.ArrayBufferWriter<byte>();
+            serializer.Serialize(ref response, buffer);
+            serializer.Deserialize(buffer.WrittenMemory.ToArray());
+        }
+        catch (Exception ex)
+        {
+            // Only costs the first request some time.
+            _logger.WriteLine($"[{_modConfig.ModId}] Failed to prepare message serialization: {ex.Message}");
         }
     }
 
