@@ -8,60 +8,40 @@ public static class SharedHttpClient
     private static HttpClient? _cachedAndCompressed;
     private static HttpClient? _cached;
     private static HttpClient? _uncachedAndCompressed;
+    private static object? _syncLock;
 
     /// <summary>
     /// Client with support for caching and decompression.
     /// </summary>
-    public static HttpClient CachedAndCompressed
-    {
-        get
+    public static HttpClient CachedAndCompressed => GetOrCreate(ref _cachedAndCompressed, () =>
+        AkavacheWebCacheStore.Instance.CreateClient(new HttpClientHandler()
         {
-            if (_cachedAndCompressed != null)
-                return _cachedAndCompressed;
-
-            _cachedAndCompressed = AkavacheWebCacheStore.Instance.CreateClient(new HttpClientHandler()
-            {
-                AutomaticDecompression = DecompressionMethods.All
-            });
-            _cachedAndCompressed.DefaultRequestHeaders.UserAgent.ParseAdd(HttpEx.ApplicationUserAgent);
-
-            return _cachedAndCompressed;
-        }
-    }
+            AutomaticDecompression = DecompressionMethods.All
+        }));
 
     /// <summary>
     /// Client with support for caching.
     /// </summary>
-    public static HttpClient Cached
-    {
-        get
-        {
-            if (_cached != null)
-                return _cached;
-
-            _cached = AkavacheWebCacheStore.Instance.CreateClient();
-            _cached.DefaultRequestHeaders.UserAgent.ParseAdd(HttpEx.ApplicationUserAgent);
-            return _cached;
-        }
-    }
+    public static HttpClient Cached => GetOrCreate(ref _cached, () => AkavacheWebCacheStore.Instance.CreateClient());
 
     /// <summary>
     /// Client with support for only decompression.
     /// </summary>
-    public static HttpClient UncachedAndCompressed
-    {
-        get
+    public static HttpClient UncachedAndCompressed => GetOrCreate(ref _uncachedAndCompressed, () =>
+        new HttpClient(new HttpClientHandler()
         {
-            if (_uncachedAndCompressed != null)
-                return _uncachedAndCompressed;
+            AutomaticDecompression = DecompressionMethods.All
+        }));
 
-            _uncachedAndCompressed = new(new HttpClientHandler()
-            {
-                AutomaticDecompression = DecompressionMethods.All
-            });
-            _uncachedAndCompressed.DefaultRequestHeaders.UserAgent.ParseAdd(HttpEx.ApplicationUserAgent);
-
-            return _uncachedAndCompressed;
-        }
+    // Creates the client under a lock and only stores it once its User-Agent is set,
+    // so concurrent first callers never get a client that is still being configured.
+    private static HttpClient GetOrCreate(ref HttpClient? field, Func<HttpClient> create)
+    {
+        return LazyInitializer.EnsureInitialized(ref field, ref _syncLock, () =>
+        {
+            var client = create();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(HttpEx.ApplicationUserAgent);
+            return client;
+        })!;
     }
 }
