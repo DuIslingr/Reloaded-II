@@ -27,10 +27,8 @@ public static class DependencyMetadataWriterFactory
 
         foreach (var mod in existingModTuples)
         {
-            // Fast fail.
-            if (mod.Config.ModDependencies.Length <= 0)
-                continue;
-
+            // Mods without dependencies still go through the writers, which remove
+            // metadata left over from dependencies that have since been removed.
             // Get mod dependencies.
             var dependencies  = ModConfig.GetDependencies(mod.Config, existingConfigurations);
             bool needsWriting = false;
