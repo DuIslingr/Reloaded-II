@@ -270,7 +270,7 @@ public class LoaderConfig : ObservableObject, IConfig<LoaderConfig>
     // Removes empty NuGet feeds.*
     private void CleanEmptyFeeds()
     {
-        NuGetFeeds = NuGetFeeds?.Where(x => !IsNullOrEmpty(x.URL)).ToArray();
+        NuGetFeeds = NuGetFeeds?.Where(x => x != null && !IsNullOrEmpty(x.URL)).ToArray();
     }
 
     // Sets default directory if does not exist.

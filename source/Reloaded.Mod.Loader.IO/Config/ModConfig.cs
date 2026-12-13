@@ -167,9 +167,15 @@ public class ModConfig : ObservableObject, IConfig<ModConfig>, IModConfig
     /// <param name="modConfig">The individual mod configuration.</param>
     public static string GetManagedDllPath(string configPath, ModConfig modConfig)
     {
-        if (IsR2R(configPath, modConfig))
-            return Environment.Is64BitProcess ? GetR2RManagedDllPath64(configPath, modConfig) : GetR2RManagedDllPath32(configPath, modConfig);
-            
+        // Only use the ReadyToRun DLL built for this process' architecture; a mod may ship just one of them.
+        var r2rDll = Environment.Is64BitProcess ? modConfig.ModR2RManagedDll64 : modConfig.ModR2RManagedDll32;
+        if (!String.IsNullOrEmpty(r2rDll))
+        {
+            var r2rPath = Environment.Is64BitProcess ? GetR2RManagedDllPath64(configPath, modConfig) : GetR2RManagedDllPath32(configPath, modConfig);
+            if (File.Exists(r2rPath))
+                return r2rPath;
+        }
+
         string configDirectory = Path.GetDirectoryName(configPath);
         return Path.Combine(configDirectory, modConfig.ModDll);
     }
@@ -286,7 +292,7 @@ public class ModConfig : ObservableObject, IConfig<ModConfig>, IModConfig
     public static List<PathTuple<ModConfig>> GetAllMods(string modDirectory = null, CancellationToken token = default)
     {
         if (modDirectory == null)
-            modDirectory = IConfig<LoaderConfig>.FromPathOrDefault(Paths.LoaderConfigPath).GetModConfigDirectory();
+            modDirectory = IConfig<LoaderConfig>.FromPathOrDefault(Paths.LoaderConfigPath, token).GetModConfigDirectory();
 
         var modConfigs =
             ConfigReader<ModConfig>.ReadConfigurations(modDirectory, ConfigFileName, token, int.MaxValue, 2, false);
