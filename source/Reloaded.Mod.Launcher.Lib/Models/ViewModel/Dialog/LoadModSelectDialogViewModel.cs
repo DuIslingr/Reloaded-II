@@ -28,13 +28,16 @@ public class LoadModSelectDialogViewModel
     /// </summary>
     public void LoadMod()
     {
-        try
+        var client = ReloadedAppViewModel.Client;
+        var modId = SelectedMod?.Config.ModId;
+        if (client == null || modId == null)
+            return;
+
+        // The request runs in the background; report its failure rather than dropping it with the task.
+        _ = Task.Run(async () =>
         {
-            Task.Run(() => ReloadedAppViewModel.Client?.LoadModAsync(SelectedMod!.Config.ModId));
-        }
-        catch (Exception)
-        {
-             /* Ignored */
-        }
+            try { await client.LoadModAsync(modId); }
+            catch (Exception ex) { ActionWrappers.ExecuteWithApplicationDispatcherAsync(() => Errors.HandleException(ex)); }
+        });
     }
 }

@@ -25,7 +25,7 @@ public static class ModValidationHelper
         if (mod.Config.SupportedAppId.Length > 0)
         {
             var match = applicationConfigService.Items.FirstOrDefault(
-                app => mod.Config.SupportedAppId.Contains(app.Config.AppId));
+                app => mod.Config.SupportedAppId.Contains(app.Config.AppId, StringComparer.OrdinalIgnoreCase));
 
             if (match == null)
             {

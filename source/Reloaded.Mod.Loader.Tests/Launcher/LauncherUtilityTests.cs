@@ -102,4 +102,13 @@ public class LauncherUtilityTests
         }
         finally { Directory.Delete(root, true); }
     }
+
+    [Fact]
+    public void EditingDependenciesKeepsOnesThatAreNotInstalled()
+    {
+        var original = new[] { "missing.mod", "installed.off", "Installed.On" };
+        var listed = new[] { ("installed.off", false), ("installed.on", true), ("newly.added", true), ("unrelated", false) };
+        Assert.Equal(new[] { "missing.mod", "Installed.On", "newly.added" },
+            Reloaded.Mod.Launcher.Lib.Models.ViewModel.Dialog.EditModDialogViewModel.MergeDependencies(original, listed));
+    }
 }

@@ -129,9 +129,11 @@ public class EditAppViewModel : ObservableObject
                 .Equals(Path.GetFileName(newFilePath), StringComparison.OrdinalIgnoreCase))
             Actions.DisplayMessagebox(Resources.AddAppWarningTitle.Get(), Resources.AddAppWarning.Get());
 
-        // Update the AppLocation to the new executable path
+        // Update the AppLocation to the new executable path.
+        // The working directory is derived from the old location, so compute it before replacing that.
+        var newWorkingDirectory = CalculateNewRelativeDirectory(newFilePath);
         Application.Config.AppLocation = newFilePath;
-        Application.Config.WorkingDirectory = CalculateNewRelativeDirectory(newFilePath);
+        Application.Config.WorkingDirectory = newWorkingDirectory;
 
         // Handle MS store DRM and update.
         AddApplicationCommand.HandleAddedMsStoreBinary(isMsStore, Application.Path, Application.Config);

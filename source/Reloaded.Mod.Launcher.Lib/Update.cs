@@ -319,7 +319,7 @@ public static class Update
         if (!HasInternetConnection)
             return;
 
-        if (resolveResult.FoundDependencies.Count <= 0)
+        if (resolveResult.FoundDependencies.Count <= 0 || token.IsCancellationRequested)
             return;
 
         var viewModel  = new DownloadPackageViewModel(resolveResult.FoundDependencies, IoC.Get<LoaderConfig>());
@@ -328,6 +328,8 @@ public static class Update
 #pragma warning disable CS4014
         viewModel.StartDownloadAsync(); // Fire and forget.
 #pragma warning restore CS4014
+        // The download uses its own token (set when it starts); cancel it when the caller cancels.
+        using var cancelDownload = token.Register(() => viewModel.DownloadToken.Cancel());
         Actions.SynchronizationContext.Send(state =>
         {
             Actions.ShowFetchPackageDialog.Invoke(viewModel);

@@ -146,7 +146,11 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
 
             // Ideally we would use ModifyObservableCollection but this is not possible when the results are sorted; as our view wouldn't reorder them.
             if (!localTokenSource.IsCancellationRequested)
+            {
                 SearchResult = new BatchObservableCollection<IDownloadablePackage>(searchTuples);
+                // The collection handler is attached to the previous collection; update paging for the new one here.
+                CanGoToNextPage = SearchResult.Count >= _paginationHelper.ItemsPerPage;
+            }
         }
         catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }
     }
@@ -293,7 +297,7 @@ public class DownloadPackageCommand : WithCanExecuteChanged, ICommand
     }
 
     /// <inheritdoc />
-    public void Execute(object? parameter)
+    public async void Execute(object? parameter)
     {
         _viewModel.DownloadPackageStatus = DownloadPackageStatus.Downloading;
         try
@@ -303,7 +307,10 @@ public class DownloadPackageCommand : WithCanExecuteChanged, ICommand
             _canExecute = false;
             RaiseCanExecute(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
             
-            ActionWrappers.ExecuteWithApplicationDispatcher(async () =>
+            // Wait for the whole download (including missing dependencies) before looking for new mods.
+            // Passing the async lambda as an Action made it async void: the code below ran before it finished,
+            // and its errors were raised on the dispatcher.
+            await await ActionWrappers.ExecuteWithApplicationDispatcherAsync(async () =>
             {
                 var viewModel = new DownloadPackageViewModel(_package!, IoC.Get<LoaderConfig>());
                 var dl = viewModel.StartDownloadAsync(); // Fire and forget.
@@ -327,11 +334,15 @@ public class DownloadPackageCommand : WithCanExecuteChanged, ICommand
                 }
             }
 
-            _canExecute = true;
-            RaiseCanExecute(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
+        catch (Exception ex)
+        {
+            Errors.HandleException(ex);
         }
         finally
         {
+            _canExecute = true;
+            RaiseCanExecute(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
             _viewModel.DownloadPackageStatus = DownloadPackageStatus.Default;
         }
     }

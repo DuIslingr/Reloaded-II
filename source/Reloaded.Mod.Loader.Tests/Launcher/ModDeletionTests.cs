@@ -89,6 +89,19 @@ public class ModDeletionTests : IDisposable
     }
 
     [Fact]
+    public async Task NestedModRemovedBeforeParentFailureIsReportedAsRemoved()
+    {
+        var parent = Mod("parent"); var child = Mod("child", Path.Combine("parent", "nested"));
+        var plan = ModDeletion.Prepare(new[] { parent }, new[] { parent, child }, Array.Empty<PathTuple<ApplicationConfig>>(), Mods);
+        var result = await ModDeletion.RemoveAsync(plan, permanently: true, remove: (directory, _) =>
+        {
+            Directory.Delete(Path.Combine(directory, "nested"), true);
+            throw new IOException("Owned locked fixture");
+        });
+        Assert.Single(result.Errors); Assert.Equal(new[] { "child" }, result.RemovedIds);
+    }
+
+    [Fact]
     public async Task PermanentRemovalRequiresExplicitFlag()
     {
         var mod = Mod("permanent"); var plan = ModDeletion.Prepare(new[] { mod }, new[] { mod }, Array.Empty<PathTuple<ApplicationConfig>>(), Mods);
