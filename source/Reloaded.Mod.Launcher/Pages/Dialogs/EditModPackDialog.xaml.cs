@@ -33,7 +33,7 @@ public partial class EditModPackDialog : ReloadedWindow
         PageHost.CurrentPage = new EditModPackDetailsPage(vm);
     }
 
-    private void RemoveMod(object sender, MouseButtonEventArgs e)
+    private void RemoveMod(object sender, RoutedEventArgs e)
     {
         if (ViewModel.SelectedItem != null)
         {
@@ -42,7 +42,7 @@ public partial class EditModPackDialog : ReloadedWindow
         }
     }
 
-    private async void AddMod(object sender, MouseButtonEventArgs e)
+    private async void AddMod(object sender, RoutedEventArgs e)
     {
         var dialogVm = new SelectPackModDialogViewModel(ViewModel.GetEligibleModsForSelection());
         var dialog = new SelectPackModDialog(dialogVm);

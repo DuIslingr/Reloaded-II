@@ -32,5 +32,5 @@ public partial class EditModDialog : ReloadedWindow
         RealViewModel.Page += 1;
     }
 
-    private void Save_Click(object sender, System.Windows.Input.MouseButtonEventArgs e) => Close();
+    private void Save_Click(object sender, RoutedEventArgs e) => Close();
 }

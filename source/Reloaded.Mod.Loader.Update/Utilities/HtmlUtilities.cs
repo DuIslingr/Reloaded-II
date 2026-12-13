@@ -89,6 +89,14 @@ public static class HtmlUtilities
                 {
                     outText.Write(HtmlEntity.DeEntitize(html));
                 }
+                else if (html.Length > 0 && outText is StringWriter writer && node.NextSibling is { } next &&
+                         next.Name is not ("p" or "br"))
+                {
+                    // Whitespace between inline elements ('<b>a</b> <i>b</i>') separates words; keep one space.
+                    var written = writer.GetStringBuilder();
+                    if (written.Length > 0 && !char.IsWhiteSpace(written[^1]))
+                        outText.Write(' ');
+                }
                 break;
 
             case HtmlNodeType.Element:

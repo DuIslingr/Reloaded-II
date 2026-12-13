@@ -13,12 +13,9 @@ public partial class AddAppHashMismatchDialog : ReloadedWindow
         ViewModel = viewModel;
     }
 
-    private void OK_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void OK_Click(object sender, RoutedEventArgs e)
     {
-        if (e.LeftButton == MouseButtonState.Pressed)
-        {
-            DialogResult = true;
-            this.Close();
-        }
+        DialogResult = true;
+        this.Close();
     }
 }

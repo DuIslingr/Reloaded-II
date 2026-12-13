@@ -87,13 +87,13 @@
                     <Button Style="{DynamicResource DefaultButton}"  
                             Margin="{DynamicResource CommonItemCombinedMargin}"
                             Content="{DynamicResource LoaderSettingsConfigLog}"
-                            PreviewMouseDown="LogFiles_PreviewMouseDown"/>
+                            Click="LogFiles_Click"/>
 
                     <!-- Open Config File -->
                     <Button Style="{DynamicResource DefaultButton}"  
                             Margin="{DynamicResource CommonItemCombinedMargin}"
                             Content="{DynamicResource LoaderSettingsConfigFile}"
-                            PreviewMouseDown="ConfigFile_PreviewMouseDown"/>
+                            Click="ConfigFile_Click"/>
                 </StackPanel>
 
                 <!-- Bottom Row: Statistics and Warning -->

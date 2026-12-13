@@ -121,6 +121,10 @@ public class PublishModDialogViewModel : ObservableObject
     /// <returns>True if a build has started and the operation completed, else false.</returns>
     public async Task<bool> BuildAsync(CancellationToken cancellationToken = default)
     {
+        // A build that was cancelled before it started must not save or publish anything.
+        if (cancellationToken.IsCancellationRequested)
+            return false;
+
         // Save all changes before building to ensure config is current
         await SaveAsync();
 
@@ -155,7 +159,7 @@ public class PublishModDialogViewModel : ObservableObject
                     ChangelogPath = ChangelogPath,
                     ReadmePath = ReadmePath
                 });
-            });
+            }, cancellationToken);
 
             ProcessExtensions.OpenFileWithExplorer(OutputFolder);
         }

@@ -23,7 +23,7 @@
                     <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" Orientation="Horizontal" PreviewMouseDown="Documents_PreviewMouseDown">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Focusable="True" PreviewMouseDown="Documents_PreviewMouseDown" KeyDown="Documents_KeyDown">
                     <Image Height="48" 
                                Source="{DynamicResource IconGitHub}"
                                Style="{DynamicResource HighQualityImage}"
@@ -36,7 +36,7 @@
                                    VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" PreviewMouseDown="UserGuide_PreviewMouseDown">
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Focusable="True" PreviewMouseDown="UserGuide_PreviewMouseDown" KeyDown="UserGuide_KeyDown">
                     <Image Height="48" 
                                Source="{DynamicResource IconInfo}"
                                Style="{DynamicResource HighQualityImage}"

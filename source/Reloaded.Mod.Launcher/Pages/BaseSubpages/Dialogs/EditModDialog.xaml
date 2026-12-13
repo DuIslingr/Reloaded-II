@@ -64,7 +64,7 @@
                     <Button Content="{DynamicResource EditModSave}"
                             Margin="{DynamicResource CommonItemVerticalMarginSmall}"
                             Style="{DynamicResource DefaultButton}"
-                            PreviewMouseDown="Save_Click"
+                            Click="Save_Click"
                             Visibility="{Binding IsOnLastPage, Converter={x:Static converters:BooleanToVisibilityConverter.InstanceCollapsed}}">
                     </Button>
 
