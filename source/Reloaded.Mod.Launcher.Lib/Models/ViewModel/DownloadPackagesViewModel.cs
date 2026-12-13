@@ -149,7 +149,7 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
             {
                 SearchResult = new BatchObservableCollection<IDownloadablePackage>(searchTuples);
                 // The collection handler is attached to the previous collection; update paging for the new one here.
-                CanGoToNextPage = SearchResult.Count >= _paginationHelper.ItemsPerPage;
+                CanGoToNextPage = HasNextPage();
             }
         }
         catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }
@@ -244,8 +244,12 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
 
     private void SetCanGoToNextPageOnSearchResultsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        CanGoToNextPage = SearchResult.Count >= _paginationHelper.ItemsPerPage;
+        CanGoToNextPage = HasNextPage();
     }
+
+    // Providers don't say whether more pages exist, and some (e.g. GameBanana) leave out results that can't be
+    // installed, so a short page can be followed by more. Only an empty page is taken as the end.
+    private bool HasNextPage() => SearchResult.Count > 0;
 
     private async void RefreshOnSourceChange() => await GetSearchResults();
 
