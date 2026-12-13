@@ -197,7 +197,7 @@ public static class EntryPoint
                 {
                     HandleInitializationError(ex);
                 }
-            }, _loader.Logger);
+            }, _loader.Logger, HandleInitializationError);
         }
     }
         

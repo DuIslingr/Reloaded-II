@@ -17,14 +17,20 @@ public unsafe class DelayInjector
     private List<IReverseWrapper<Macros.AsmAction>> _wrappers = new();
 
     private Action _method;
+    private Action<Exception> _onError;
     private int _triggered;
     private int* _asmEntryDllOrdinal;
     private int* _asmEntryFunctionOrdinal;
     private Logger _logger;
 
-    public DelayInjector(IReloadedHooks hooks, Action action, Logger logger)
+    /// <param name="hooks">The hooking library to use.</param>
+    /// <param name="action">The function to run once, from the first hooked call.</param>
+    /// <param name="logger">The loader's logger.</param>
+    /// <param name="onError">Called if running <paramref name="action"/> fails; it can't throw to the hooked native code.</param>
+    public DelayInjector(IReloadedHooks hooks, Action action, Logger logger, Action<Exception> onError = null)
     {
         _logger = logger;
+        _onError = onError;
 
         // Allocate space for code to identify entry point from hooks.
         // DO NOT CHANGE, UNLESS ALSO CHANGING ASSEMBLY BELOW
@@ -153,9 +159,9 @@ public unsafe class DelayInjector
         // This is called from native code; an exception escaping here would crash the game.
         try
         {
+            _logger.LogWriteLineAsync($"Delay Injection via Entry Point: {GetEntryPointName()}", _logger.ColorInformation);
+
             // Dispose first to prevent potential recursion.
-            var entryDll = _dlls[*_asmEntryDllOrdinal];
-            _logger.LogWriteLineAsync($"Delay Injection via Entry Point: {entryDll.Name}, {entryDll.Functions[*_asmEntryFunctionOrdinal]}", _logger.ColorInformation);
             lock (_hooks)
                 Dispose();
 
@@ -164,7 +170,26 @@ public unsafe class DelayInjector
         catch (Exception ex)
         {
             _logger.LogWriteLineAsync($"Delayed load failed: {ex.Message}\n{ex.StackTrace}", _logger.ColorError);
+
+            // The load won't be tried again, so report it as failed initialization.
+            try { _onError?.Invoke(ex); }
+            catch (Exception) { /* Already logged above. */ }
         }
+    }
+
+    /// <summary>
+    /// Gets the name of the hooked function that triggered the load, for the log.
+    /// </summary>
+    private string GetEntryPointName()
+    {
+        // Every stub writes both ordinals, so with several threads in stubs the pair can mix two hooks.
+        var dllOrdinal = *_asmEntryDllOrdinal;
+        var functionOrdinal = *_asmEntryFunctionOrdinal;
+        if ((uint)dllOrdinal >= (uint)_dlls.Count)
+            return "unknown";
+
+        var dll = _dlls[dllOrdinal];
+        return (uint)functionOrdinal < (uint)dll.Functions.Length ? $"{dll.Name}, {dll.Functions[functionOrdinal]}" : dll.Name;
     }
 
     /// <summary>
