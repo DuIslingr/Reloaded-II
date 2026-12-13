@@ -111,6 +111,17 @@ public class UpdateSearchReviewFixTests
     }
 
     [Fact]
+    public void NuGetPackageListPath_KeepsFolderNameShortForLongUrls()
+    {
+        var longUrl = "https://example.com/" + new string('a', 300) + "/index.json";
+        var otherUrl = "https://example.com/" + new string('a', 300) + "/other.json";
+        var folder = IndexRoutes.Build.GetNuGetPackageListPath(longUrl).Split('/')[2];
+
+        Assert.True(folder.Length <= 255);
+        Assert.NotEqual(IndexRoutes.Build.GetNuGetPackageListPath(longUrl), IndexRoutes.Build.GetNuGetPackageListPath(otherUrl));
+    }
+
+    [Fact]
     public void UpdateIndexSources_KeepUrlsThatDifferOnlyInPathCase()
     {
         var index = new UpdateIndex();

@@ -47,14 +47,18 @@ public static class Routes
         /// Link to expected path for a NuGet repository.
         /// </summary>
         /// <remarks>
-        ///     The folder name keeps only URI-safe characters of the URL for readability and appends a hash
-        ///     of the full URL, so that different URLs never share a folder and the path is a valid URI path.
+        ///     The folder name keeps only URI-safe characters of the URL for readability (at most
+        ///     <see cref="MaxReadableFolderNameLength"/> of them) and appends a hash of the full URL, so that different
+        ///     URLs never share a folder, the path is a valid URI path and the name stays within file name limits.
         /// </remarks>
         public static string GetNuGetPackageListPath(string url) => $"Search/NuGet/{GetNuGetFolderName(url)}/Index{FileExtension}{CompressionExtension}";
 
+        // Leaves room for the hash suffix within the usual 255-character limit for a file name.
+        private const int MaxReadableFolderNameLength = 128;
+
         private static string GetNuGetFolderName(string url)
         {
-            var readable = new string(url.Where(x => x is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '.' or '-' or '_').ToArray());
+            var readable = new string(url.Where(x => x is (>= 'a' and <= 'z') or (>= 'A' and <= 'Z') or (>= '0' and <= '9') or '.' or '-' or '_').Take(MaxReadableFolderNameLength).ToArray());
             var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(url)), 0, 8);
             return $"{readable}-{hash}";
         }
