@@ -35,7 +35,7 @@ public class EditMainPackDetailsPageViewModel : ObservableObject
     {
         var result = FileSelectors.SelectImageFile();
         if (!string.IsNullOrEmpty(result))
-            Pack.Images.Add(new ObservablePackImage(new FileStream(result, FileMode.Open), "Default Caption"));
+            Pack.Images.Add(new ObservablePackImage(new MemoryStream(File.ReadAllBytes(result)), "Default Caption"));
     }
 
     /// <summary>
