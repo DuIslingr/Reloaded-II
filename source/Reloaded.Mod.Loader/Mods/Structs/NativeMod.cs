@@ -42,12 +42,22 @@ public class NativeMod : IModV1
         _loaderApiTable = loaderApiTable;
 
         // Set new DLL Directory, load library and restore.
-        // This could probably be better optimised but isn't a hot path, would rather save on memory, so it's no big deal.
-        var builder = new StringBuilder(4096); // ought to be enough characters given most programs break at 260 anyway.
-        GetDllDirectoryW(builder.Length, builder);
-        SetDllDirectoryW(Path.GetDirectoryName(path));
-        _moduleHandle = LoadLibraryW(path);
-        SetDllDirectoryW(builder.ToString());
+        var previousDllDirectory = GetDllDirectory();
+        int loadError;
+        try
+        {
+            SetDllDirectoryW(Path.GetDirectoryName(path));
+            _moduleHandle = LoadLibraryW(path);
+            loadError = Marshal.GetLastWin32Error();
+        }
+        finally
+        {
+            // null restores the default search order when the game hadn't set a directory.
+            SetDllDirectoryW(previousDllDirectory);
+        }
+
+        if (_moduleHandle == nint.Zero)
+            throw new System.ComponentModel.Win32Exception(loadError, $"Failed to load native mod DLL '{path}': {new System.ComponentModel.Win32Exception(loadError).Message}");
 
         _start = GetDelegateForNativeFunction<ReloadedStart>(_moduleHandle, nameof(ReloadedStart));
         _startEx = GetDelegateForNativeFunction<ReloadedStartEx>(_moduleHandle, nameof(ReloadedStartEx));
@@ -93,7 +103,30 @@ public class NativeMod : IModV1
 
     public void Suspend() => _reloadedSuspend?.Invoke();
     public void Resume() => _reloadedResume?.Invoke();
-    public void Unload() => _reloadedUnload?.Invoke();
+    public void Unload()
+    {
+        if (_reloadedUnload == null)
+            return;
+
+        _reloadedUnload.Invoke();
+
+        // The mod has unloaded itself, so release our reference to the DLL; a later load then gets
+        // a fresh copy instead of reusing the old one. Its exports are gone afterwards.
+        _start = null;
+        _startEx = null;
+        _reloadedSuspend = null;
+        _reloadedResume = null;
+        _reloadedUnload = null;
+        _reloadedCanSuspend = null;
+        _reloadedCanUnload = null;
+        _initializeAsi = null;
+        _init = null;
+
+        var handle = _moduleHandle;
+        _moduleHandle = nint.Zero;
+        if (handle != nint.Zero)
+            FreeLibrary(handle);
+    }
     public bool CanUnload() => _reloadedCanUnload?.Invoke() ?? false;
     public bool CanSuspend() => _reloadedCanSuspend?.Invoke() ?? false;
 
@@ -132,6 +165,27 @@ public class NativeMod : IModV1
     }
 
     // Utility Functions.
+
+    /// <summary>
+    /// Returns the directory set with SetDllDirectory, or null if none is set.
+    /// </summary>
+    private static string GetDllDirectory()
+    {
+        var builder = new StringBuilder(260);
+        while (true)
+        {
+            // Returns the length without the terminator, or the required size with it if the buffer is too small.
+            var length = GetDllDirectoryW(builder.Capacity, builder);
+            if (length == 0)
+                return null;
+
+            if (length < builder.Capacity)
+                return builder.ToString();
+
+            builder.EnsureCapacity(length);
+        }
+    }
+
     private TDelegate GetDelegateForNativeFunction<TDelegate>(nint moduleHandle, string functionName) where TDelegate : Delegate
     {
         var address = GetProcAddress(moduleHandle, functionName);
@@ -163,7 +217,10 @@ public class NativeMod : IModV1
     private delegate void ReloadedSuspend();
     private delegate void ReloadedResume();
     private delegate void ReloadedUnload();
+    // The exports are declared `bool fn()` (one byte, see docs/NativeMods.md); only the low byte is defined.
+    [return: MarshalAs(UnmanagedType.U1)]
     private delegate bool ReloadedCanUnload();
+    [return: MarshalAs(UnmanagedType.U1)]
     private delegate bool ReloadedCanSuspend();
 
     /// <summary>
@@ -217,5 +274,9 @@ public class NativeMod : IModV1
     
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     public static extern bool SetDllDirectoryW(string lpPathName);
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool FreeLibrary(nint hModule);
     #endregion
 }
