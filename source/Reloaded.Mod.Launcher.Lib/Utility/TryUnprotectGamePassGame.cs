@@ -16,7 +16,11 @@ public static class TryUnprotectGamePassGame
 {
     /// <summary/>
     /// <param name="exePath">Path to the main game binary.</param>
-    /// <returns>True if this was auto-unprotected.</returns>
+    /// <returns>
+    ///     True if this is a Store (GamePass) game whose binary couldn't be read, so unprotecting it was attempted.
+    ///     The attempt can fail; callers find that out when they read the binary (e.g. to deploy ASI Loader), and
+    ///     the launcher retries for Store games on its next start.
+    /// </returns>
     public static bool TryIt(string exePath)
     {
         // Note: We assume this may be a GamePass game if we can't read the binary.
@@ -57,8 +61,9 @@ public static class TryUnprotectGamePassGame
         while (Process.GetProcessesByName(processName).Length > 0)
             Thread.Sleep(1);
 
-        // The helper can stop without having replaced the file; only report success if it is readable now.
-        return CanRead(exePath);
+        // This reports detection, not success: the helper can stop without having replaced the file, but the game
+        // must still be recorded as a Store game so the unprotection is retried and ASI Loader is used for it.
+        return true;
     }
 
     [SuppressMessage("ReSharper", "SuspiciousTypeConversion.Global")]
