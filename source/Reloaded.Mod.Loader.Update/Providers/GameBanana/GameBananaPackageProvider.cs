@@ -177,7 +177,18 @@ public class GameBananaPackageProvider : IDownloadablePackageProvider
 
     private async Task<int> TryAddResultFromReleaseMetadataFile(ConcurrentBag<IDownloadablePackage> results, GameBananaModFile file, GameBananaMod item, CancellationToken token)
     {
-        var metadata = await Caches.GameBananaFiles.GetOrDownloadFileFromUrlBrotli(new Uri(file.DownloadUrl!), file.Id, Caches.ReleaseMetadataExpiration, true, token);
+        // The metadata file is optional; if it can't be downloaded, fall back to the raw files
+        // instead of failing the whole search.
+        byte[] metadata;
+        try
+        {
+            metadata = await Caches.GameBananaFiles.GetOrDownloadFileFromUrlBrotli(new Uri(file.DownloadUrl!), file.Id, Caches.ReleaseMetadataExpiration, true, token);
+        }
+        catch (Exception) when (!token.IsCancellationRequested)
+        {
+            return 0;
+        }
+
         try
         {
             // Get metadata & filter potentially invalid file.
