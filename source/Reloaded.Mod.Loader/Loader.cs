@@ -6,6 +6,11 @@ namespace Reloaded.Mod.Loader;
 public class Loader : IDisposable
 {
     private List<PathTuple<ModConfig>> _initializationMods;
+
+    // Serializes loading, unloading, suspending and resuming mods. These come from the loader server,
+    // the native loader API and mods on their own threads; unserialized, two LoadMod calls could both
+    // pass the "already loaded" check and start the same mod twice.
+    private readonly object _modOperationLock = new();
     public bool IsLoaded { get; private set; }
     public IApplicationConfig Application { get; private set; }
     public Logger Logger { get; }
@@ -59,35 +64,47 @@ public class Loader : IDisposable
 
     public void LoadMod(string modId)
     {
-        Wrappers.ThrowIfENotEqual(IsLoaded, true, Errors.ModLoaderNotInitialized);
+        lock (_modOperationLock)
+        {
+            Wrappers.ThrowIfENotEqual(IsLoaded, true, Errors.ModLoaderNotInitialized);
 
-        // Check for duplicate.
-        if (Manager.IsModLoaded(modId))
-            throw new ReloadedException(Errors.ModAlreadyLoaded(modId));
+            // Check for duplicate.
+            if (Manager.IsModLoaded(modId))
+                throw new ReloadedException(Errors.ModAlreadyLoaded(modId));
 
-        // Note: Code below already ensures no duplicates but it would be nice to
-        // throw for the end users of the loader servers so they can see the error.
-        var mod      = FindMod(modId, out var allMods);
-        var modArray = new[] {(ModConfig) mod.Config};
-        LoadModsWithDependencies(modArray, allMods);
+            // Note: Code below already ensures no duplicates but it would be nice to
+            // throw for the end users of the loader servers so they can see the error.
+            var mod      = FindMod(modId, out var allMods);
+            var modArray = new[] {(ModConfig) mod.Config};
+            LoadModsWithDependencies(modArray, allMods);
+        }
     }
 
     public void UnloadMod(string modId)
     {
-        Wrappers.ThrowIfENotEqual(IsLoaded, true, Errors.ModLoaderNotInitialized);
-        Manager.UnloadMod(modId);
+        lock (_modOperationLock)
+        {
+            Wrappers.ThrowIfENotEqual(IsLoaded, true, Errors.ModLoaderNotInitialized);
+            Manager.UnloadMod(modId);
+        }
     }
 
     public void SuspendMod(string modId)
     {
-        Wrappers.ThrowIfENotEqual(IsLoaded, true, Errors.ModLoaderNotInitialized);
-        Manager.SuspendMod(modId);
+        lock (_modOperationLock)
+        {
+            Wrappers.ThrowIfENotEqual(IsLoaded, true, Errors.ModLoaderNotInitialized);
+            Manager.SuspendMod(modId);
+        }
     }
 
     public void ResumeMod(string modId)
     {
-        Wrappers.ThrowIfENotEqual(IsLoaded, true, Errors.ModLoaderNotInitialized);
-        Manager.ResumeMod(modId);
+        lock (_modOperationLock)
+        {
+            Wrappers.ThrowIfENotEqual(IsLoaded, true, Errors.ModLoaderNotInitialized);
+            Manager.ResumeMod(modId);
+        }
     }
 
     public ModInfo[] GetLoadedModInfo()
@@ -110,23 +127,26 @@ public class Loader : IDisposable
     /// </summary>
     public void LoadForAppConfig(IApplicationConfig applicationConfig)
     {
-        Wrappers.ThrowIfENotEqual(IsLoaded, false, Errors.ModLoaderAlreadyInitialized);
-        Application   = applicationConfig;
+        lock (_modOperationLock)
+        {
+            Wrappers.ThrowIfENotEqual(IsLoaded, false, Errors.ModLoaderAlreadyInitialized);
+            Application   = applicationConfig;
 
-        try
-        {
-            // Share the hook-discovery snapshot for the rest of this initialization.
-            var allMods = GetModsForOperation();
-            var allModsForApplication = ApplicationConfig.GetAllMods(Application, allMods);
-            var modsToLoad = allModsForApplication.Where(x => x.Enabled).Select(x => x.Generic.Config);
-            LoadModsWithDependencies(modsToLoad, allMods);
-            Manager.LoaderApi.OnModLoaderInitialized();
-            IsLoaded = true;
-        }
-        finally
-        {
-            // Runtime LoadMod operations must see newly installed/edited mods, including after failure.
-            _initializationMods = null;
+            try
+            {
+                // Share the hook-discovery snapshot for the rest of this initialization.
+                var allMods = GetModsForOperation();
+                var allModsForApplication = ApplicationConfig.GetAllMods(Application, allMods);
+                var modsToLoad = allModsForApplication.Where(x => x.Enabled).Select(x => x.Generic.Config);
+                LoadModsWithDependencies(modsToLoad, allMods);
+                Manager.LoaderApi.OnModLoaderInitialized();
+                IsLoaded = true;
+            }
+            finally
+            {
+                // Runtime LoadMod operations must see newly installed/edited mods, including after failure.
+                _initializationMods = null;
+            }
         }
     }
 

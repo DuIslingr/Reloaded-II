@@ -127,12 +127,13 @@ public class LoaderAPI : IModLoader
         var tType = typeof(T);
         foreach (var key in _controllerModMapping.Keys)
         {
-            if (key.IsAssignableFrom(tType))
-            {
-                var mapping = _controllerModMapping[key];
-                T tGeneric = (T) mapping.Generic;
+            if (!key.IsAssignableFrom(tType))
+                continue;
+
+            // The controller may be removed (mod unloaded) between listing the keys and reading it,
+            // and a controller registered under a base interface need not be a T.
+            if (_controllerModMapping.TryGetValue(key, out var mapping) && mapping.Generic is T tGeneric)
                 return new WeakReference<T>(tGeneric);
-            }
         }
 
         _loader.Logger.LogWriteLine($"[LoaderAPI] Warning: GetController<{typeof(T).Name}> returned null.", _loader.Logger.ColorWarning);

@@ -14,9 +14,11 @@ public class PluginManager : IDisposable
     private static readonly Type[] DefaultExportedTypes = new Type[0];
     private static readonly Type[] SharedTypes = { typeof(IModLoader), typeof(IMod) };
 
-    private readonly Dictionary<string, ModInstance> _modifications = new();
-    private readonly Dictionary<string, Type[]> _modIdToExports = new();  
-    private readonly Dictionary<string, string> _modIdToFolder  = new(); // Maps Mod ID to folder containing mod.
+    // Concurrent, because mods and the loader server read these from other threads while mods load or unload.
+    // Changes are serialized by the loader (see Loader's mod operation lock).
+    private readonly ConcurrentDictionary<string, ModInstance> _modifications = new();
+    private readonly ConcurrentDictionary<string, Type[]> _modIdToExports = new();  
+    private readonly ConcurrentDictionary<string, string> _modIdToFolder  = new(); // Maps Mod ID to folder containing mod.
 
     private LoadContext _sharedContext;
     private readonly Loader _loader;
@@ -50,7 +52,7 @@ public class PluginManager : IDisposable
     /// <summary>
     /// Retrieves a list of all loaded modifications.
     /// </summary>
-    public IReadOnlyCollection<ModInstance> GetModifications() => (IReadOnlyCollection<ModInstance>) _modifications.Values;
+    public IReadOnlyCollection<ModInstance> GetModifications() => _modifications.Values.ToArray();
 
     /// <summary>
     /// Retrieves the directory of a mod with a specific Mod ID.
@@ -170,12 +172,13 @@ public class PluginManager : IDisposable
     [SkipLocalsInit]
     public ModInfo[] GetLoadedModInfo()
     {
-        var modCount = _modifications.Count;
-        var allModInfo = GC.AllocateUninitializedArray<ModInfo>(modCount);
+        // Snapshot first: the count can change while enumerating.
+        var mods = _modifications.Values.ToArray();
+        var allModInfo = GC.AllocateUninitializedArray<ModInfo>(mods.Length);
 
         int currentIndex = 0;
-        foreach (var entry in _modifications)
-            allModInfo[currentIndex++] = new ModInfo(entry.Value.State, entry.Value.ModConfig, entry.Value.CanSuspend, entry.Value.CanUnload);
+        foreach (var mod in mods)
+            allModInfo[currentIndex++] = new ModInfo(mod.State, mod.ModConfig, mod.CanSuspend, mod.CanUnload);
 
         return allModInfo;
     }
