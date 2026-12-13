@@ -23,34 +23,8 @@ public class AggregateDependencyResolver : IDependencyResolver
 
         await Task.WhenAll(tasks);
 
-        // Merge results.
-        var result = new ModDependencyResolveResult();
-        var packageToVersionMap = new Dictionary<string, IDownloadablePackage>();
-        
-        foreach (var task in tasks)
-        {
-            // Merge found dependencies
-            foreach (var dependency in task.Result.FoundDependencies)
-            {
-                if (dependency.Id == null)
-                    continue;
-
-                if (!packageToVersionMap.TryGetValue(dependency.Id, out var existing))
-                {
-                    packageToVersionMap[dependency.Id] = dependency;
-                    continue;
-                }
-
-                if (dependency.Version > existing.Version)
-                    packageToVersionMap[dependency.Id] = dependency;
-            }
-
-            // Merge not found dependencies.
-            foreach (var notFound in task.Result.NotFoundDependencies)
-                result.NotFoundDependencies.Add(notFound);
-        }
-
-        result.FoundDependencies.AddRange(packageToVersionMap.Values);
-        return result;
+        // Merge results, keeping the newest version of each package, the errors of every resolver,
+        // and only the IDs that no resolver found.
+        return ModDependencyResolveResult.Combine(tasks.Select(x => x.Result));
     }
 }

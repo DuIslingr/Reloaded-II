@@ -72,7 +72,28 @@ public class DependencyResolverMetadata<TConfig> : IConfig<DependencyResolverMet
     /// <summary>
     /// Maps a list of individual ids to configurations.
     /// </summary>
-    public Dictionary<string, DependencyResolverItem<TConfig>> IdToConfigMap { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, DependencyResolverItem<TConfig>> IdToConfigMap
+    {
+        get => _idToConfigMap;
+        // A deserializer sets a new dictionary with the default comparer; keep IDs case insensitive.
+        set
+        {
+            if (value != null && ReferenceEquals(value.Comparer, StringComparer.OrdinalIgnoreCase))
+            {
+                _idToConfigMap = value;
+                return;
+            }
+
+            _idToConfigMap = new(StringComparer.OrdinalIgnoreCase);
+            if (value == null)
+                return;
+
+            foreach (var item in value)
+                _idToConfigMap[item.Key] = item.Value;
+        }
+    }
+
+    private Dictionary<string, DependencyResolverItem<TConfig>> _idToConfigMap = new(StringComparer.OrdinalIgnoreCase);
 
     // Reflection-less JSON
     /// <inheritdoc />

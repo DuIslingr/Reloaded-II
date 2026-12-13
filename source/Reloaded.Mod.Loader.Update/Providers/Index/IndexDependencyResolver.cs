@@ -32,7 +32,8 @@ public class IndexDependencyResolver : IDependencyResolver
         var matchingPackages = new List<Package>();
         foreach (var package in _packages.Packages)
         {
-            if (package.Id == packageId)
+            // Mod IDs are case insensitive.
+            if (string.Equals(package.Id, packageId, StringComparison.OrdinalIgnoreCase))
                 matchingPackages.Add(package);
         }
 

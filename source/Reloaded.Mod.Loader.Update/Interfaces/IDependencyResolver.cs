@@ -42,7 +42,8 @@ public class ModDependencyResolveResult
     public static ModDependencyResolveResult Combine(IEnumerable<ModDependencyResolveResult> results)
     {
         var returnValue = new ModDependencyResolveResult();
-        var idToNewestVersion = new Dictionary<string, IDownloadablePackage>();
+        // Mod IDs are case insensitive.
+        var idToNewestVersion = new Dictionary<string, IDownloadablePackage>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var result in results)
         {
@@ -70,8 +71,7 @@ public class ModDependencyResolveResult
         }
 
         // Remove dependencies that were found from the notFound set.
-        foreach (var found in idToNewestVersion.Keys)
-            returnValue.NotFoundDependencies.Remove(found);
+        returnValue.NotFoundDependencies.RemoveWhere(idToNewestVersion.ContainsKey);
         
         returnValue.FoundDependencies.AddRange(idToNewestVersion.Values);
         return returnValue;

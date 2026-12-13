@@ -34,11 +34,14 @@ public class GitHubDependencyResolver : IDependencyResolver
         try
         {
             await ((IPackageResolver)resolver).InitializeAsync();
-            
-            result.FoundDependencies.Add(new UpdateDownloadablePackage(resolver)
+
+            // Only report the package once it's known to have a release to download.
+            var package = new UpdateDownloadablePackage(resolver)
             {
                 Id = packageId
-            });
+            };
+            await package.InitialiseTask;
+            result.FoundDependencies.Add(package);
         }
         catch (Exception ex)
         {

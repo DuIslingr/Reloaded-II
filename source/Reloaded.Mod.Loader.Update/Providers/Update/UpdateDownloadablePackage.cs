@@ -15,6 +15,12 @@ public class UpdateDownloadablePackage : IDownloadablePackage
 
     private Task _initialiseTask;
 
+    /// <summary>
+    /// Completes once the package's version (and size, if available) has been fetched; faults if that failed,
+    /// e.g. because the package has no versions.
+    /// </summary>
+    internal Task InitialiseTask => _initialiseTask;
+
     /// <summary/>
     public UpdateDownloadablePackage(IPackageResolver packageResolver)
     {
