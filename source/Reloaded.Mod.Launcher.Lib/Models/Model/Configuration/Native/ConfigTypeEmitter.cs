@@ -128,6 +128,10 @@ public static class ConfigTypeEmitter
 
     private static (Type propertyType, object? defaultValue) ResolveTypeAndDefault(Schema.Property property, Dictionary<string, Type> enums)
     {
+        // Inline enums use the property name as their type, and a property may be named "int", "string", etc.
+        if (property.Values.Count > 0)
+            return (enums[property.Type], GetEnumDefault(property, enums[property.Type]));
+
         switch (property.Type)
         {
             case Schema.Property.SupportedTypes.Bool:
@@ -232,14 +236,12 @@ public static class ConfigTypeEmitter
         }
 
         // The default value backs the Reset button of the configuration dialog.
-
-        // Enums are skipped
-        if (!propertyType.IsEnum)
-        {
-            var boxedDefault = defaultValue == null && propertyType == typeof(string) ? "" : defaultValue;
-            var defaultValueCtor = typeof(DefaultValueAttribute).GetConstructor(new[] { typeof(object) })!;
-            yield return new CustomAttributeBuilder(defaultValueCtor, new[] { boxedDefault! });
-        }
+        // Enum defaults are stored as their int value: the generated enum type can't be referenced from an
+        // attribute blob, and the dialog converts the value back to the enum when resetting.
+        var boxedDefault = propertyType.IsEnum ? (int)defaultValue!
+            : defaultValue == null && propertyType == typeof(string) ? "" : defaultValue;
+        var defaultValueCtor = typeof(DefaultValueAttribute).GetConstructor(new[] { typeof(object) })!;
+        yield return new CustomAttributeBuilder(defaultValueCtor, new[] { boxedDefault! });
 
         if (property.Slider != null)
         {

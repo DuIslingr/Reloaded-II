@@ -264,7 +264,7 @@ public static class ConfigIO
                             property.SetValue(instance, node.GetValue<bool>());
                             break;
                         case TypeCode.Int32:
-                            property.SetValue(instance, (int)node.GetValue<long>());
+                            property.SetValue(instance, checked((int)node.GetValue<long>()));
                             break;
                         case TypeCode.Single:
                             property.SetValue(instance, (float)node.GetValue<double>());
@@ -285,6 +285,10 @@ public static class ConfigIO
             catch (InvalidOperationException)
             {
                 // Value has an unexpected JSON type; keep the current value.
+            }
+            catch (OverflowException)
+            {
+                // Number is out of range for the property; keep the current value.
             }
         }
     }

@@ -131,7 +131,10 @@ public class NativeModConfigTests : IDisposable
         var enumType = enumProperty.PropertyType;
         Assert.True(enumType.IsEnum);
 
-        Assert.Null(enumProperty.GetCustomAttribute<DefaultValueAttribute>());
+        // The default is stored as the member's value; the Reset button turns it back into the enum.
+        var enumDefault = enumProperty.GetCustomAttribute<DefaultValueAttribute>()!.Value!;
+        Assert.Equal(1, enumDefault);
+        Assert.Equal("ILoveIt", Reloaded.Mod.Launcher.Controls.PropertyGridEx.ConvertDefault(enumDefault, enumType).ToString());
         var members = enumType.GetFields(BindingFlags.Public | BindingFlags.Static);
         Assert.Equal(2, members.Length);
         Assert.Equal("I Love It!!!", members[1].GetCustomAttribute<DisplayAttribute>()?.GetName());
@@ -441,6 +444,62 @@ public class NativeModConfigTests : IDisposable
 
         var error = Assert.Throws<InvalidOperationException>(() => CreateConfigurator().GetConfigurations());
         Assert.Contains("Nowhere", error.InnerException!.Message);
+    }
+
+    [Fact]
+    public void Inline_Enum_Named_Like_A_Primitive_Type_Is_An_Enum()
+    {
+        // Arrange
+        File.WriteAllText(Path.Combine(ModDirectory, Native.ModConfigSchema.SchemaFileName), """
+        {
+          "Configurations": [ {
+            "FileName": "Config.json",
+            "Properties": [ { "Name": "int", "Values": [ "Low", "High" ], "DefaultValue": "High" } ]
+          }]
+        }
+        """);
+
+        // Act
+        var configurable = Assert.Single(CreateConfigurator().GetConfigurations());
+
+        // Assert
+        var property = configurable.GetType().GetProperty("int")!;
+        Assert.True(property.PropertyType.IsEnum);
+        Assert.Equal("High", property.GetValue(configurable)!.ToString());
+    }
+
+    [Fact]
+    public void Integer_Out_Of_Range_In_File_Keeps_Current_Value()
+    {
+        // Arrange
+        File.WriteAllText(Path.Combine(ConfigDirectory, "Config.json"), """{ "IntegerSetting": 2147483648 }""");
+
+        // Act
+        var configurable = Assert.Single(CreateConfigurator().GetConfigurations());
+
+        // Assert
+        Assert.Equal(42, GetProperty<int>(configurable, "IntegerSetting"));
+    }
+
+    [Fact]
+    public void Configurations_Sharing_A_File_Name_Are_Rejected()
+    {
+        // Arrange
+        File.WriteAllText(Path.Combine(ModDirectory, Native.ModConfigSchema.SchemaFileName), """
+        {
+          "Configurations": [
+            { "FileName": "Config.json", "Properties": [ { "Name": "A", "Type": "bool" } ] },
+            { "FileName": "config.json", "Properties": [ { "Name": "B", "Type": "int" } ] }
+          ]
+        }
+        """);
+
+        // Act
+        var error = Assert.Throws<InvalidOperationException>(() => Native.ModConfigSchema.Load(ModDirectory));
+
+        // Assert
+        Assert.IsType<JsonException>(error.InnerException);
+        Assert.Contains("Config.json", error.InnerException!.Message, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]

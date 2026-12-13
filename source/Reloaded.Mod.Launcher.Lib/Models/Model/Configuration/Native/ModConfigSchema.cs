@@ -69,6 +69,11 @@ public class ModConfigSchema
             if (schema.Configurations.Count <= 0)
                 throw new JsonException($"Schema requires at least one entry in '{Schema.Keys.Configurations}'.");
 
+            // Each configuration's values live in its own file, which also identifies its generated type.
+            var duplicate = schema.Configurations.GroupBy(x => x.FileName, StringComparer.OrdinalIgnoreCase).FirstOrDefault(x => x.Count() > 1);
+            if (duplicate != null)
+                throw new JsonException($"More than one entry in '{Schema.Keys.Configurations}' uses the {Schema.Keys.FileName} '{duplicate.Key}'. Give each configuration its own file.");
+
             return schema;
         }
         catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
