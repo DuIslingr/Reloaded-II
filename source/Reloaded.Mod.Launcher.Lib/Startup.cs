@@ -105,7 +105,8 @@ public static class Startup
             arguments = $"{arguments} {application.Config.AppArguments}";
 
         _commandLineArguments.TryGetValue(Constants.ParameterWorkingDirectory, out var workingDirectory);
-        var inject = !application!.Config.DontInject | forceInject;
+        // A shortcut can outlive its application config; launch it with the default (inject) in that case.
+        var inject = (application?.Config.DontInject != true) | forceInject;
         
         // Show warning for Wine users.
         if (Shared.Environment.IsWine)
@@ -127,6 +128,8 @@ public static class Startup
         if (downloadUrl.StartsWith($"{Constants.ReloadedProtocol}:", StringComparison.InvariantCultureIgnoreCase))
             downloadUrl = downloadUrl.Substring(Constants.ReloadedProtocol.Length + 1);
 
+        // Record what is installed before the download so the new mods can be told apart afterwards.
+        var installedBefore = GetInstalledModIds();
         var package = new WebDownloadablePackage(new Uri(downloadUrl), true);
         var viewModel = new DownloadPackageViewModel(package, IoC.Get<LoaderConfig>());
         _ = viewModel.StartDownloadAsync();
@@ -135,7 +138,7 @@ public static class Startup
         Update.ResolveMissingPackages();
 
         // Ensure downloaded mod(s) all at least advertise 1 compatible App (if not universal)
-        AssertAllModsHaveAtLeastOneCompatibleApp();
+        AssertAllModsHaveAtLeastOneCompatibleApp(installedBefore);
 
         Actions.DisplayMessagebox(Resources.PackageDownloaderDownloadCompleteTitle.Get(), Resources.PackageDownloaderDownloadCompleteDescription.Get(), new Actions.DisplayMessageBoxParams()
         {
@@ -171,22 +174,21 @@ public static class Startup
         });
     }
 
-    private static void AssertAllModsHaveAtLeastOneCompatibleApp()
+    private static HashSet<string> GetInstalledModIds()
+    {
+        var modConfigDir = IoC.Get<LoaderConfig>().GetModConfigDirectory();
+        return ModConfig.GetAllMods(modConfigDir).Select(x => x.Config.ModId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    }
+
+    private static void AssertAllModsHaveAtLeastOneCompatibleApp(HashSet<string> installedBefore)
     {
         var loaderConfig = IoC.Get<LoaderConfig>();
         var modConfigDir = loaderConfig.GetModConfigDirectory();
         var modConfig = ModConfig.GetAllMods(modConfigDir);
-        var oldItemsById = modConfig.ToDictionary(
-            x => x.Config.ModId,
-            x => x,
-            StringComparer.OrdinalIgnoreCase
-        );
-
-        modConfig = ModConfig.GetAllMods(modConfigDir);
         var itemsById = modConfig.ToDictionary(x => x.Config.ModId, x => x, StringComparer.OrdinalIgnoreCase);
         foreach (var item in itemsById.ToArray())
         {
-            if (!oldItemsById.ContainsKey(item.Key))
+            if (!installedBefore.Contains(item.Key))
             {
                 ModValidationHelper.ValidateModAppCompatibility(
                     item.Value,
@@ -225,7 +227,7 @@ public static class Startup
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void OpenPackAndExit(string r2PackLocation)
     {
-        var reader = new ReloadedPackReader(new FileStream(r2PackLocation, FileMode.Open));
+        var reader = new ReloadedPackReader(new FileStream(r2PackLocation, FileMode.Open, FileAccess.Read, FileShare.Read));
         var config = IoC.Get<LoaderConfig>();
         Actions.ShowInstallModPackDialog(new InstallModPackDialogViewModel(reader, config, new AggregateNugetRepository(config.NuGetFeeds)));
     }

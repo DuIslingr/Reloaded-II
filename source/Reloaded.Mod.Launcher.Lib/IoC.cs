@@ -113,8 +113,9 @@ public static class IoC
     public static T GetConstant<T>()
     {
         // Ensure singleton is created.
+        // Record the token so Unbind<T>() can remove this binding too.
         if (!IsExplicitlyBound<T>())
-            Container.Bind<T>().As(Lifetime.ContainerSingleton).To();
+            TypeToTokenMap[typeof(T)] = Container.Bind<T>().As(Lifetime.ContainerSingleton).To();
 
         // Resolve our singleton (which will bind it)
         return Container.Resolve<T>(); 
