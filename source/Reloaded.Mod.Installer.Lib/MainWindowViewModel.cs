@@ -371,7 +371,8 @@ StartupWMClass=reloaded-ii.exe
             if (WineDetector.IsWine())
                 Process.Start(executablePath);
             else
-                Process.Start("explorer.exe", "\"" + executablePath.Replace('/', '\\') + "\"");
+                // Full path, so a planted explorer.exe in the application or current directory can't be started elevated.
+                Process.Start(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + executablePath.Replace('/', '\\') + "\"");
         }
         finally
         {
