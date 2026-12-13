@@ -28,7 +28,8 @@ public class GameBananaUpdateResolverFactory : IUpdateResolverFactory
     /// <inheritdoc/>
     public IPackageResolver? GetResolver(PathTuple<ModConfig> mod, PathTuple<ModUserConfig>? userConfig, UpdaterData data)
     {
-        if (!this.TryGetConfiguration<GameBananaConfig>(mod, out var gbConfig))
+        // The entry can be present but null ("GameBanana": null).
+        if (!this.TryGetConfiguration<GameBananaConfig>(mod, out var gbConfig) || gbConfig == null)
             return null;
 
         return new GameBananaUpdateResolver(new GameBananaResolverConfiguration()
@@ -54,7 +55,8 @@ public class GameBananaUpdateResolverFactory : IUpdateResolverFactory
         {
             // If deleting the legacy file failed on an earlier run, the integrated config may
             // since have been changed; don't overwrite it again.
-            if (this.TryGetConfiguration<GameBananaConfig>(mod, out _))
+            // A null entry ("GameBanana": null) holds nothing to keep, so import the legacy file over it.
+            if (this.TryGetConfiguration<GameBananaConfig>(mod, out var existing) && existing != null)
             {
                 IOEx.TryDeleteFile(configPath);
                 return;

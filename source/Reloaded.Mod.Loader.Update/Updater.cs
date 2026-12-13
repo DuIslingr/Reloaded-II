@@ -39,7 +39,7 @@ public class Updater
         var modCount = Math.Max(1, _modConfigService.Items.Count);
         var faultedModSets       = new BlockingCollection<ModConfig>(modCount);
         var resolverManagerPairs = new BlockingCollection<ManagerModResultPair>(modCount);
-        var resolverTuples       = GetResolvers();
+        var resolverTuples       = GetResolvers(faultedModSets);
         using var concurrencySemaphore = new SemaphoreSlim(32);
         var allTasks = new List<Task>();
 
@@ -121,7 +121,7 @@ public class Updater
         });
     }
 
-    private List<ResolverModPair> GetResolvers()
+    private List<ResolverModPair> GetResolvers(BlockingCollection<ModConfig> faultedMods)
     {
         var modResolverPairs = new List<ResolverModPair>();
         foreach (var mod in _modConfigService.Items.ToArray())
@@ -130,7 +130,11 @@ public class Updater
             // One mod with a broken update config must not stop the update check for all others.
             AggregatePackageResolverEx? resolver;
             try { resolver = PackageResolverFactory.GetResolver(mod, userConfig, _data); }
-            catch (Exception) { continue; }
+            catch (Exception)
+            {
+                faultedMods.Add(mod.Config);
+                continue;
+            }
 
             if (resolver != null)
                 modResolverPairs.Add(new ResolverModPair(resolver, mod));

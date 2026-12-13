@@ -29,7 +29,8 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
     /// <inheritdoc/>
     public IPackageResolver? GetResolver(PathTuple<ModConfig> mod, PathTuple<ModUserConfig>? userConfig, UpdaterData data)
     {
-        if (!this.TryGetConfiguration<GitHubConfig>(mod, out var githubConfig))
+        // The entry can be present but null ("GitHubRelease": null).
+        if (!this.TryGetConfiguration<GitHubConfig>(mod, out var githubConfig) || githubConfig == null)
             return null;
 
         return new GitHubReleaseResolver(new GitHubResolverConfiguration()
@@ -57,7 +58,8 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
         {
             // If deleting the legacy file failed on an earlier run, the integrated config may
             // since have been changed; don't overwrite it again.
-            if (this.TryGetConfiguration<GitHubConfig>(mod, out _))
+            // A null entry holds nothing to keep, so import the legacy file over it.
+            if (this.TryGetConfiguration<GitHubConfig>(mod, out var existing) && existing != null)
             {
                 IOEx.TryDeleteFile(gitHubConfigPath);
                 return;
@@ -76,15 +78,19 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
         var gitHubConfigPath = GitHubUserConfig.GetFilePath(GetModDirectory(mod));
         if (File.Exists(gitHubConfigPath) && userConfig != null)
         {
-            // Delete the legacy file first and only apply it once it's gone; otherwise a file
-            // that can't be deleted would overwrite the user's setting on every run.
+            // Keep the legacy file until the setting is saved, so a failed save can be retried.
             var githubConfig = IConfig<GitHubUserConfig>.FromPath(gitHubConfigPath);
-            IOEx.TryDeleteFile(gitHubConfigPath);
-            if (File.Exists(gitHubConfigPath))
-                return;
-
             userConfig.Config.AllowPrereleases = githubConfig.EnablePrereleases;
             userConfig.Save();
+
+            // Then get it out of the way. If it can't be deleted, rename it, so it isn't imported again
+            // over a setting the user changes later.
+            IOEx.TryDeleteFile(gitHubConfigPath);
+            if (File.Exists(gitHubConfigPath))
+            {
+                try { File.Move(gitHubConfigPath, gitHubConfigPath + ".migrated", true); }
+                catch (Exception) { /* Imported again next time; nothing else to do. */ }
+            }
         }
     }
 
