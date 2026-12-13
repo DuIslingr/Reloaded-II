@@ -121,7 +121,7 @@ public static class DownloadablePackageProviderExtensions
         {
             numResults = 0;
             for (int x = 0; x < searchResults.Length; x++)
-                searchResults[x] = TrySearch(text, provider, paginationHelper + x);
+                searchResults[x] = SearchPageAsync(text, provider, paginationHelper + x, token);
 
             await Task.WhenAll(searchResults);
 
@@ -140,15 +140,10 @@ public static class DownloadablePackageProviderExtensions
         return results;
     }
     
-    private static async Task<IEnumerable<IDownloadablePackage>> TrySearch(string text, IDownloadablePackageProvider provider, PaginationHelper paginationHelper)
+    // Failures are not caught here: an empty page ends the search, so turning a failed
+    // request into an empty page would make a partial result look complete.
+    private static Task<IEnumerable<IDownloadablePackage>> SearchPageAsync(string text, IDownloadablePackageProvider provider, PaginationHelper paginationHelper, CancellationToken token)
     {
-        try
-        {
-            return await provider.SearchAsync(text, paginationHelper.Skip, paginationHelper.Take, null, default);
-        }
-        catch (Exception)
-        {
-            return Array.Empty<IDownloadablePackage>();
-        }
+        return provider.SearchAsync(text, paginationHelper.Skip, paginationHelper.Take, null, token);
     }
 }
