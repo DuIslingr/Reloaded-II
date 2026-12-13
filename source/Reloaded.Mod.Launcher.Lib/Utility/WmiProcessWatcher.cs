@@ -13,8 +13,14 @@ public class WmiProcessWatcher : ObservableObject, IProcessWatcher
     /// <inheritdoc />
     public event ProcessExited  OnRemovedProcess = _ => { };
 
+    private const int MaxRestarts = 3;
+
     private readonly ManagementEventWatcher _startWatcher;
     private readonly ManagementEventWatcher _stopWatcher;
+    private readonly object _stateLock = new();
+    private bool _disposed;
+    private int _restarts;
+    private bool _usingFallback;
 
     /// <inheritdoc />
     public WmiProcessWatcher()
@@ -24,6 +30,8 @@ public class WmiProcessWatcher : ObservableObject, IProcessWatcher
         _stopWatcher = new ManagementEventWatcher(new WqlEventQuery("SELECT * FROM Win32_ProcessStopTrace"));
         _startWatcher.EventArrived += ApplicationLaunched;
         _stopWatcher.EventArrived += ApplicationExited;
+        _startWatcher.Stopped += WatcherStopped;
+        _stopWatcher.Stopped += WatcherStopped;
         _startWatcher.Start();
         _stopWatcher.Start();
     }
@@ -34,6 +42,22 @@ public class WmiProcessWatcher : ObservableObject, IProcessWatcher
     /// <inheritdoc />
     public void Dispose()
     {
+        bool usingFallback;
+        lock (_stateLock)
+        {
+            if (_disposed) return;
+            _disposed = true;
+            usingFallback = _usingFallback;
+        }
+
+        if (usingFallback)
+        {
+            ProcessWatcher.Instance.OnNewProcess -= FallbackNewProcess;
+            ProcessWatcher.Instance.OnRemovedProcess -= FallbackRemovedProcess;
+        }
+
+        _startWatcher.Stopped -= WatcherStopped;
+        _stopWatcher.Stopped -= WatcherStopped;
         _startWatcher.EventArrived -= ApplicationLaunched;
         _stopWatcher.EventArrived -= ApplicationExited;
         _startWatcher.Stop();
@@ -49,13 +73,46 @@ public class WmiProcessWatcher : ObservableObject, IProcessWatcher
         {
             var processId = Convert.ToInt32(e.NewEvent.Properties[WmiProcessidName].Value);
             using var process = Process.GetProcessById(processId);
-            OnNewProcess(process);
+            ProcessWatcher.Events.RaiseNewProcess(OnNewProcess, process);
         });
     }
 
     private void ApplicationExited(object sender, EventArrivedEventArgs e)
     {
-        int processId = Convert.ToInt32(e.NewEvent.Properties[WmiProcessidName].Value);
-        OnRemovedProcess(processId);
+        ActionWrappers.TryCatchDiscard(() =>
+        {
+            int processId = Convert.ToInt32(e.NewEvent.Properties[WmiProcessidName].Value);
+            ProcessWatcher.Events.RaiseRemovedProcess(OnRemovedProcess, processId);
+        });
     }
+
+    // WMI can cancel a subscription (e.g. when the WMI service restarts). Nothing would be reported after
+    // that and IProcessWatcher.Get caches this instance, so restart it, or switch to polling if that fails.
+    private void WatcherStopped(object sender, StoppedEventArgs e)
+    {
+        lock (_stateLock)
+        {
+            if (_disposed || _usingFallback) return;
+            if (_restarts++ < MaxRestarts)
+            {
+                try
+                {
+                    ((ManagementEventWatcher)sender).Start();
+                    return;
+                }
+                catch (Exception) { /* Fall back below. */ }
+            }
+
+            _usingFallback = true;
+            _startWatcher.Stopped -= WatcherStopped;
+            _stopWatcher.Stopped -= WatcherStopped;
+            ActionWrappers.TryCatchDiscard(_startWatcher.Stop);
+            ActionWrappers.TryCatchDiscard(_stopWatcher.Stop);
+            ProcessWatcher.Instance.OnNewProcess += FallbackNewProcess;
+            ProcessWatcher.Instance.OnRemovedProcess += FallbackRemovedProcess;
+        }
+    }
+
+    private void FallbackNewProcess(Process process) => ProcessWatcher.Events.RaiseNewProcess(OnNewProcess, process);
+    private void FallbackRemovedProcess(int processId) => ProcessWatcher.Events.RaiseRemovedProcess(OnRemovedProcess, processId);
 }

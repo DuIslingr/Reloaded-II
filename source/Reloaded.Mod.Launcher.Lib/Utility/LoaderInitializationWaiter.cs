@@ -17,6 +17,23 @@ public readonly struct LoaderInitializationProgress
 
 internal static class LoaderInitializationWaiter
 {
+    /// <summary>
+    /// Overall limit for callers that cannot cancel (no progress dialog), so a loader that never reports
+    /// an outcome cannot block them forever.
+    /// </summary>
+    internal static readonly TimeSpan UnattendedWaitLimit = TimeSpan.FromMinutes(5);
+
+    /// <summary>Runs <paramref name="wait"/> with a token that is cancelled after <paramref name="limit"/>; reports that as a timeout.</summary>
+    internal static void RunWithDeadline(Action<CancellationToken> wait, TimeSpan limit)
+    {
+        using var deadline = new CancellationTokenSource(limit);
+        try { wait(deadline.Token); }
+        catch (OperationCanceledException error) when (deadline.IsCancellationRequested)
+        {
+            throw new TimeoutException($"The mod loader did not finish initializing within {limit.TotalMinutes:0.#} minutes.", error);
+        }
+    }
+
     internal static void Wait(Func<ReloadedLoaderState?> readState, Func<bool> hasExited, Func<string> failureMessage,
         int noticeAfterMs, int pollMs, CancellationToken cancellationToken,
         IProgress<LoaderInitializationProgress>? progress)

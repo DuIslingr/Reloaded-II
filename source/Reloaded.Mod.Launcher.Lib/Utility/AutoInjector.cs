@@ -27,8 +27,20 @@ public class AutoInjector
             var config = _configService.GetSnapshot().FirstOrDefault(x => string.Equals(ApplicationConfig.GetAbsoluteAppLocation(x), fullPath, StringComparison.OrdinalIgnoreCase));
             if (config != null && config.Config.AutoInject)
             {
-                using var appInjector = new ApplicationInjector(newProcess);
-                appInjector.Inject();
+                // The watcher raises this on its own thread (holding its lock) and disposes the borrowed
+                // process afterwards, so inject on a worker with our own process object; the
+                // parameterless Inject bounds the loader wait.
+                var processId = newProcess.Id;
+                _ = Task.Run(() =>
+                {
+                    try
+                    {
+                        using var process = Process.GetProcessById(processId);
+                        using var appInjector = new ApplicationInjector(process);
+                        appInjector.Inject();
+                    }
+                    catch (Exception) { /* Ignored */ }
+                });
             }
         }
         catch (Exception)

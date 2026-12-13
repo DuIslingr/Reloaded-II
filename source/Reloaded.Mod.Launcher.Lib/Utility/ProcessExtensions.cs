@@ -144,7 +144,11 @@ public static unsafe class ProcessExtensions
         if (IntPtr.Size == 4)
             return false;
 
-        return !(IsWow64Process(process.Handle, out bool isGame32Bit) && isGame32Bit);
+        // Guessing 64-bit on failure would inject the wrong bootstrapper.
+        if (!IsWow64Process(process.Handle, out bool isGame32Bit))
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+
+        return !isGame32Bit;
     }
 
     [DllImport("kernel32.dll", SetLastError = true, CallingConvention = CallingConvention.Winapi)]

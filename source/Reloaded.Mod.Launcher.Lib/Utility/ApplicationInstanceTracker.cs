@@ -68,9 +68,18 @@ public class ApplicationInstanceTracker : IDisposable
         lock (_gate)
         {
             if (_disposed || _processes.ContainsKey(process.Id)) return false;
+            // The exit notification for a process that ended before this point has already been
+            // handled (and ignored); adding it now would leave a stale entry until disposal.
+            if (HasExited(process)) return false;
             _processes.Add(process.Id, process);
             return true;
         }
+    }
+
+    private static bool HasExited(Process process)
+    {
+        try { return process.HasExited; }
+        catch (Exception) { return false; } // No query access (e.g. elevated target): keep tracking it as before.
     }
 
     /// <summary>Returns one materialized snapshot of Reloaded processes for all registered apps. The caller owns and must dispose the returned processes.</summary>
