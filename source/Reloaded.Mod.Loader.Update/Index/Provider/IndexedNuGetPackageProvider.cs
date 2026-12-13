@@ -40,9 +40,12 @@ public class IndexedNuGetPackageProvider : IDownloadablePackageProvider
             if (packages.result)
             {
                 // Filter out by tag if app requested. Indexes built before tags were split on
-                // ',' and spaces can hold several tags in one entry, so split them again.
+                // ',' and spaces can hold several tags in one entry, so split them again; an entry
+                // that is exactly the app ID (which may itself contain a space) still matches as a whole.
                 if (!string.IsNullOrEmpty(appId))
-                    packages.list.Packages = packages.list.Packages.Where(x => x.Tags != null && x.Tags.SelectMany(tag => WebDownloadablePackage.SplitNuGetTags(tag)!).Contains(appId, StringComparer.OrdinalIgnoreCase)).ToList();
+                    packages.list.Packages = packages.list.Packages.Where(x => x.Tags != null && x.Tags.Any(tag =>
+                        string.Equals(tag, appId, StringComparison.OrdinalIgnoreCase) ||
+                        WebDownloadablePackage.SplitNuGetTags(tag)!.Contains(appId, StringComparer.OrdinalIgnoreCase))).ToList();
 
                 _indexPackageProvider = new IndexPackageProvider(packages.list);
                 _initializedApi = true;
