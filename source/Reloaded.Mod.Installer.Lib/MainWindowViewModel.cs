@@ -307,23 +307,27 @@ StartupWMClass=reloaded-ii.exe
                 throw new Win32Exception(Marshal.GetLastWin32Error());
 
             // 2. Start process using the new access token
-            // Cannot use Process.Start as there is no way to set the access token to use
-            fixed (char* commandLinePtr = executablePath)
-            {
-                STARTUPINFOW si = default;
-                Span<char> span = new Span<char>(commandLinePtr, executablePath.Length);
-                if (CreateProcessAsUser(newAccessToken, null, ref span, null, null, bInheritHandles: false, default,
-                        null, null, in si, out var pi))
-                {
-                    CloseHandle(pi.hProcess);
-                    CloseHandle(pi.hThread);
-                }
-            }
+            // Cannot use Process.Start as there is no way to set the access token to use.
+            // CreateProcessAsUserW may write to the command line, and the wrapper requires it to be
+            // NUL terminated, so give it a writable copy that ends in '\0'. Quote the path in case it has spaces.
+            Span<char> commandLine = ("\"" + executablePath + "\"\0").ToCharArray();
+            STARTUPINFOW si = default;
+            si.cb = (uint)sizeof(STARTUPINFOW);
+            if (!CreateProcessAsUser(newAccessToken, null, ref commandLine, null, null, bInheritHandles: false, default,
+                    null, null, in si, out var pi))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+
+            CloseHandle(pi.hProcess);
+            CloseHandle(pi.hThread);
         }
         catch
         {
-            // In case of WINE, or some other unexpected event.
-            Process.Start(executablePath);
+            // WINE has no integrity levels, so starting the process directly is fine there.
+            // On Windows we are elevated; let Explorer start it instead so it runs at the user's normal level.
+            if (WineDetector.IsWine())
+                Process.Start(executablePath);
+            else
+                Process.Start("explorer.exe", "\"" + executablePath.Replace('/', '\\') + "\"");
         }
         finally
         {
