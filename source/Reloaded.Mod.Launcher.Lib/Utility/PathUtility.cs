@@ -31,7 +31,8 @@ public static class PathUtility
             return false;
 
         string fullPath;
-        try { fullPath = Path.GetFullPath(path); }
+        // GetFullPath keeps a \\?\ prefix, which would never match the plain roots compared below.
+        try { fullPath = SymlinkResolver.RemoveDevicePrefix(Path.GetFullPath(path)); }
         catch { return false; }
 
         return IsInOneDrive(fullPath)

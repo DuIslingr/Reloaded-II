@@ -40,4 +40,66 @@ public class LauncherUtilityTests
     {
         Assert.Equal(expected, ProcessExtensions.NormalizeHyperlink(input));
     }
+
+    [Theory]
+    [InlineData(@"\\?\C:\Games\game.exe", @"C:\Games\game.exe")]
+    [InlineData(@"\\?\UNC\server\share\game.exe", @"\\server\share\game.exe")]
+    [InlineData(@"C:\Games\game.exe", @"C:\Games\game.exe")]
+    public void DevicePrefixRemovalKeepsNetworkPathsAbsolute(string input, string expected)
+    {
+        Assert.Equal(expected, SymlinkResolver.RemoveDevicePrefix(input));
+    }
+
+    [Fact]
+    public void TrashNameFitsTheFileNameLimitWithoutSplittingCharacters()
+    {
+        var id = Guid.NewGuid();
+        Assert.Equal("mod-" + id.ToString("N"), ModTrash.GetTrashName("mod", id));
+
+        var longName = string.Concat(Enumerable.Repeat("\U0001F600é", 100));
+        var name = ModTrash.GetTrashName(longName, id);
+        Assert.True(System.Text.Encoding.UTF8.GetByteCount(name + ".trashinfo") <= 255);
+        Assert.EndsWith("-" + id.ToString("N"), name);
+        Assert.StartsWith(name.Substring(0, name.Length - 33), longName);
+        Assert.False(char.IsHighSurrogate(name[name.Length - 34]));
+    }
+
+    [Fact]
+    public void LogsAreDeletedOnlyAfterTheArchiveIsWritten()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "reloaded-logs-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var log = Path.Combine(root, "old.txt");
+            File.WriteAllText(log, "log");
+            File.SetLastWriteTime(log, DateTime.Now.AddDays(-2));
+            var archive = Path.Combine(root, "archive", "logs.zip");
+            using (var compressor = new LogFileCompressor(archive))
+            {
+                compressor.AddFiles(root, TimeSpan.FromHours(1));
+                Assert.True(File.Exists(log));
+            }
+
+            Assert.False(File.Exists(log));
+            using var zip = System.IO.Compression.ZipFile.OpenRead(archive);
+            Assert.Single(zip.Entries, entry => entry.Name == "old.txt");
+        }
+        finally { Directory.Delete(root, true); }
+    }
+
+    [Fact]
+    public void CorruptLogArchiveDoesNotStayLocked()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "reloaded-logs-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            var archive = Path.Combine(root, "logs.zip");
+            File.WriteAllText(archive, "not a zip");
+            Assert.ThrowsAny<Exception>(() => new LogFileCompressor(archive));
+            File.Delete(archive);
+        }
+        finally { Directory.Delete(root, true); }
+    }
 }

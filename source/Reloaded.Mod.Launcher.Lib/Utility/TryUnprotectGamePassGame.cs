@@ -57,7 +57,8 @@ public static class TryUnprotectGamePassGame
         while (Process.GetProcessesByName(processName).Length > 0)
             Thread.Sleep(1);
 
-        return true;
+        // The helper can stop without having replaced the file; only report success if it is readable now.
+        return CanRead(exePath);
     }
 
     [SuppressMessage("ReSharper", "SuspiciousTypeConversion.Global")]
