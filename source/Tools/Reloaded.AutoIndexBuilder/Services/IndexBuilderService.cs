@@ -88,12 +88,17 @@ public class IndexBuilderService : IJob
     }
 
     /// <summary>
+    /// Removes a source from the scheduler without touching the published index.
+    /// </summary>
+    public Task UnscheduleSourceAsync(SourceEntry source) => _scheduler.DeleteJob(JobKey.Create(source.FriendlyName));
+
+    /// <summary>
     /// Removes a source from the scheduler, then removes its packages from the index and publishes it.
     /// Remove the source from <see cref="Settings.Sources"/> before calling this.
     /// </summary>
     public async Task RemoveSourceAsync(SourceEntry source)
     {
-        await _scheduler.DeleteJob(JobKey.Create(source.FriendlyName));
+        await UnscheduleSourceAsync(source);
 
         // Builds of the remaining sources clean up the index too, but if this was the last source there are none.
         await _blockConcurrencySema.WaitAsync();
@@ -119,6 +124,14 @@ public class IndexBuilderService : IJob
 
         cleanupBuilder.RemoveNotInBuilder(index);
         await cleanupBuilder.WriteToDiskAsync(index);
+
+        // The combined package and dependency lists still contain the removed sources' packages;
+        // rebuild them from the sources that remain (empty lists if there are none).
+        var allPackages = await index.GetPackagesFromAllSourcesAsync();
+        allPackages.SortByIdAndThenName();
+        await cleanupBuilder.WriteToDiskAsync(index.BaseUrl, allPackages, Routes.AllPackages);
+        allPackages.RemoveNonDependencyInfo();
+        await cleanupBuilder.WriteToDiskAsync(index.BaseUrl, allPackages, Routes.AllDependencies);
     }
 
     public async Task Execute(IJobExecutionContext context)

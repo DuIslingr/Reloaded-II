@@ -35,8 +35,26 @@ public class RemoveSourceCommand : InteractionModuleBase<SocketInteractionContex
         // Removing the source's packages from the published index involves git, which takes longer than
         // the 3 seconds Discord allows before the first response.
         await DeferAsync();
-        await _settings.SaveAsync();
-        await _indexBuilder.RemoveSourceAsync(source);
+        try
+        {
+            await _settings.SaveAsync();
+            await _indexBuilder.RemoveSourceAsync(source);
+        }
+        catch (Exception e)
+        {
+            // Put the source back so the removal can be retried; otherwise its job (if the save failed) or its
+            // packages in the published index (if publishing failed, e.g. for the last source) would remain
+            // with no way to remove them. Saving and unscheduling again on the retry is harmless.
+            lock (_settings.Sources)
+            {
+                if (!_settings.Sources.Any(x => x.FriendlyName.Equals(source.FriendlyName, StringComparison.OrdinalIgnoreCase)))
+                    _settings.Sources.Add(source);
+            }
+
+            await FollowupAsync(embed: Extensions.MakeErrorEmbed($"Failed to remove source {sourceName}, try again.\n{e.Message}"));
+            return;
+        }
+
         await FollowupAsync(embed: Extensions.MakeSuccessEmbed($"Source {sourceName} has been removed!", "Source Removed!"));
     }
 

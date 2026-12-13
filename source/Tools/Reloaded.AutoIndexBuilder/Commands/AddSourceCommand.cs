@@ -99,19 +99,25 @@ public class AddSourceCommand : InteractionModuleBase<SocketInteractionContext>
             return;
         }
 
+        bool scheduled = false;
         try
         {
             await _indexBuilder.ScheduleSource(source);
+            scheduled = true;
+            await _settings.SaveAsync();
         }
         catch
         {
+            // Undo both steps, so a failed save doesn't leave a job building an unsaved source that blocks a retry.
             lock (_settings.Sources)
                 _settings.Sources.Remove(source);
+
+            if (scheduled)
+                await _indexBuilder.UnscheduleSourceAsync(source);
 
             throw;
         }
 
-        await _settings.SaveAsync();
         await FollowupAsync(embed: Extensions.MakeSuccessEmbed($"Successfully added source!"));
         _logger.Information("Added a Source for building: {@source}", source);
     }
