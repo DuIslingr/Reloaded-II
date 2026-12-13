@@ -124,7 +124,10 @@ public class NativeMod : IModV1
 
         var handle = _moduleHandle;
         _moduleHandle = nint.Zero;
-        if (handle != nint.Zero)
+
+        // If the unload was requested from a native mod through the loader API (e.g. the mod unloading itself),
+        // that mod's code is still on this thread's stack and is returned to afterwards, so keep the DLL mapped.
+        if (handle != nint.Zero && !NativeLoaderApiBridge.IsHandlingNativeModOperation)
             FreeLibrary(handle);
     }
     public bool CanUnload() => _reloadedCanUnload?.Invoke() ?? false;
