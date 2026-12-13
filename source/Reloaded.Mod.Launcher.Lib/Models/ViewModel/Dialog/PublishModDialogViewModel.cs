@@ -163,6 +163,11 @@ public class PublishModDialogViewModel : ObservableObject
 
             ProcessExtensions.OpenFileWithExplorer(OutputFolder);
         }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            // Cancelled (dialog closed) before the publish task started; nothing to report.
+            return false;
+        }
         catch (Exception ex)
         {
             Errors.HandleException(ex);
