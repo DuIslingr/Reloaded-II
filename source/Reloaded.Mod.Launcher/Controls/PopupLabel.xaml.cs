@@ -50,7 +50,7 @@ public partial class PopupLabel : UserControl
     /// </summary>
     public object HiddenContent
     {
-        get => (bool)GetValue(HiddenContentProperty);
+        get => GetValue(HiddenContentProperty);
         set => SetValue(HiddenContentProperty, value);
     }
 

@@ -52,7 +52,7 @@ public partial class MainWindow : ReloadedWindow
             foreach (var file in files)
             {
                 var extension = Path.GetExtension(file);
-                if (!SupportedDropFormats.Contains(extension)) 
+                if (!SupportedDropFormats.Contains(extension, StringComparer.OrdinalIgnoreCase)) 
                     continue;
 
                 e.Effects = DragDropEffects.Copy;
@@ -85,7 +85,7 @@ public partial class MainWindow : ReloadedWindow
         foreach (var file in files)
         {
             var extension = Path.GetExtension(file);
-            if (!SupportedDropFormats.Contains(extension)) 
+            if (!SupportedDropFormats.Contains(extension, StringComparer.OrdinalIgnoreCase)) 
                 continue;
 
             /* Extract to Temp Directory */

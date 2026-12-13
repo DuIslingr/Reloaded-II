@@ -119,7 +119,8 @@ public class VirtualizedCardPanel : VirtualizingPanel, IScrollInfo
         return new Size(availableSize.Width, availableSize.Height);
     }
 
-    private int ColumnCount(Size availableSize) => (int)(availableSize.Width / ColumnWidth);
+    // At least one column: a panel narrower than one card would otherwise give 0 and divide by zero in RowCount.
+    private int ColumnCount(Size availableSize) => Math.Max(1, (int)(availableSize.Width / ColumnWidth));
     private int RowCount(int childrenCount, int columnCount) => (childrenCount - 1) / columnCount + 1;
 
     #region Virtualization Shenanigans
@@ -135,8 +136,11 @@ public class VirtualizedCardPanel : VirtualizingPanel, IScrollInfo
         {
             case NotifyCollectionChangedAction.Remove:
             case NotifyCollectionChangedAction.Replace:
-            case NotifyCollectionChangedAction.Move:
                 RemoveInternalChildRange(args.Position.Index, args.ItemUICount);
+                break;
+            case NotifyCollectionChangedAction.Move:
+                // For a move, Position is the new location; the container to drop is at OldPosition.
+                RemoveInternalChildRange(args.OldPosition.Index, args.ItemUICount);
                 break;
         }
     }

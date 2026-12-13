@@ -30,11 +30,11 @@ public partial class BasePage : ReloadedIIPage, IDisposable
         this.Loaded -= OnLoaded;
     }
 
-    ~BasePage() => Dispose();
-
+    // No finalizer: the window is a UI object and cannot be touched from the finalizer thread.
     public void Dispose()
     {
-        _owner!.KeyDown -= TrySwitchPage;
+        if (_owner != null)
+            _owner.KeyDown -= TrySwitchPage;
         ControllerSupport.UnsubscribeCustomInputs(ProcessCustomInputs);
         GC.SuppressFinalize(this);
     }

@@ -18,13 +18,19 @@ public static class ControllerSupport
     private static List<ProcessCustomInputsRoutedDelegate> _processCustomInputsPreview = new();
     private static List<ProcessCustomInputsRoutedDelegate> _processCustomInputs = new();
     private static bool _isInit = false;
+    private static readonly object InitLock = new();
 
     public static void Init()
+    {
+        lock (InitLock)
+            InitCore();
+    }
+
+    private static void InitCore()
     {
         if (_isInit)
             return;
 
-        _isInit = true;
         var loaderConf  = Lib.IoC.Get<LoaderConfig>();
         var miscConfDir = loaderConf.GetMiscConfigDirectory();
         var savePath    = Path.Combine(miscConfDir, "Controller.json");
@@ -37,6 +43,8 @@ public static class ControllerSupport
             controllerSupport &= ~DInput;
             
         Controller = new ReloadedInputControllerWithConfigurator(savePath, new ReloadedInputLocalizationProvider(), controllerSupport);
+        // Only now: if setup above throws, a later Init() must try again instead of leaving Controller unset.
+        _isInit = true;
         
         // This code is invoked from non-primary thread; but we need to register for events on primary thread, so here we go.
         ActionWrappers.ExecuteWithApplicationDispatcherAsync(() =>
@@ -100,18 +108,20 @@ public static class ControllerSupport
         ProcessCustomControls(state);
 
         // Send out preview event.
-        // Don't change to `foreach`, collection may change during iteration.
+        // Iterate over snapshots: a handler can unsubscribe (e.g. a page unloading), which would
+        // otherwise skip the next handler or index past the end of the list.
         bool isHandled = false;
-        for (var x = 0; x < _processCustomInputsPreview.Count; x++)
+        foreach (var handler in _processCustomInputsPreview.ToArray())
         {
-            _processCustomInputsPreview[x](state, ref isHandled);
+            handler(state, ref isHandled);
             if (isHandled)
                 return;
         }
 
-        for (var x = _processCustomInputs.Count - 1; x >= 0; x--)
+        var handlers = _processCustomInputs.ToArray();
+        for (var x = handlers.Length - 1; x >= 0; x--)
         {
-            _processCustomInputs[x](state, ref isHandled);
+            handlers[x](state, ref isHandled);
             if (isHandled)
                 return;
         }

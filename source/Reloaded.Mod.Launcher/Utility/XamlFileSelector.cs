@@ -92,7 +92,16 @@ public class XamlFileSelector : ResourceDictionary, IResourceFileSelector
 
     private void OnAvailableXamlFilesUpdated(object sender, FileSystemEventArgs e)
     {
-        ActionWrappers.ExecuteWithApplicationDispatcher(PopulateXamlFiles);
+        ActionWrappers.ExecuteWithApplicationDispatcher(() =>
+        {
+            var previous = File;
+            PopulateXamlFiles();
+
+            // Editing the selected file does not change File, so reload it here.
+            if (e.ChangeType == WatcherChangeTypes.Changed && File == previous && File != null &&
+                string.Equals(Path.GetFullPath(e.FullPath), Path.GetFullPath(File), StringComparison.OrdinalIgnoreCase))
+                UpdateSource();
+        });
     }
 
 
