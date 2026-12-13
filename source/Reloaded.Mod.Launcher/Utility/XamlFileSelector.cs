@@ -65,7 +65,17 @@ public class XamlFileSelector : ResourceDictionary, IResourceFileSelector
         if (File == null) 
             return;
 
-        Source = new Uri(File, UriKind.RelativeOrAbsolute);
+        var source = new Uri(File, UriKind.RelativeOrAbsolute);
+
+        // When switching or reloading, a file that is being saved can be empty or half written. Check that it loads
+        // before replacing the current resources, so they stay in place until it does.
+        if (Source != null)
+        {
+            try { _ = new ResourceDictionary { Source = source }; }
+            catch (Exception) { return; }
+        }
+
+        Source = source;
 
         /*
             Cleanup old Dictionaries:
@@ -94,13 +104,18 @@ public class XamlFileSelector : ResourceDictionary, IResourceFileSelector
     {
         ActionWrappers.ExecuteWithApplicationDispatcher(() =>
         {
-            var previous = File;
-            PopulateXamlFiles();
+            // This runs for the file watcher; an error here must not take down the launcher.
+            try
+            {
+                var previous = File;
+                PopulateXamlFiles();
 
-            // Editing the selected file does not change File, so reload it here.
-            if (e.ChangeType == WatcherChangeTypes.Changed && File == previous && File != null &&
-                string.Equals(Path.GetFullPath(e.FullPath), Path.GetFullPath(File), StringComparison.OrdinalIgnoreCase))
-                UpdateSource();
+                // Editing the selected file does not change File, so reload it here.
+                if (e.ChangeType == WatcherChangeTypes.Changed && File == previous && File != null &&
+                    string.Equals(Path.GetFullPath(e.FullPath), Path.GetFullPath(File), StringComparison.OrdinalIgnoreCase))
+                    UpdateSource();
+            }
+            catch (Exception) { /* Keep the resources that are loaded. */ }
         });
     }
 
