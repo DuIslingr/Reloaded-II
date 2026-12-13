@@ -162,7 +162,10 @@ public class AggregateNugetRepository
                 if (metadata.Any(x => x.Generic!.Any()))
                 {
                     var latest = GetNewestPackage(metadata);
-                    if (dependenciesAccumulator.Contains(latest!))
+
+                    // Each query returns new metadata objects, so compare package identities rather than
+                    // object references; otherwise dependency cycles recurse forever.
+                    if (dependenciesAccumulator.Any(x => x.Generic.Identity.Equals(latest!.Generic.Identity)))
                         continue;
 
                     dependenciesAccumulator.Add(latest!);

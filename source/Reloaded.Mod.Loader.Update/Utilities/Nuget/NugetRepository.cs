@@ -186,7 +186,10 @@ public class NugetRepository : INugetRepository
                 if (metadata.Any())
                 {
                     var lastVersion = Nuget.GetNewestVersion(metadata)!;
-                    if (dependenciesAccumulator.Contains(lastVersion))
+
+                    // Each query returns new metadata objects, so compare package identities rather than
+                    // object references; otherwise dependency cycles recurse forever.
+                    if (dependenciesAccumulator.Any(x => x.Identity.Equals(lastVersion.Identity)))
                         continue;
 
                     dependenciesAccumulator.Add(lastVersion);
