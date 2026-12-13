@@ -179,7 +179,7 @@ public class ApplicationViewModel : ObservableObject, IDisposable
         foreach (var modItem in _modConfigService.Items)
         {
             // Check config
-            if (modItem.Config.IsUniversalMod || (modItem.Config.SupportedAppId != null && modItem.Config.SupportedAppId.Contains(appId)))
+            if (modItem.Config.IsUniversalMod || (modItem.Config.SupportedAppId != null && modItem.Config.SupportedAppId.Contains(appId, StringComparer.OrdinalIgnoreCase)))
                 goto addMod;
 
             // Check user config.
