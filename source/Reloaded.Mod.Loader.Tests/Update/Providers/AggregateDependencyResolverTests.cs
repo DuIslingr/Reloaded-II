@@ -195,4 +195,36 @@ public class AggregateDependencyResolverTests
         Assert.Single(result.NotFoundDependencies);
     }
 
+    [Fact]
+    public async Task ResolveAsync_KeepsErrors_AndDropsIdsFoundElsewhere()
+    {
+        const string PackageId = "super.cool.package";
+        var found = new Mock<IDependencyResolver>();
+        found.Setup(x => x.ResolveAsync(PackageId, default, default)).ReturnsAsync(() => new ModDependencyResolveResult()
+        {
+            FoundDependencies = { new DummyDownloadablePackage() { Id = "Super.Cool.Package", Version = NuGetVersion.Parse("1.0.0") } }
+        });
+
+        var failed = new Mock<IDependencyResolver>();
+        failed.Setup(x => x.ResolveAsync(PackageId, default, default))
+            .ReturnsAsync(() => ModDependencyResolveResult.FromError(PackageId, new Exception("offline"), "failing"));
+
+        var result = await new AggregateDependencyResolver(new[] { found.Object, failed.Object }).ResolveAsync(PackageId);
+
+        Assert.Single(result.FoundDependencies);
+        Assert.Empty(result.NotFoundDependencies);
+        var error = Assert.Single(result.Errors);
+        Assert.Equal("failing", error.Resolver);
+    }
+
+    [Fact]
+    public void DependencyResolverMetadata_KeepsCaseInsensitiveIdsAfterDeserializing()
+    {
+        var json = """{ "IdToConfigMap": { "Mod.A": { "ReleaseMetadataName": "a.json" } } }""";
+        var metadata = JsonSerializer.Deserialize<DependencyResolverMetadata<GitHubReleasesUpdateResolverFactory.GitHubConfig>>(json)!;
+
+        Assert.True(metadata.IdToConfigMap.TryGetValue("mod.a", out var item));
+        Assert.Equal("a.json", item.ReleaseMetadataName);
+    }
+
 }
