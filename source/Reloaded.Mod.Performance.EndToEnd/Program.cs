@@ -69,22 +69,28 @@ try
                 observations.Add(new { atMs=clock.Elapsed.TotalMilliseconds, state="exited" });
                 break;
             }
-            target.Refresh();
-            if (mainThreadId == 0)
-                mainThreadId = target.Threads.Cast<ProcessThread>().OrderBy(t => t.StartTime).First().Id;
-            var thread = target.Threads.Cast<ProcessThread>().FirstOrDefault(t => t.Id == mainThreadId);
-            if (thread != null)
+            try
             {
-                var state = thread.ThreadState == System.Diagnostics.ThreadState.Wait ? "Wait/" + thread.WaitReason : thread.ThreadState.ToString();
-                var suspended = state == "Wait/Suspended";
-                suspendedObserved |= suspended;
-                if (!suspended && suspendedObserved && resumedAtMs == null)
+                target.Refresh();
+                if (mainThreadId == 0)
+                    mainThreadId = target.Threads.Cast<ProcessThread>().OrderBy(t => t.StartTime).FirstOrDefault()?.Id ?? 0;
+                var thread = target.Threads.Cast<ProcessThread>().FirstOrDefault(t => t.Id == mainThreadId);
+                if (thread != null)
                 {
-                    resumedAtMs = clock.Elapsed.TotalMilliseconds;
-                    resumedBeforeCompletion = !File.Exists(Path.Combine(root, "slow-complete.txt"));
+                    var state = thread.ThreadState == System.Diagnostics.ThreadState.Wait ? "Wait/" + thread.WaitReason : thread.ThreadState.ToString();
+                    var suspended = state == "Wait/Suspended";
+                    suspendedObserved |= suspended;
+                    if (!suspended && suspendedObserved && resumedAtMs == null)
+                    {
+                        resumedAtMs = clock.Elapsed.TotalMilliseconds;
+                        resumedBeforeCompletion = !File.Exists(Path.Combine(root, "slow-complete.txt"));
+                    }
+                    if (state != lastState) { observations.Add(new { atMs=clock.Elapsed.TotalMilliseconds, state }); lastState=state; }
                 }
-                if (state != lastState) { observations.Add(new { atMs=clock.Elapsed.TotalMilliseconds, state }); lastState=state; }
             }
+            // The target can exit between the HasExited check and the thread reads.
+            catch (InvalidOperationException) { }
+            catch (System.ComponentModel.Win32Exception) { }
             try
             {
                 using var map = MemoryMappedFile.OpenExisting($"Reloaded-Mod-Loader-Server-PID-{target.Id}");

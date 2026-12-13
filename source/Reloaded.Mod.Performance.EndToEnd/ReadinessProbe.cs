@@ -136,6 +136,9 @@ internal static class ReadinessProbe
             var expectedText = scenario == "bootstrap-config" ? "Loader DLL has not been found" :
                 scenario == "bootstrap-runtime" ? "Failed to load .NET Core Runtime" : null;
             if (expectedText != null) passed &= error?.Message.Contains(expectedText) == true;
+            // These failures come from the slow mod, so it must have started; otherwise the launch failed for another reason.
+            if (scenario is "failure" or "exit")
+                passed &= File.Exists(Path.Combine(root, "slow-start.txt"));
             if (scenario == "slow") passed &= complete && thresholdSuspended && slowNotice == 1 && !prematureExit;
             if (scenario == "deferred") passed &= File.Exists(Path.Combine(root, "deferred-published.txt"));
             if (ui) passed &= uiResult is { Rendered: true, NoticeObserved: true } && uiResult.Succeeded == (scenario == "ui-ready");
