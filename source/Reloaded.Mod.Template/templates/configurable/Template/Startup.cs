@@ -30,6 +30,16 @@ public class Startup : IMod
     /// Stores the contents of your mod's configuration. Automatically updated by template.
     /// </summary>
     private Config _configuration = null!;
+
+    /// <summary>
+    /// Guards <see cref="_configuration"/> updates against mod creation.
+    /// </summary>
+    private readonly object _configurationLock = new();
+
+    /// <summary>
+    /// True once <see cref="_mod"/> is the real mod and may receive configuration updates.
+    /// </summary>
+    private bool _modCreated;
 #endif
 
     /// <summary>
@@ -68,6 +78,12 @@ public class Startup : IMod
 
         _configuration = configurator.GetConfiguration<Config>(0);
         _configuration.ConfigurationUpdated += OnConfigurationUpdated;
+
+        // The file watcher can report a change before the mod below exists; take the configuration as it is now
+        // and pass on anything newer once the mod is created.
+        Config startConfiguration;
+        lock (_configurationLock)
+            startConfiguration = _configuration;
 #endif
 
         // Please put your mod code in the class below,
@@ -80,9 +96,18 @@ public class Startup : IMod
             ModConfig = _modConfig,
             Owner = this,
 #if (IncludeConfig)
-            Configuration = _configuration,
+            Configuration = startConfiguration,
 #endif
         });
+#if (IncludeConfig)
+
+        lock (_configurationLock)
+        {
+            _modCreated = true;
+            if (!ReferenceEquals(_configuration, startConfiguration))
+                _mod.ConfigurationUpdated(_configuration);
+        }
+#endif
     }
 #if (IncludeConfig)
 
@@ -93,9 +118,13 @@ public class Startup : IMod
             updated by the user at runtime.
         */
 
-        // Replace configuration with new.
-        _configuration = (Config)obj;
-        _mod.ConfigurationUpdated(_configuration);
+        // Replace configuration with new. Until the mod is created, StartEx passes it on.
+        lock (_configurationLock)
+        {
+            _configuration = (Config)obj;
+            if (_modCreated)
+                _mod.ConfigurationUpdated(_configuration);
+        }
     }
 
 #endif
