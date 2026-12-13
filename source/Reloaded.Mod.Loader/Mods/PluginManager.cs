@@ -19,6 +19,7 @@ public class PluginManager : IDisposable
     private readonly ConcurrentDictionary<string, ModInstance> _modifications = new();
     private readonly ConcurrentDictionary<string, Type[]> _modIdToExports = new();  
     private readonly ConcurrentDictionary<string, string> _modIdToFolder  = new(); // Maps Mod ID to folder containing mod.
+    private readonly ConcurrentDictionary<string, byte> _unloadingMods = new(); // Mods whose unload is in progress.
 
     private LoadContext _sharedContext;
     private readonly Loader _loader;
@@ -73,6 +74,14 @@ public class PluginManager : IDisposable
     }
 
     /// <summary>
+    /// Returns true while a mod is being unloaded, e.g. while its Disposing callback runs.
+    /// </summary>
+    public bool IsModUnloading(string modId)
+    {
+        return _unloadingMods.ContainsKey(modId);
+    }
+
+    /// <summary>
     /// Loads a collection of mods.
     /// </summary>
     /// <param name="modPaths">Tuples of individual mod configurations and the paths to those configurations.</param>
@@ -121,10 +130,24 @@ public class PluginManager : IDisposable
         if (!mod.CanUnload)
             throw new ReloadedException(Errors.ModUnloadNotSupported(modId));
 
-        LoaderApi.ModUnloading(mod.Mod, mod.ModConfig);
+        // While it unloads, the mod is left out of MakeInterfaces, so its own Disposing callback can't register
+        // new plugins of it after its registrations are removed below.
+        var instance = mod.Mod;
+        _unloadingMods[modId] = 0;
+        try
+        {
+            LoaderApi.ModUnloading(mod.Mod, mod.ModConfig);
 
-        // Forget the mod only once it has unloaded; if Dispose throws, it stays listed and can be unloaded again.
-        mod.Dispose();
+            // Forget the mod only once it has unloaded; if Dispose throws, it stays listed and can be unloaded again.
+            mod.Dispose();
+        }
+        finally
+        {
+            _unloadingMods.Remove(modId, out _);
+        }
+
+        // Drop anything the mod registered while unloading (e.g. a controller added from Disposing).
+        LoaderApi.RemoveRegistrationsOf(instance);
         _modIdToFolder.Remove(modId, out _);
         _modIdToExports.Remove(modId, out _);
         _modifications.Remove(modId, out _);

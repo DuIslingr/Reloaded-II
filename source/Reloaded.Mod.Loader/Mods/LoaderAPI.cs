@@ -101,6 +101,10 @@ public class LoaderAPI : IModLoader
 
         foreach (var mod in modifications)
         {
+            // A mod that is unloading would keep the new instances after its registrations were removed.
+            if (_loader.Manager.IsModUnloading(mod.ModConfig.ModId))
+                continue;
+
             var entryPoints = mod.Context?.GetDefaultAssemblyTypes().Where(t => typeof(T).IsAssignableFrom(t) && !t.IsAbstract);
             if (entryPoints == null) 
                 continue;

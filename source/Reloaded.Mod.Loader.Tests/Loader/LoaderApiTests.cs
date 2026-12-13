@@ -102,6 +102,25 @@ public class LoaderApiTests : IDisposable
     }
 
     [Fact]
+    public void InterfaceDiscoveryWhileAModUnloadsSkipsThatMod()
+    {
+        var api = _loader.Manager.LoaderApi;
+        WeakReference<ITestModAPlugin>[] discovered = null;
+        Action<Reloaded.Mod.Interfaces.Internal.IModV1, Reloaded.Mod.Interfaces.Internal.IModConfigV1> discover = (_, config) =>
+        {
+            if (config.ModId == _testEnvironmoent.TestModConfigA.ModId)
+                discovered = api.MakeInterfaces<ITestModAPlugin>();
+        };
+
+        api.ModUnloading += discover;
+        try { _loader.UnloadMod(_testEnvironmoent.TestModConfigA.ModId); }
+        finally { api.ModUnloading -= discover; }
+
+        Assert.NotNull(discovered);
+        Assert.Empty(discovered);
+    }
+
+    [Fact]
     public void GetController_Skips_A_Controller_That_Is_Not_The_Requested_Type()
     {
         // Arrange: a controller registered under an interface.
