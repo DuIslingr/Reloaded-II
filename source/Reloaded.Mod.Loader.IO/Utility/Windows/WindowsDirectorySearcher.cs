@@ -105,6 +105,8 @@ public class NtQueryDirectoryFileSearcher
         // 128K seemed to have good enough size to fill most queries in while still preserving stack.
         const int BufferSize = 1024 * 16;
         const uint STATUS_SUCCESS = 0x00000000;
+        const uint STATUS_NO_MORE_FILES = 0x80000006;
+        const uint STATUS_NO_SUCH_FILE = 0xC000000F; // First query of a directory with no entries (e.g. an empty drive root).
 
         const uint FILE_ATTRIBUTE_NORMAL = 128;
 
@@ -119,10 +121,9 @@ public class NtQueryDirectoryFileSearcher
         // Note: Thanks to SkipLocalsInit, this memory is not zero'd so the allocation is virtually free.
         byte* bufferPtr = stackalloc byte[BufferSize];
 
-        // Add prefix if needed.
+        // Convert to an NT path if needed.
         var originalDirPath = dirPath;
-        if (!dirPath.StartsWith(Prefix))
-            dirPath = $"{Prefix}{dirPath}";
+        dirPath = ToNtPath(dirPath);
 
         // Open the folder for reading.
         var hFolder = IntPtr.Zero;
@@ -150,6 +151,9 @@ public class NtQueryDirectoryFileSearcher
         if ((ulong)result != STATUS_SUCCESS)
             return false;
 
+        // Don't leave a partial listing behind if the query fails part way through.
+        var initialFileCount = files.Count;
+        var initialDirectoryCount = directories.Count;
         try
         {
             // Read remaining files while possible.
@@ -163,9 +167,15 @@ public class NtQueryDirectoryFileSearcher
                     0, IntPtr.Zero, 0);
 
                 var currentBufferPtr = (IntPtr)bufferPtr;
-                if (ntstatus != STATUS_SUCCESS)
+                if (ntstatus == STATUS_NO_MORE_FILES || ntstatus == STATUS_NO_SUCH_FILE)
                 {
                     moreFiles = false;
+                }
+                else if (ntstatus != STATUS_SUCCESS)
+                {
+                    files.RemoveRange(initialFileCount, files.Count - initialFileCount);
+                    directories.RemoveRange(initialDirectoryCount, directories.Count - initialDirectoryCount);
+                    return false;
                 }
                 else
                 {
@@ -217,9 +227,26 @@ public class NtQueryDirectoryFileSearcher
         return true;
     }
 
+    // Win32 paths to NT paths: 'C:\x' -> '\??\C:\x', '\\server\share' -> '\??\UNC\server\share', '\\?\C:\x' -> '\??\C:\x'.
+    internal static string ToNtPath(string path)
+    {
+        if (path.StartsWith(Prefix, StringComparison.Ordinal))
+            return path;
+
+        if (path.StartsWith(@"\\?\", StringComparison.Ordinal) || path.StartsWith(@"\\.\", StringComparison.Ordinal))
+            return $"{Prefix}{path.Substring(4)}";
+
+        if (path.StartsWith(@"\\", StringComparison.Ordinal))
+            return $@"{Prefix}UNC\{path.Substring(2)}";
+
+        return $"{Prefix}{path}";
+    }
+
     internal struct MultithreadedDirectorySearcher : IDisposable
     {
         private Thread[] _threads;
+        // Shared by the copies of this struct each thread holds; the last thread to finish signals completion.
+        private int[] _runningThreads;
         private bool[] _threadCompleted;
         private ManualResetEventSlim _threadReset;
         private ConcurrentQueue<DirectoryInformation> _remainingDirectories;
@@ -240,13 +267,30 @@ public class NtQueryDirectoryFileSearcher
             _threadReset = new ManualResetEventSlim(false);
             _remainingDirectories = new ConcurrentQueue<DirectoryInformation>(initialDirectories);
             _threadCompleted = new bool[numThreads];
+            _runningThreads = new[] { numThreads };
 
-            for (int x = 0; x < numThreads; x++)
+            var started = 0;
+            try
             {
-                var thread = new Thread(ThreadLogic);
-                thread.IsBackground = true;
-                thread.Start(x);
-                _threads[x] = thread;
+                for (; started < numThreads; started++)
+                {
+                    var thread = new Thread(ThreadLogic);
+                    thread.IsBackground = true;
+                    thread.Start(started);
+                    _threads[started] = thread;
+                }
+            }
+            catch
+            {
+                // Let the threads already started run out of work and exit, rather than wait forever.
+                _remainingDirectories.Clear();
+                _threadReset.Set();
+                for (int x = 0; x < started; x++)
+                    _threads[x].Join();
+
+                _threadReset.Dispose();
+                _singleThreadSemaphore.Dispose();
+                throw;
             }
         }
 
@@ -295,13 +339,21 @@ public class NtQueryDirectoryFileSearcher
             _directories.AddRange(directories);
             _singleThreadSemaphore.Release();
 
-            // Ask master thread to check.
+            // Ask master thread to check once every thread is done, so it doesn't spin in between.
             _threadCompleted[threadId] = true;
-            _checkCompleted.Set();
+            if (Interlocked.Decrement(ref _runningThreads[0]) == 0)
+                _checkCompleted.Set();
         }
 
         public void Dispose()
         {
+            // Threads may still be returning from setting the completion event.
+            // Release any that weren't started yet (there's no work left for them once the search is complete).
+            _remainingDirectories.Clear();
+            _threadReset.Set();
+            foreach (var thread in _threads)
+                thread?.Join();
+
             _threadReset.Dispose();
             _checkCompleted.Dispose();
             _singleThreadSemaphore.Dispose();
@@ -350,13 +402,8 @@ public class NtQueryDirectoryFileSearcher
         [FieldOffset(4)]
         internal UInt32 HighPart;
 
-        public DateTime ToDateTime()
-        {
-            ulong high = (ulong)HighPart;
-            ulong low = (ulong)LowPart;
-            long fileTime = (long)((high << 32) + low);
-            return DateTime.FromFileTimeUtc(fileTime);
-        }
+        // LowPart is signed, so combining the parts would sign extend it; use the whole value.
+        public DateTime ToDateTime() => DateTime.FromFileTimeUtc(QuadPart);
     }
 
     /// <summary>
