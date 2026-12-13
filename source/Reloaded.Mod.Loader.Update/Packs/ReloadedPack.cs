@@ -48,6 +48,7 @@ public class ReloadedPack : IConfig
         
         for (var x = 0; x < items.Count; x++)
         {
+            token.ThrowIfCancellationRequested();
             var item  = items[x];
             var slice = slicer.Slice(singleItemProgress);
             currentItemCallback?.Invoke(item);

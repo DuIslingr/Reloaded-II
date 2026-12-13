@@ -94,8 +94,8 @@ public class UpdateDownloadablePackage : IDownloadablePackage
     /// <inheritdoc />
     public async Task<string> DownloadAsync(string packageFolder, IProgress<double>? progress, CancellationToken token = default)
     {
-        // Wait for background sync operation.
-        await _initialiseTask;
+        // Wait for background sync operation. It is shared, so only this caller's wait is cancelled.
+        await WaitAsync(_initialiseTask, token);
 
         using var tempDownloadDir = new TemporaryFolderAllocation();
         using var tempExtractDir  = new TemporaryFolderAllocation();
@@ -103,7 +103,7 @@ public class UpdateDownloadablePackage : IDownloadablePackage
 
         var progressSlicer = new ProgressSlicer(progress);
         var retryPolicy = Policy
-            .Handle<Exception>()
+            .Handle<Exception>(ex => !(ex is OperationCanceledException && token.IsCancellationRequested))
             .WaitAndRetryAsync(
                 retryCount: 4,
                 sleepDurationProvider: attempt => TimeSpan.FromSeconds(Math.Pow(2, attempt))
@@ -111,10 +111,10 @@ public class UpdateDownloadablePackage : IDownloadablePackage
         
         // Download Package
         var downloadSlice = progressSlicer.Slice(0.9f);
-        await retryPolicy.ExecuteAsync(async () =>
+        await retryPolicy.ExecuteAsync(async ct =>
         {
-            await PackageResolver.DownloadPackageAsync(Version!, tempDownloadPath, new ReleaseMetadataVerificationInfo() { FolderPath = tempDownloadPath }, downloadSlice, token);
-        });
+            await PackageResolver.DownloadPackageAsync(Version!, tempDownloadPath, new ReleaseMetadataVerificationInfo() { FolderPath = tempDownloadPath }, downloadSlice, ct);
+        }, token);
 
         // Extract package.
         var extractSlice = progressSlicer.Slice(0.1f);
@@ -123,6 +123,22 @@ public class UpdateDownloadablePackage : IDownloadablePackage
 
         // Copy all packages from download.
         return await WebDownloadablePackage.CopyPackagesFromExtractFolderToTargetDir(packageFolder, tempExtractDir.FolderPath, token);
+    }
+
+    /// <summary>
+    /// Waits for a task that doesn't take a cancellation token, stopping the wait (not the task) on cancellation.
+    /// </summary>
+    internal static async Task WaitAsync(Task task, CancellationToken token)
+    {
+        token.ThrowIfCancellationRequested();
+        if (!task.IsCompleted && token.CanBeCanceled)
+        {
+            var cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using (token.Register(() => cancelled.TrySetCanceled(token)))
+                await (await Task.WhenAny(task, cancelled.Task).ConfigureAwait(false)).ConfigureAwait(false);
+        }
+
+        await task.ConfigureAwait(false);
     }
 
 #pragma warning disable CS0067 // Event never used

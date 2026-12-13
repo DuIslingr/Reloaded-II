@@ -21,7 +21,7 @@ public class NuGetDependencyResolver : IDependencyResolver
         var result        = new ModDependencyResolveResult();
         
         if (newestPackage != null)
-            result.FoundDependencies.Add(await WebDownloadablePackage.FromNuGetAsync(newestPackage.Generic, newestPackage.Repository));
+            result.FoundDependencies.Add(await WebDownloadablePackage.FromNuGetAsync(newestPackage.Generic, newestPackage.Repository, false, false, false, token));
         else
             result.NotFoundDependencies.Add(packageId);
         

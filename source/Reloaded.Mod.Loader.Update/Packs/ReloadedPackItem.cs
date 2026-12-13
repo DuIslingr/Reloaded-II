@@ -56,6 +56,7 @@ public class ReloadedPackItem
     /// <returns>True if succeeded, else false.</returns>
     public async Task<TryDownloadResult> TryDownloadAsync(string outFolder, UpdaterData updaterData, IProgress<double>? progress, CancellationToken token = default)
     {
+        token.ThrowIfCancellationRequested();
         Directory.CreateDirectory(outFolder);
         var mod = new PathTuple<ModConfig>(Path.Combine(outFolder, ModConfig.ConfigFileName), new ModConfig()
         {
@@ -86,6 +87,11 @@ public class ReloadedPackItem
 
             progress?.Report(1);
             return new TryDownloadResult(true, null, null);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // Cancellation is not a failure of this item.
+            throw;
         }
         catch (Exception e)
         {
