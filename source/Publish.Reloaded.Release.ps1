@@ -24,6 +24,11 @@ param (
     $NumberOfDeltaReleases = 3
 )
 
+# Native commands don't stop the script when they fail; check their exit code.
+function Assert-LastExitCode($Step) {
+    if ($LASTEXITCODE -ne 0) { throw "$Step failed with exit code $LASTEXITCODE." }
+}
+
 $PackagesPath = "./Publish/Packages"
 $IgnoreRegexesPath = "./Publish-Settings/Ignore-Regexes.txt"
 $IncludeRegexesPath = "./Publish-Settings/Include-Regexes.txt"
@@ -48,12 +53,15 @@ if (-Not (Test-Path -Path 'Sewer56.Update.Tool')) {
 Write-Host "Creating Current Version Package"
 $toolPath = "./Sewer56.Update.Tool/Sewer56.Update.Tool.dll"
 dotnet $toolPath CreateCopyPackage --folderpath "$CurrentVersionPath" --version "$Version" --outputpath "$PackagesPath/current-version-package" --ignoreregexespath "$IgnoreRegexesPath" --includeregexespath "$IncludeRegexesPath"
+Assert-LastExitCode "CreateCopyPackage"
 
 ## Uncomment for 2nd update and above
 Write-Host "Creating Deltas"
 dotnet $toolPath AutoCreateDelta --outputpath "$PackagesPath" --source GitHub --folderpath "$CurrentVersionPath" --version "$Version" --githubusername "Reloaded-Project" --githubrepositoryname "Reloaded-II" --githublegacyfallbackpattern "Release.zip" --numreleases $NumberOfDeltaReleases --ignoreregexespath "$IgnoreRegexesPath" --includeregexespath "$IncludeRegexesPath" --noprogressbar | Out-File -FilePath "$PackagesListPath" -Encoding utf8 -Append 
+Assert-LastExitCode "AutoCreateDelta"
 
 ## Create Release
 Write-Host "Creating Release"
 dotnet $toolPath CreateRelease --existingpackagespath "$PackagesListPath" --outputpath "$ReleasePath" --packagename "Release" --dontappendversiontopackages
+Assert-LastExitCode "CreateRelease"
 Remove-Item "$PackagesPath" -Recurse -Force

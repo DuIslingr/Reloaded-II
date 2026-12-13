@@ -47,8 +47,9 @@
     If this is true, you should set UseGitHubDelta, UseGameBananaDelta, UseNuGetDelta or equivalent to true.
 
 .PARAMETER MetadataFileName
-    Default: Sewer56.Update.ReleaseMetadata.json
+    Default: Reloaded.Utils.Server.ReleaseMetadata.json
     Name of the release metadata file used to download the delta package.
+    Must match ReleaseMetadataFileName in ModConfig.json, which is the name the publisher uses.
 
 .PARAMETER UseGitHubDelta
     Default: $False
@@ -157,7 +158,7 @@ param (
 
     ## => User: Delta Config
     # Pick one and configure settings below.
-    $MetadataFileName = "Sewer56.Update.ReleaseMetadata.json",
+    $MetadataFileName = "Reloaded.Utils.Server.ReleaseMetadata.json",
     $UseGitHubDelta = $False, # GitHub Releases
     $UseGameBananaDelta = $False,
     $UseNuGetDelta = $False,
@@ -193,12 +194,24 @@ $reloadedToolsPath = "./Publish/Tools/Reloaded-Tools"    # Used to check if tool
 $updateToolsPath   = "./Publish/Tools/Update-Tools"      # Used to check if update tools are installed.
 $reloadedToolPath = "$reloadedToolsPath/Reloaded.Publisher.exe"  # Path to Reloaded publishing tool.
 $updateToolPath   = "$updateToolsPath/Sewer56.Update.Tool.dll" # Path to Update tool.
-$changelogFullPath = [System.IO.Path]::GetFullPath($ChangelogPath)
+$changelogFullPath = $null
+if ($ChangelogPath) { $changelogFullPath = [System.IO.Path]::GetFullPath($ChangelogPath) }
 
 ## => Script <= ##
 # Set Working Directory
 Split-Path $MyInvocation.MyCommand.Path | Push-Location
 [Environment]::CurrentDirectory = $PWD
+
+# Stop at the first failed step, restoring the caller's working directory.
+trap {
+    Pop-Location
+    break
+}
+
+# Native commands don't stop the script when they fail; check their exit code.
+function Assert-LastExitCode($Step) {
+    if ($LASTEXITCODE -ne 0) { throw "$Step failed with exit code $LASTEXITCODE." }
+}
 
 # Convert Booleans
 $IsPrerelease = [bool]::Parse($IsPrerelease)
@@ -247,11 +260,15 @@ function Build {
 
     # Build
     dotnet restore $ProjectPath
+    Assert-LastExitCode "dotnet restore"
     dotnet clean $ProjectPath
+    Assert-LastExitCode "dotnet clean"
 
     if ($BuildR2R) {
         dotnet publish $ProjectPath -c Release -r win-x86 --self-contained false -o "$publishBuildDirectory/x86" /p:PublishReadyToRun=true /p:OutputPath="$TempDirectoryBuild/x86"
+        Assert-LastExitCode "dotnet publish (x86)"
         dotnet publish $ProjectPath -c Release -r win-x64 --self-contained false -o "$publishBuildDirectory/x64" /p:PublishReadyToRun=true /p:OutputPath="$TempDirectoryBuild/x64"
+        Assert-LastExitCode "dotnet publish (x64)"
 
         # Remove Redundant Files
         Move-Item -Path "$publishBuildDirectory/x86/ModConfig.json" -Destination "$publishBuildDirectory/ModConfig.json" -ErrorAction SilentlyContinue
@@ -261,6 +278,7 @@ function Build {
     }
     else {
         dotnet publish $ProjectPath -c Release --self-contained false -o "$publishBuildDirectory" /p:OutputPath="$TempDirectoryBuild"
+        Assert-LastExitCode "dotnet publish"
     }
 
     # Cleanup Unnecessary Files
@@ -290,6 +308,7 @@ function Get-Last-Version {
     }
 
 	Invoke-Expression "dotnet `"$updateToolPath`" $arguments"
+	Assert-LastExitCode "Downloading the last version"
 }
 
 function Get-Common-Publish-Args {
@@ -324,6 +343,7 @@ function Publish-Common {
 	$command = "$reloadedToolPath $arguments"
 	Write-Host "$command`r`n`r`n"
 	Invoke-Expression $command
+	Assert-LastExitCode "Publishing for $PublishTarget"
 }
 
 function Publish-GameBanana {
@@ -342,7 +362,10 @@ function Cleanup {
     Remove-Item $PublishOutputDir -Recurse -ErrorAction SilentlyContinue
     Remove-Item $PublishNuGetDirectory -Recurse -ErrorAction SilentlyContinue
     Remove-Item $PublishGenericDirectory -Recurse -ErrorAction SilentlyContinue
-    Remove-Item $publishBuildDirectory -Recurse -ErrorAction SilentlyContinue
+    # Without a build, the existing build output is the input to publish.
+    if ($Build) {
+        Remove-Item $publishBuildDirectory -Recurse -ErrorAction SilentlyContinue
+    }
     Remove-Item $deltaDirectory -Recurse -ErrorAction SilentlyContinue
 }
 
