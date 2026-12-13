@@ -71,7 +71,7 @@ public class GitHubReleasesResolverFactoryTests : IDisposable
         var mod = _testEnvironmoent.TestModConfigATuple;
 
         // Act
-        var resolverFactory = new NuGetUpdateResolverFactory();
+        var resolverFactory = new GitHubReleasesUpdateResolverFactory();
         var resolver = resolverFactory.GetResolver(mod, null, new UpdaterData(new List<string>(), new CommonPackageResolverSettings()));
 
         // Assert

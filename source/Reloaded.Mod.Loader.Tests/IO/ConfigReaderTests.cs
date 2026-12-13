@@ -68,10 +68,6 @@ public class ConfigReaderTests : IDisposable
             Assert.Equal(_testModConfig, modPathConfigTuple.Config);
             Assert.Equal(_testAppConfig, appPathConfigTuple.Config);
         }
-        catch (Exception)
-        {
-            // ignored
-        }
         finally
         {
             /* Delete directories */
