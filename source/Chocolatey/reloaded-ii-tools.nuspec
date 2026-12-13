@@ -21,15 +21,15 @@
     <description>
 # Description
 
-This is a set of .NET Core self contained tools for working with Reloaded-II. Specifically, building mods and various tasks of automation.
+This is a set of .NET 11 tools (they need the .NET 11 runtime) for working with Reloaded-II. Specifically, building mods and various tasks of automation.
 
 ## List of Tools
 NuGetConverter: Converts Reloaded-II mods and/or zips to NuGet packages.
 
 ## NuGetConverter
-.NET Core Self Contained Tool that creates NuGet packages for Reloaded-II
+.NET 11 Tool that creates NuGet packages for Reloaded-II
 	
-This is a tiny self-contained .NET 5 commandline utility created to convert [Reloaded-II](https://github.com/Reloaded-Project/Reloaded-II) mods into redistributable NuGet packages. 
+This is a tiny .NET 11 commandline utility created to convert [Reloaded-II](https://github.com/Reloaded-Project/Reloaded-II) mods into redistributable NuGet packages. 
 
 ```
 Usage: NuGetConverter.exe [Mod Folder or Archive Path] [Output Path]\
@@ -86,7 +86,7 @@ Created by Sewer56, licensed under GNU LGPL V3
 	</description>
 	
     <dependencies>
-      <dependency id="dotnet-5.0-desktopruntime"  />
+      <dependency id="dotnet-11.0-runtime"  />
     </dependencies>
   </metadata>
   <files>

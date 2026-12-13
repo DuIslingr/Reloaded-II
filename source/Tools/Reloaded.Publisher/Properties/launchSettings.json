@@ -2,7 +2,7 @@
   "profiles": {
     "Reloaded.Publisher": {
       "commandName": "Project",
-      "commandLineArgs": "--outputfolder \"C:\\Users\\sewer\\Desktop\\Temp\\Update Tests\" --modfolder \"C:\\Users\\sewer\\Desktop\\Reloaded II\\Mods\\riders.utils.music\""
+      "commandLineArgs": "--outputfolder \"C:\\Users\\sewer\\Desktop\\Temp\\Update Tests\" --modfolder \"C:\\Users\\sewer\\Desktop\\Reloaded II\\Mods\\riders.utils.music\" --packagename \"riders.utils.music\""
     }
   }
 }

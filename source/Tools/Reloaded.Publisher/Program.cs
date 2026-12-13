@@ -62,5 +62,9 @@ internal class Program
         }, example => example, true);
 
         Console.WriteLine(helpText);
+
+        // Asking for help or the version is not a failure; anything else is.
+        if (!errs.IsHelp() && !errs.IsVersion())
+            Environment.ExitCode = 1;
     }
 }

@@ -2,7 +2,7 @@ namespace NuGetConverter;
 
 class Program
 {
-    static async Task Main(string[] args)
+    static async Task<int> Main(string[] args)
     {
         Console.WriteLine("Reloaded-II NuGet Package Converter\n" +
                           "Converts mod folders or archives into NuGet packages\n" +
@@ -11,12 +11,17 @@ class Program
                           "Example: NuGetConverter.exe reloaded.test.mod reloaded.test.mod.nupkg\n" +
                           "Example: NuGetConverter.exe reloaded.test.mod ./packages/reloaded.test.mod.nupkg");
 
+        if (args.Length < 2)
+            return 1;
+
         var input  = args[0];
         var output = args[1];
         if (File.GetAttributes(input).HasFlag(FileAttributes.Directory))
             Move(await Converter.FromModDirectoryAsync(input, Path.GetDirectoryName(output)), Path.GetFullPath(output));
         else
             Move(await Converter.FromArchiveFileAsync(input, Path.GetDirectoryName(output)), Path.GetFullPath(output));
+
+        return 0;
     }
 
     static void Move(string filePath, string outputPath)
