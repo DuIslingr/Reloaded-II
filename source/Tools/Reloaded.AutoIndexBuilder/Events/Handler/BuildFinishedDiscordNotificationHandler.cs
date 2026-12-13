@@ -26,6 +26,14 @@ public class BuildFinishedDiscordNotificationHandler : INotificationHandler<Buil
         var embed = Extensions.MakeSuccessEmbed($"Build '{entry.FriendlyName}' completed in, {notification.Runtime.TotalSeconds:0.00} seconds.\n" +
                                                 $"Next build in: {entry.MinutesBetweenRefresh} minute(s).", "Build Completed!");
 
-        await channel!.SendMessageAsync(embed: embed);
+        // A failed notification must not stop the build from being pushed.
+        try
+        {
+            await channel!.SendMessageAsync(embed: embed);
+        }
+        catch (Exception e)
+        {
+            _logger.Warning(e, "Failed to send build notification for {source}", entry.FriendlyName);
+        }
     }
 }

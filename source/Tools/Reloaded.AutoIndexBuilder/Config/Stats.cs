@@ -48,7 +48,7 @@ public class Stats
     /// </summary>
     public async Task WriteAsync()
     {
-        await using FileStream statsFile = new FileStream(Paths.StatsPath, FileMode.OpenOrCreate);
+        await using FileStream statsFile = new FileStream(Paths.StatsPath, FileMode.Create);
         await JsonSerializer.SerializeAsync(statsFile, this);
     }
 }

@@ -50,7 +50,11 @@ public class IndexBuilderService : IJob
     /// </summary>
     public async Task InitAsync()
     {
-        foreach (var source in _settings.Sources)
+        List<SourceEntry> sources;
+        lock (_settings.Sources)
+            sources = _settings.Sources.ToList();
+
+        foreach (var source in sources)
         {
             if (!source.Enabled)
                 continue;
@@ -84,11 +88,37 @@ public class IndexBuilderService : IJob
     }
 
     /// <summary>
-    /// Removes a source from the scheduler.
+    /// Removes a source from the scheduler, then removes its packages from the index and publishes it.
+    /// Remove the source from <see cref="Settings.Sources"/> before calling this.
     /// </summary>
     public async Task RemoveSourceAsync(SourceEntry source)
     {
         await _scheduler.DeleteJob(JobKey.Create(source.FriendlyName));
+
+        // Builds of the remaining sources clean up the index too, but if this was the last source there are none.
+        await _blockConcurrencySema.WaitAsync();
+        try
+        {
+            _gitPusherService.ResetToRemote();
+            var indexApi = new IndexApi(_settings.GitRepoPath);
+            var index    = await indexApi.GetOrCreateLocalIndexAsync();
+            await RemoveUnconfiguredSourcesAsync(index);
+            _gitPusherService.Push($"Removed {source.FriendlyName}");
+        }
+        finally
+        {
+            _blockConcurrencySema.Release();
+        }
+    }
+
+    private async Task RemoveUnconfiguredSourcesAsync(Mod.Loader.Update.Index.Structures.Index index)
+    {
+        var cleanupBuilder = new IndexBuilder();
+        lock (_settings.Sources)
+            cleanupBuilder.Sources.AddRange(_settings.Sources);
+
+        cleanupBuilder.RemoveNotInBuilder(index);
+        await cleanupBuilder.WriteToDiskAsync(index);
     }
 
     public async Task Execute(IJobExecutionContext context)
@@ -123,10 +153,7 @@ public class IndexBuilderService : IJob
         index = await builder.UpdateAsync(index);
 
         // Delete Unused
-        var cleanupBuilder = new IndexBuilder();
-        cleanupBuilder.Sources.AddRange(_settings.Sources);
-        cleanupBuilder.RemoveNotInBuilder(index);
-        await cleanupBuilder.WriteToDiskAsync(index);
+        await RemoveUnconfiguredSourcesAsync(index);
 
         // Update Stats
         _stats.TotalBuilds += 1;

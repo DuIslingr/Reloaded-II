@@ -32,9 +32,14 @@ public class DiscordErrorLoggerTests
     }
 
     [Fact]
-    public void ErrorSink_DoesNotThrowForOversizedError()
+    public void ErrorSink_SendsTruncatedEmbedForOversizedError()
     {
-        var sink = new DiscordErrorLoggerSink(_ => Task.CompletedTask, 0);
+        var sent = new List<Discord.Embed>();
+        var sink = new DiscordErrorLoggerSink(embed =>
+        {
+            sent.Add(embed);
+            return Task.CompletedTask;
+        }, 0);
         var exception = new InvalidOperationException(new string('x', 10_000));
         var logEvent = new LogEvent(
             DateTimeOffset.UtcNow,
@@ -46,6 +51,9 @@ public class DiscordErrorLoggerTests
         var error = Record.Exception(() => sink.Emit(logEvent));
 
         Assert.Null(error);
+        var embed = Assert.Single(sent);
+        Assert.True(embed.Description.Length <= Extensions.DiscordEmbedDescriptionLimit);
+        Assert.EndsWith("\n...[truncated]", embed.Description);
     }
 
     [Fact]

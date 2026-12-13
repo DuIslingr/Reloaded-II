@@ -71,6 +71,21 @@ public class Settings
     /// </summary>
     public async Task SaveAsync()
     {
-        await File.WriteAllTextAsync(Paths.ConfigPath, JsonSerializer.Serialize(this, new JsonSerializerOptions() { WriteIndented = true }));
+        // Commands run concurrently; serialise saves so they don't collide on the file or write an older snapshot last.
+        await _saveLock.WaitAsync();
+        try
+        {
+            string json;
+            lock (Sources)
+                json = JsonSerializer.Serialize(this, new JsonSerializerOptions() { WriteIndented = true });
+
+            await File.WriteAllTextAsync(Paths.ConfigPath, json);
+        }
+        finally
+        {
+            _saveLock.Release();
+        }
     }
+
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
 }

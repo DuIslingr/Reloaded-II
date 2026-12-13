@@ -1,5 +1,8 @@
 namespace Reloaded.AutoIndexBuilder.Commands;
 
+// Admin commands: hidden from DMs, where Discord does not apply DefaultMemberPermissions, and refused if run from one anyway.
+[EnabledInDm(false)]
+[RequireContext(ContextType.Guild)]
 public class SetChannelCommand : InteractionModuleBase<SocketInteractionContext>
 {
     private readonly Settings _settings;

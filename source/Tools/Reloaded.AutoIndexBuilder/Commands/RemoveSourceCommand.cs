@@ -1,5 +1,8 @@
 namespace Reloaded.AutoIndexBuilder.Commands;
 
+// Admin commands: hidden from DMs, where Discord does not apply DefaultMemberPermissions, and refused if run from one anyway.
+[EnabledInDm(false)]
+[RequireContext(ContextType.Guild)]
 public class RemoveSourceCommand : InteractionModuleBase<SocketInteractionContext>
 {
     private readonly Settings _settings;
@@ -15,17 +18,26 @@ public class RemoveSourceCommand : InteractionModuleBase<SocketInteractionContex
     [SlashCommand("remove", "Removes a specified source from the index.", false, RunMode.Async)]
     public async Task RemoveSource([Autocomplete(typeof(RemoveAutocompleteHandler))] string? sourceName)
     {
-        var source = _settings.Sources.FirstOrDefault(x => x.FriendlyName.Equals(sourceName, StringComparison.OrdinalIgnoreCase));
+        SourceEntry? source;
+        lock (_settings.Sources)
+        {
+            source = _settings.Sources.FirstOrDefault(x => x.FriendlyName.Equals(sourceName, StringComparison.OrdinalIgnoreCase));
+            if (source != null)
+                _settings.Sources.Remove(source);
+        }
+
         if (source == null)
         {
             await RespondAsync(embed: Extensions.MakeErrorEmbed($"Source {sourceName} was not found!", "Source Not Found!"));
             return;
         }
 
-        await _indexBuilder.RemoveSourceAsync(source);
-        _settings.Sources.Remove(source);
+        // Removing the source's packages from the published index involves git, which takes longer than
+        // the 3 seconds Discord allows before the first response.
+        await DeferAsync();
         await _settings.SaveAsync();
-        await RespondAsync(embed: Extensions.MakeSuccessEmbed($"Source {sourceName} has been removed!", "Source Removed!"));
+        await _indexBuilder.RemoveSourceAsync(source);
+        await FollowupAsync(embed: Extensions.MakeSuccessEmbed($"Source {sourceName} has been removed!", "Source Removed!"));
     }
 
     public class RemoveAutocompleteHandler : AutocompleteHandler
@@ -34,16 +46,19 @@ public class RemoveSourceCommand : InteractionModuleBase<SocketInteractionContex
         {
             var settings = services.GetRequiredService<Settings>();
             var test = autocompleteInteraction.Data.Current.Value.ToString();
-            
+            List<SourceEntry> sources;
+            lock (settings.Sources)
+                sources = settings.Sources.ToList();
+
             if (string.IsNullOrEmpty(test))
             {
-                var results = settings.Sources.Select(x => new AutocompleteResult(x.FriendlyName, x.FriendlyName));
+                var results = sources.Select(x => new AutocompleteResult(x.FriendlyName, x.FriendlyName));
                 return Task.FromResult(AutocompletionResult.FromSuccess(results.Take(25)));
             }
             else
             {
                 // Note: This could be optimised.
-                var results = settings.Sources.Where(x => x.FriendlyName.Contains(test, StringComparison.OrdinalIgnoreCase))
+                var results = sources.Where(x => x.FriendlyName.Contains(test, StringComparison.OrdinalIgnoreCase))
                                       .OrderBy(entry => entry.FriendlyName)
                                       .Select(x => new AutocompleteResult(x.FriendlyName, x.FriendlyName));
 
