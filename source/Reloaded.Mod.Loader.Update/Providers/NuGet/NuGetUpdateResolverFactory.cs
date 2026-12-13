@@ -37,6 +37,14 @@ public class NuGetUpdateResolverFactory : IUpdateResolverFactory
         var nuspecFilePath = Path.Combine(modDirectory!, $"{IO.Utility.IOEx.ForceValidFilePath(mod.Config.ModId)}.nuspec");
         if (File.Exists(nuspecFilePath))
         {
+            // If deleting the nuspec failed on an earlier run, the NuGet config may since have been
+            // restricted to specific repositories; don't reset it to allow any repository again.
+            if (this.TryGetConfiguration<NuGetConfig>(mod, out _))
+            {
+                IOEx.TryDeleteFile(nuspecFilePath);
+                return;
+            }
+
             this.SetConfiguration(mod, new NuGetConfig()
             {
                 AllowUpdateFromAnyRepository = true,
@@ -57,8 +65,10 @@ public class NuGetUpdateResolverFactory : IUpdateResolverFactory
         // Get all URLs
         if (this.TryGetConfiguration<NuGetConfig>(mod, out var nugetConfig))
         {
-            foreach (var url in nugetConfig!.DefaultRepositoryUrls)
-                urls.Add(url);
+            // A config file can hold null for the list.
+            if (nugetConfig!.DefaultRepositoryUrls != null)
+                foreach (var url in nugetConfig.DefaultRepositoryUrls)
+                    urls.Add(url);
 
             if (nugetConfig.AllowUpdateFromAnyRepository)
                 foreach (var url in data.NuGetFeeds)

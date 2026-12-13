@@ -55,6 +55,14 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
         var gitHubConfigPath = GitHubConfig.GetFilePath(GetModDirectory(mod));
         if (File.Exists(gitHubConfigPath))
         {
+            // If deleting the legacy file failed on an earlier run, the integrated config may
+            // since have been changed; don't overwrite it again.
+            if (this.TryGetConfiguration<GitHubConfig>(mod, out _))
+            {
+                IOEx.TryDeleteFile(gitHubConfigPath);
+                return;
+            }
+
             var githubConfig = IConfig<GitHubConfig>.FromPath(gitHubConfigPath);
             this.SetConfiguration(mod, githubConfig);
             mod.Save();
@@ -68,10 +76,15 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
         var gitHubConfigPath = GitHubUserConfig.GetFilePath(GetModDirectory(mod));
         if (File.Exists(gitHubConfigPath) && userConfig != null)
         {
+            // Delete the legacy file first and only apply it once it's gone; otherwise a file
+            // that can't be deleted would overwrite the user's setting on every run.
             var githubConfig = IConfig<GitHubUserConfig>.FromPath(gitHubConfigPath);
+            IOEx.TryDeleteFile(gitHubConfigPath);
+            if (File.Exists(gitHubConfigPath))
+                return;
+
             userConfig.Config.AllowPrereleases = githubConfig.EnablePrereleases;
             userConfig.Save();
-            IOEx.TryDeleteFile(gitHubConfigPath);
         }
     }
 

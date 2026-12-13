@@ -52,6 +52,14 @@ public class GameBananaUpdateResolverFactory : IUpdateResolverFactory
         var configPath = GameBananaConfig.GetFilePath(GetModDirectory(mod));
         if (File.Exists(configPath))
         {
+            // If deleting the legacy file failed on an earlier run, the integrated config may
+            // since have been changed; don't overwrite it again.
+            if (this.TryGetConfiguration<GameBananaConfig>(mod, out _))
+            {
+                IOEx.TryDeleteFile(configPath);
+                return;
+            }
+
             var gbConfig = IConfig<GameBananaConfig>.FromPath(configPath);
             this.SetConfiguration(mod, gbConfig);
             mod.Save();
