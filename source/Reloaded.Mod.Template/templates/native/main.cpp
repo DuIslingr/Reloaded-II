@@ -18,8 +18,9 @@ static void mod_start()
     // Example: handle the user changing settings in the launcher while the game runs.
     // auto watcher = config.watch([](reloaded::ModConfig& cfg) { ... });
 
+    // _TRUNCATE cuts a long message (e.g. a long CustomFile path) short; swprintf_s would abort instead.
     wchar_t message[512];
-    swprintf_s(message, L"[Native Template] enabled=%d volume=%lld brightness=%.2f quality=%d file='%ls'\n",
+    _snwprintf_s(message, _TRUNCATE, L"[Native Template] enabled=%d volume=%lld brightness=%.2f quality=%d file='%ls'\n",
                enabled ? 1 : 0, volume, brightness, quality, file.c_str());
     OutputDebugStringW(message);
 }

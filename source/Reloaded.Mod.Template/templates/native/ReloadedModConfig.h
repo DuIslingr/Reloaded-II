@@ -98,7 +98,7 @@ namespace reloaded
         {
             size_t pos = 0;
             Json result;
-            if (!parse_value(utf8, pos, result) || !skip_ws(utf8, pos) || pos != utf8.size())
+            if (!parse_value(utf8, pos, result, 0) || !skip_ws(utf8, pos) || pos != utf8.size())
                 return std::nullopt;
 
             return result;
@@ -124,11 +124,24 @@ namespace reloaded
             out.clear();
             char buffer[8192];
             DWORD read = 0;
-            while (ReadFile(file, buffer, sizeof(buffer), &read, nullptr) && read > 0)
+            bool success = true;
+            while (true)
+            {
+                // Only a successful zero-byte read means end of file; a failed read leaves a partial document.
+                if (!ReadFile(file, buffer, sizeof(buffer), &read, nullptr))
+                {
+                    success = false;
+                    break;
+                }
+
+                if (read == 0)
+                    break;
+
                 out.append(buffer, read);
+            }
 
             CloseHandle(file);
-            return true;
+            return success;
         }
 
         static bool skip_ws(const std::string& s, size_t& pos)
@@ -138,16 +151,21 @@ namespace reloaded
             return true;
         }
 
-        static bool parse_value(const std::string& s, size_t& pos, Json& out)
+        // Deeper documents are rejected rather than risking the stack; config files are nowhere near this.
+        static constexpr int max_depth = 64;
+
+        static bool parse_value(const std::string& s, size_t& pos, Json& out, int depth)
         {
             if (!skip_ws(s, pos) || pos >= s.size())
                 return false;
 
             char c = s[pos];
+            if ((c == '{' || c == '[') && depth >= max_depth)
+                return false;
             if (c == '{')
-                return parse_object(s, pos, out);
+                return parse_object(s, pos, out, depth + 1);
             if (c == '[')
-                return parse_array(s, pos, out);
+                return parse_array(s, pos, out, depth + 1);
             if (c == '"')
             {
                 out.type = Type::String;
@@ -161,7 +179,7 @@ namespace reloaded
             return parse_number(s, pos, out);
         }
 
-        static bool parse_object(const std::string& s, size_t& pos, Json& out)
+        static bool parse_object(const std::string& s, size_t& pos, Json& out, int depth)
         {
             out.type = Type::Object;
             pos++; // consume '{'
@@ -187,7 +205,7 @@ namespace reloaded
                 pos++;
 
                 Json value;
-                if (!parse_value(s, pos, value))
+                if (!parse_value(s, pos, value, depth))
                     return false;
 
                 out.members.emplace_back(std::move(key), std::move(value));
@@ -213,7 +231,7 @@ namespace reloaded
             }
         }
 
-        static bool parse_array(const std::string& s, size_t& pos, Json& out)
+        static bool parse_array(const std::string& s, size_t& pos, Json& out, int depth)
         {
             out.type = Type::Array;
             pos++; // consume '['
@@ -228,7 +246,7 @@ namespace reloaded
             while (true)
             {
                 Json value;
-                if (!parse_value(s, pos, value))
+                if (!parse_value(s, pos, value, depth))
                     return false;
 
                 out.items.push_back(std::move(value));
@@ -333,6 +351,10 @@ namespace reloaded
                     continue;
                 }
 
+                // JSON requires control characters inside strings to be escaped.
+                if (c < 0x20)
+                    return false;
+
                 out += (char)c;
                 pos++;
             }
@@ -373,27 +395,72 @@ namespace reloaded
             return false;
         }
 
+        // Length of the JSON number at 'pos' (-?(0|[1-9][0-9]*)(.[0-9]+)?([eE][+-]?[0-9]+)?), or 0 if there is none.
+        // The converters below also accept forms JSON does not, such as 01, inf, nan or hex.
+        static size_t json_number_length(const std::string& s, size_t pos)
+        {
+            size_t end = pos;
+            auto is_digit = [&](size_t at) { return at < s.size() && s[at] >= '0' && s[at] <= '9'; };
+
+            if (end < s.size() && s[end] == '-')
+                end++;
+
+            if (!is_digit(end))
+                return 0;
+
+            if (s[end] == '0')
+                end++;
+            else
+                while (is_digit(end))
+                    end++;
+
+            if (end < s.size() && s[end] == '.')
+            {
+                end++;
+                if (!is_digit(end))
+                    return 0;
+                while (is_digit(end))
+                    end++;
+            }
+
+            if (end < s.size() && (s[end] == 'e' || s[end] == 'E'))
+            {
+                end++;
+                if (end < s.size() && (s[end] == '+' || s[end] == '-'))
+                    end++;
+                if (!is_digit(end))
+                    return 0;
+                while (is_digit(end))
+                    end++;
+            }
+
+            return end - pos;
+        }
+
         static bool parse_number(const std::string& s, size_t& pos, Json& out)
         {
+            size_t length = json_number_length(s, pos);
+            if (length == 0)
+                return false;
+
             const char* start = s.data() + pos;
-            const char* limit = s.data() + s.size();
+            const char* limit = start + length;
             double value = 0.0;
 
 #if defined(__cpp_lib_to_chars) && __cpp_lib_to_chars >= 201611L
             auto result = std::from_chars(start, limit, value);
-            if (result.ec != std::errc() && result.ec != std::errc::result_out_of_range)
+            if ((result.ec != std::errc() && result.ec != std::errc::result_out_of_range) || result.ptr != limit)
                 return false;
-
-            pos += (size_t)(result.ptr - start);
 #else
             static _locale_t c_locale = _create_locale(LC_NUMERIC, "C");
+            std::string number(start, length);
             char* end = nullptr;
-            value = _strtod_l(start, &end, c_locale);
-            if (end == start)
+            value = _strtod_l(number.c_str(), &end, c_locale);
+            if (end != number.c_str() + length)
                 return false;
-
-            pos += (size_t)(end - start);
 #endif
+
+            pos += length;
 
             out.type = Type::Number;
             out.number = value;
@@ -485,16 +552,16 @@ namespace reloaded
     // Folder containing the DLL (or EXE) this code was compiled into.
     inline const std::wstring& this_module_directory()
     {
-        static std::wstring directory;
-        if (directory.empty())
+        // Initialised once; C++ makes concurrent first calls wait for it.
+        static const std::wstring directory = []()
         {
             HMODULE module = nullptr;
             GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)&this_module_directory, &module);
 
             wchar_t path[MAX_PATH * 4];
             DWORD length = GetModuleFileNameW(module, path, (DWORD)std::size(path));
-            directory = directory_of(std::wstring(path, length));
-        }
+            return directory_of(std::wstring(path, length));
+        }();
 
         return directory;
     }
@@ -512,6 +579,9 @@ namespace reloaded
         std::wstring config_directory; // Folder where the launcher writes user settings.
         std::string mod_id;
         ReloadedLoaderApi* loader = nullptr; 
+
+        // Bumped whenever start info is stored, so paths resolved before then are resolved again.
+        std::atomic<unsigned int> generation{ 0 };
     };
 
     // Filled by the ReloadedStartEx export; safe to read after mod start.
@@ -591,6 +661,7 @@ namespace reloaded
             stored.mod_id = info->mod_id; // already UTF-8, matching the loader API.
 
         stored.loader = info->loader;
+        stored.generation.fetch_add(1, std::memory_order_acq_rel);
     }
 
     // The loader API wrapper handed to this mod, or null on older loaders.
@@ -687,9 +758,18 @@ namespace reloaded
         {
             resolve_paths();
 
+            // One load at a time, so an older read can never be committed after a newer one.
+            std::lock_guard<std::mutex> load_guard(_load_lock);
+
+            // Take the write time before reading: if the file is saved while we read, the stored
+            // time is older than the file and changed_on_disk() reports it.
+            std::wstring path = values_path();
+            FILETIME write_time = {};
+            bool has_write_time = get_write_time(path, write_time);
+
             // Parse outside the lock; the file reads are the slow part.
             auto schema = Json::parse_file(schema_path());
-            auto values = Json::parse_file(values_path());
+            auto values = Json::parse_file(path);
 
             std::lock_guard<std::recursive_mutex> guard(_lock);
             if (schema)
@@ -699,7 +779,8 @@ namespace reloaded
                 return false;
 
             _values = std::move(*values);
-            remember_write_time();
+            if (has_write_time)
+                _write_time = write_time;
             return true;
         }
 
@@ -716,8 +797,9 @@ namespace reloaded
 
         // Starts a thread that reloads the config and calls the callback when the
         // values file changes. The OS wakes the thread, no polling involved.
-        // Keep the returned thread; detach it or join it on unload.
+        // Keep the returned thread. On unload, call stop_watching() and join it.
         // Dropping it on the floor while it still runs kills the process.
+        // The destructor also waits for watchers to finish, as they use this object.
         [[nodiscard]] std::thread watch(const std::function<void(ModConfig&)>& callback)
         {
 
@@ -725,10 +807,33 @@ namespace reloaded
             if (_stop_requested.load(std::memory_order_acquire) || stop_event == nullptr)
                 return std::thread([]() {}); // already stopped so hand back a finished thread
 
-            return std::thread([this, callback, stop_event]()
+            HANDLE done_event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+            HANDLE started_event = CreateEventW(nullptr, TRUE, FALSE, nullptr);
+            if (done_event == nullptr || started_event == nullptr)
+            {
+                if (done_event != nullptr) CloseHandle(done_event);
+                if (started_event != nullptr) CloseHandle(started_event);
+                return std::thread([]() {});
+            }
+
+            // The thread hands back a handle to itself (std::thread::native_handle is not a Win32
+            // handle everywhere), so we wait for it to start. Don't call watch() from DllMain.
+            HANDLE thread_handle = nullptr;
+            std::thread thread([this, callback, stop_event, done_event, started_event, &thread_handle]()
                 {
+                    DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &thread_handle, SYNCHRONIZE, FALSE, 0);
+                    SetEvent(started_event);
+
                     WatchThread(callback, stop_event);
+                    SetEvent(done_event); // Last use of this object by the thread.
                 });
+
+            WaitForSingleObject(started_event, INFINITE);
+            CloseHandle(started_event);
+
+            std::lock_guard<std::recursive_mutex> guard(_lock);
+            _watchers.push_back({ done_event, thread_handle });
+            return thread;
         }
 
         // Wakes up any threads started by watch(); they exit soon after.
@@ -744,6 +849,18 @@ namespace reloaded
         ~ModConfig()
         {
             stop_watching();
+
+            // Watchers use this object and the stop event, so wait until they are done with both.
+            // A watcher counts as done once it signals so, or once its thread is gone (at process exit
+            // the OS ends threads before static destructors run, so they never signal).
+            for (const auto& watcher : _watchers)
+            {
+                HANDLE handles[2] = { watcher.done_event, watcher.thread };
+                WaitForMultipleObjects(watcher.thread != nullptr ? 2 : 1, handles, FALSE, INFINITE);
+                CloseHandle(watcher.done_event);
+                if (watcher.thread != nullptr)
+                    CloseHandle(watcher.thread);
+            }
 
             HANDLE stop_event = _stop_event.load(std::memory_order_acquire);
             if (stop_event != nullptr)
@@ -783,11 +900,11 @@ namespace reloaded
         {
             std::lock_guard<std::recursive_mutex> guard(_lock);
             const Json* value = find_value(name);
-            if (value != nullptr && value->type == Json::Type::Number)
+            if (value != nullptr && value->type == Json::Type::Number && fits_long_long(value->number))
                 return (long long)value->number;
 
             const Json* def = find_default(name);
-            if (def != nullptr && def->type == Json::Type::Number)
+            if (def != nullptr && def->type == Json::Type::Number && fits_long_long(def->number))
                 return (long long)def->number;
 
             return fallback;
@@ -840,38 +957,77 @@ namespace reloaded
         // or 'fallback' when the value is missing or unknown.
         int get_enum(const char* name, const char* const* members, int member_count, int fallback) const
         {
-            std::string value = get_string(name, "");
-            for (int x = 0; x < member_count; x++)
+            // An unknown saved member falls back to the schema default before the fallback argument.
+            std::lock_guard<std::recursive_mutex> guard(_lock);
+            for (const Json* value : { find_value(name), find_default(name) })
             {
-                if (value == members[x])
-                    return x;
+                if (value == nullptr || value->type != Json::Type::String)
+                    continue;
+
+                for (int x = 0; x < member_count; x++)
+                {
+                    if (value->text == members[x])
+                        return x;
+                }
             }
 
             return fallback;
         }
 
     private:
+        struct Watcher
+        {
+            HANDLE done_event;
+            HANDLE thread;
+        };
+
         std::wstring _values_file;
-        std::wstring _mod_directory;
-        std::wstring _config_directory;
+
+        // Path cache filled on first use by the (const) getters.
+        mutable std::wstring _mod_directory;
+        mutable std::wstring _config_directory;
+        mutable bool _paths_resolved = false;
+        mutable unsigned int _paths_generation = 0;
+
         Json _values;
         Json _schema_defaults;
         FILETIME _write_time = {};
-        bool _paths_resolved = false;
         std::atomic<HANDLE> _stop_event{ nullptr };
         std::atomic_bool _stop_requested{ false };
+        std::vector<Watcher> _watchers;
 
         mutable std::recursive_mutex _lock;
+        std::mutex _load_lock;
+
+        static bool fits_long_long(double value)
+        {
+            // Also false for NaN.
+            return value >= -9223372036854775808.0 && value < 9223372036854775808.0;
+        }
+
+        static bool get_write_time(const std::wstring& path, FILETIME& time)
+        {
+            WIN32_FILE_ATTRIBUTE_DATA data;
+            if (!GetFileAttributesExW(path.c_str(), GetFileExInfoStandard, &data))
+                return false;
+
+            time = data.ftLastWriteTime;
+            return true;
+        }
 
         void resolve_paths() const
         {
             std::lock_guard<std::recursive_mutex> guard(_lock);
-            if (_paths_resolved)
+            const NativeModInfo& info = native_mod_info();
+
+            // Paths resolved before the loader stored the start info (e.g. from DllMain) are
+            // only the DLL-folder fallback, so resolve again once it has.
+            unsigned int generation = info.generation.load(std::memory_order_acquire);
+            if (_paths_resolved && _paths_generation == generation)
                 return;
 
-            // Cast away to keep the getters const; resolution happens at most once.
-            auto* self = const_cast<ModConfig*>(this);
-            const NativeModInfo& info = native_mod_info();
+            _mod_directory.clear();
+            _config_directory.clear();
 
             if (info.loader != nullptr && info.loader->api_version >= 1 && !info.mod_id.empty())
             {
@@ -880,36 +1036,37 @@ namespace reloaded
 
                 if (mod_directory != nullptr)
                 {
-                    self->_mod_directory = with_trailing_separator(mod_directory);
+                    _mod_directory = with_trailing_separator(mod_directory);
                     free_string(mod_directory);
                 }
 
                 if (config_directory != nullptr)
                 {
-                    self->_config_directory = with_trailing_separator(config_directory);
+                    _config_directory = with_trailing_separator(config_directory);
                     free_string(config_directory);
                 }
             }
 
             // Fallback: the folders copied into the start info.
-            if (self->_mod_directory.empty() && !info.mod_directory.empty())
+            if (_mod_directory.empty() && !info.mod_directory.empty())
             {
-                self->_mod_directory = with_trailing_separator(info.mod_directory);
-                self->_config_directory = with_trailing_separator(info.config_directory.empty() ? info.mod_directory : info.config_directory);
+                _mod_directory = with_trailing_separator(info.mod_directory);
+                _config_directory = with_trailing_separator(info.config_directory.empty() ? info.mod_directory : info.config_directory);
             }
 
             // Last attempt, loaded by another injector: assume the values live next to the DLL.
-            if (self->_mod_directory.empty())
+            if (_mod_directory.empty())
             {
                 const std::wstring& dll_directory = this_module_directory();
-                self->_mod_directory = dll_directory;
-                self->_config_directory = dll_directory;
+                _mod_directory = dll_directory;
+                _config_directory = dll_directory;
             }
 
-            if (self->_config_directory.empty())
-                self->_config_directory = self->_mod_directory;
+            if (_config_directory.empty())
+                _config_directory = _mod_directory;
 
-            self->_paths_resolved = true;
+            _paths_resolved = true;
+            _paths_generation = generation;
         }
 
         const Json* find_value(const char* name) const
@@ -940,6 +1097,15 @@ namespace reloaded
             unsigned char buffer[64 * 1024];
             const DWORD filter = FILE_NOTIFY_CHANGE_FILE_NAME | FILE_NOTIFY_CHANGE_LAST_WRITE | FILE_NOTIFY_CHANGE_SIZE;
 
+            // Reloads and notifies when the file differs from what was last loaded. Used where
+            // notifications may have been missed: before the first watch and after an overflow.
+            auto reconcile = [&]()
+            {
+                if (!_stop_requested.load(std::memory_order_acquire) && changed_on_disk() && load())
+                    callback(*this);
+            };
+
+            bool first_round = true;
             while (true)
             {
                 ResetEvent(change_event);
@@ -949,9 +1115,17 @@ namespace reloaded
                 if (!ReadDirectoryChangesW(directory_handle, buffer, sizeof(buffer), FALSE, filter, nullptr, &overlapped, nullptr))
                     break;
 
-                HANDLE handles[2] = { change_event, stop_event };
+                // A save between the startup load and the watch being set up is not reported; check now.
+                if (first_round)
+                {
+                    first_round = false;
+                    reconcile();
+                }
+
+                // Stop comes first so it wins when both are signalled.
+                HANDLE handles[2] = { stop_event, change_event };
                 DWORD wait = WaitForMultipleObjects(2, handles, FALSE, INFINITE);
-                if (wait != WAIT_OBJECT_0)
+                if (wait != WAIT_OBJECT_0 + 1 || _stop_requested.load(std::memory_order_acquire))
                 {
                     // Stopped, or something went wrong with the wait itself.
                     CancelIoEx(directory_handle, &overlapped);
@@ -965,7 +1139,12 @@ namespace reloaded
                     break;
 
                 if (transferred <= 0)
-                    continue; // Buffer overflowed with too many changes, next round catches up.
+                {
+                    // Buffer overflowed with too many changes; the details are lost, so compare the file.
+                    Sleep(50);
+                    reconcile();
+                    continue;
+                }
 
                 if (!IsValuesFileNotification(buffer, transferred, file_name.c_str()))
                     continue;
@@ -973,8 +1152,12 @@ namespace reloaded
                 // Give the writer a moment to finish, then load
                 // a partially written file is simply read again on the next event.
                 Sleep(50);
-                load();
-                callback(*this);
+                if (_stop_requested.load(std::memory_order_acquire))
+                    break;
+
+                // Only report a change when the new values were actually loaded.
+                if (load())
+                    callback(*this);
             }
 
             CloseHandle(change_event);
@@ -1024,13 +1207,6 @@ namespace reloaded
         const Json* find_default(const char* name) const
         {
             return _schema_defaults.find(name);
-        }
-
-        void remember_write_time()
-        {
-            WIN32_FILE_ATTRIBUTE_DATA data;
-            if (GetFileAttributesExW(values_path().c_str(), GetFileExInfoStandard, &data))
-                _write_time = data.ftLastWriteTime;
         }
 
         // Pulls the defaults of the matching configuration out of the schema.
