@@ -28,6 +28,16 @@ public class Program : IMod
     private LiteNetLibServer? _lnlServer = null!;
 
     /// <summary>
+    /// Orders server creation, configuration updates and unload, which arrive on different threads.
+    /// </summary>
+    private readonly object _serverLock = new();
+
+    /// <summary>
+    /// Set once the mod is unloaded; a server created after that point is disposed straight away.
+    /// </summary>
+    private bool _unloaded;
+
+    /// <summary>
     /// Entry point for your mod.
     /// </summary>
     public async void StartEx(IModLoaderV1 loaderApi, IModConfigV1 modConfig)
@@ -38,23 +48,65 @@ public class Program : IMod
         _modConfig = (IModConfig)modConfig;
         _logger = (ILogger)_modLoader.GetLogger();
 
-        // Your config file is in Config.json.
-        // Need a different name, format or more configurations? Modify the `Configurator`.
-        // If you do not want a config, remove Configuration folder and Config class.
-        var configurator = new Configurator(_modLoader.GetModConfigDirectory(_modConfig.ModId));
-        _configuration = configurator.GetConfiguration<Config>(0);
-        _configuration.ConfigurationUpdated += OnConfigurationUpdated;
+        // This is async void, so anything thrown here would surface on the thread pool and take down the game.
+        try
+        {
+            // Your config file is in Config.json.
+            // Need a different name, format or more configurations? Modify the `Configurator`.
+            // If you do not want a config, remove Configuration folder and Config class.
+            try
+            {
+                var configurator = new Configurator(_modLoader.GetModConfigDirectory(_modConfig.ModId));
+                _configuration = configurator.GetConfiguration<Config>(0);
+                _configuration.ConfigurationUpdated += OnConfigurationUpdated;
+            }
+            catch (Exception ex)
+            {
+                _logger.WriteLine($"[{_modConfig.ModId}] Failed to read configuration, using defaults until the game is restarted: {ex.Message}");
+                _configuration = new Config();
+            }
 
-        // Start the server on another thread so we don't delay startup with JIT overhead.
-        _lnlServer = await Task.Run(() => LiteNetLibServer.Create(_logger, _modLoader, _configuration));
+            // Start the server on another thread so we don't delay startup with JIT overhead.
+            var startConfig = _configuration;
+            var server = await Task.Run(() => LiteNetLibServer.Create(_logger, _modLoader, startConfig));
+            lock (_serverLock)
+            {
+                if (_unloaded)
+                {
+                    server.Dispose();
+                    return;
+                }
+
+                _lnlServer = server;
+
+                // Apply a configuration that arrived while the server was being created.
+                if (!ReferenceEquals(startConfig, _configuration))
+                    _lnlServer.RestartWithConfig(_configuration);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.WriteLine($"[{_modConfig.ModId}] Failed to start server: {ex.Message}\n{ex.StackTrace}");
+        }
     }
 
     private void OnConfigurationUpdated(IConfigurable obj)
     {
-        // Replace configuration with new.
-        _configuration = (Config)obj;
-        _logger.WriteLine($"[{_modConfig.ModId}] Config Updated: Restarting Server!");
-        _lnlServer?.RestartWithConfig(_configuration);
+        lock (_serverLock)
+        {
+            // A reload that raced with Unload created a new watcher; stop it too.
+            if (_unloaded)
+            {
+                ((Config)obj).DisposeEvents();
+                return;
+            }
+
+            // Replace configuration with new.
+            _configuration = (Config)obj;
+            _logger.WriteLine($"[{_modConfig.ModId}] Config Updated: Restarting Server!");
+            try { _lnlServer?.RestartWithConfig(_configuration); }
+            catch (Exception ex) { _logger.WriteLine($"[{_modConfig.ModId}] Failed to restart server: {ex.Message}"); }
+        }
     }
 
     /* Mod loader actions. */
@@ -62,7 +114,23 @@ public class Program : IMod
 
     public void Resume() { /* Not Implemented */ }
 
-    public void Unload() { _lnlServer?.Dispose(); }
+    public void Unload()
+    {
+        lock (_serverLock)
+        {
+            _unloaded = true;
+
+            // Stop watching the config file, so later edits don't restart a disposed server.
+            if (_configuration != null)
+            {
+                _configuration.ConfigurationUpdated -= OnConfigurationUpdated;
+                _configuration.DisposeEvents();
+            }
+
+            _lnlServer?.Dispose();
+            _lnlServer = null;
+        }
+    }
 
     /*  If CanSuspend == false, suspend and resume button are disabled in Launcher and Suspend()/Resume() will never be called.
         If CanUnload == false, unload button is disabled in Launcher and Unload() will never be called.
