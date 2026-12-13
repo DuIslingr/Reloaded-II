@@ -129,6 +129,30 @@ public class ModInstallSafetyTests : IDisposable
     }
 
     [Fact]
+    public void ModDiscovery_IgnoresLeftoverInstallFolders()
+    {
+        var installed = Path.Combine(_mods, "test.mod");
+        WriteMod(installed, "test.mod", "new.dll");
+        WriteMod(Path.Combine(_mods, ModInstallFolders.GetBackupFolderName("test.mod")), "test.mod", "old.dll");
+        WriteMod(Path.Combine(_mods, ModInstallFolders.GetStagingFolderName("other.mod")), "other.mod", "partial.dll");
+
+        var mods = ModConfig.GetAllMods(_mods);
+
+        Assert.Equal(new[] { Path.Combine(installed, ModConfig.ConfigFileName) }, mods.Select(x => x.Path));
+    }
+
+    [Theory]
+    [InlineData(".test.mod.old-abcd1234.xyz", true)]
+    [InlineData(".test.mod.installing-abcd1234.xyz", true)]
+    [InlineData("test.mod.old-abcd1234.xyz", false)]
+    [InlineData(".test.mod", false)]
+    [InlineData("test.mod", false)]
+    public void ModInstallFolders_RecognisesOnlyItsOwnNames(string name, bool expected)
+    {
+        Assert.Equal(expected, ModInstallFolders.IsTemporaryFolderName(name));
+    }
+
+    [Fact]
     public async Task ReloadedPack_RejectsModIdOutsideOutputFolder()
     {
         var output = Path.Combine(_root, "PackOut");

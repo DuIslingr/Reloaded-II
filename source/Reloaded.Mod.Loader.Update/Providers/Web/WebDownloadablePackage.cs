@@ -173,8 +173,9 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         Directory.CreateDirectory(parent);
 
         // Same folder as the target, so the swap below is a rename on one volume.
-        var staging = Path.Combine(parent, $".{name}.installing-{Path.GetRandomFileName()}");
-        var backup = Path.Combine(parent, $".{name}.old-{Path.GetRandomFileName()}");
+        // Mod discovery ignores both folders, so a leftover copy is never loaded in place of the real mod.
+        var staging = Path.Combine(parent, ModInstallFolders.GetStagingFolderName(name));
+        var backup = Path.Combine(parent, ModInstallFolders.GetBackupFolderName(name));
         var movedOld = false;
         var replaced = false;
         try
