@@ -61,7 +61,11 @@ load_assembly_and_get_function_pointer_fn CoreCLR::get_dotnet_load_assembly(cons
 	// Load .NET Core
 	hostfxr_handle context = nullptr;
 	int rc = m_init_fptr(config_path, nullptr, &context);
-	if (rc != 0 || context == nullptr)
+
+	// hostfxr returns positive success codes when a runtime is already running in the process (for example in a .NET game):
+	// 1 (Success_HostAlreadyInitialized) and 2 (Success_DifferentRuntimeProperties). Only negative codes are errors;
+	// an incompatible running runtime is reported as an error code.
+	if (rc < 0 || context == nullptr)
 	{
 		m_close_fptr(context);
 		return nullptr;
