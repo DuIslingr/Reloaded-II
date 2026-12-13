@@ -32,4 +32,43 @@ public class PublisherTests
         Assert.Equal(2, metadata.Releases.Count);
         Assert.Contains(metadata.Releases, item => item.ReleaseType == PackageType.Delta);
     }
+    [Fact]
+    public async Task KeepsReleaseHistoryWithCustomMetadataFileName()
+    {
+        // Arrange
+        using var oldVersionFolder = new TemporaryFolderAllocation();
+        using var curVersionFolder = new TemporaryFolderAllocation();
+        var zipUnarchiver = new ZipPackageExtractor();
+
+        await zipUnarchiver.ExtractPackageAsync(TestArchiveFile, curVersionFolder.FolderPath);
+        await zipUnarchiver.ExtractPackageAsync(TestArchiveFileOld, oldVersionFolder.FolderPath);
+
+        using var outputFolder = new TemporaryFolderAllocation();
+        const string metadataFileName = "Custom.ReleaseMetadata.json";
+        var oldTuple = ConfigReader<ModConfig>.ReadConfigurations(oldVersionFolder.FolderPath, ModConfig.ConfigFileName)[0];
+        var curTuple = ConfigReader<ModConfig>.ReadConfigurations(curVersionFolder.FolderPath, ModConfig.ConfigFileName)[0];
+
+        // Act: publish the old version, then the new one into the same folder.
+        await Publisher.PublishAsync(new Publisher.PublishArgs()
+        {
+            OutputFolder = outputFolder.FolderPath,
+            ModTuple = oldTuple,
+            PackageName = "Old",
+            MetadataFileName = metadataFileName
+        });
+
+        var metadata = await Publisher.PublishAsync(new Publisher.PublishArgs()
+        {
+            OutputFolder = outputFolder.FolderPath,
+            ModTuple = curTuple,
+            PackageName = "New",
+            MetadataFileName = metadataFileName
+        });
+
+        // Assert
+        Assert.Contains(metadata.Releases, item => item.Version == oldTuple.Config.ModVersion);
+        Assert.Contains(metadata.Releases, item => item.Version == curTuple.Config.ModVersion);
+        var defaultName = Sewer56.Update.Packaging.Structures.ReleaseMetadata.DefaultFileName;
+        Assert.False(new Sewer56.Update.Packaging.Structures.ReleaseMetadata().CanReadFromDirectory(outputFolder.FolderPath, defaultName, out _, out _));
+    }
 }
