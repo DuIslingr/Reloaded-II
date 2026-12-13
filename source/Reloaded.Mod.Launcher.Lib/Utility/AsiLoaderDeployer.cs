@@ -69,16 +69,66 @@ public class AsiLoaderDeployer
     public void DeployAsiLoader(out string? asiLoaderPath, out string bootstrapperPath)
     {
         asiLoaderPath = null;
-        DeployBootstrapper(out bool alreadyHasAsiPlugins, out bootstrapperPath);
-        if (alreadyHasAsiPlugins) 
-            return;
+        bootstrapperPath = GetBootstrapperInstallPath(out bool alreadyHasAsiPlugins);
 
-        var appLocation = ApplicationConfig.GetAbsoluteAppLocation(Application);
-        using var peParser = new BasicPeParser(appLocation);
-        var appDirectory = Path.GetDirectoryName(appLocation);
-        var dllName      = GetFirstSupportedDllFile(peParser);
-        asiLoaderPath    = Path.Combine(appDirectory!, dllName!);
-        ExtractAsiLoader(asiLoaderPath, !peParser.Is32BitHeader);
+        // The loader goes in before the bootstrapper: an .asi in the game folder is what makes later runs
+        // assume the loader is installed, so a failed loader install must not leave the bootstrapper behind.
+        string? backupPath = null;
+        var loaderWritten = false;
+        try
+        {
+            if (!alreadyHasAsiPlugins)
+            {
+                var appLocation = ApplicationConfig.GetAbsoluteAppLocation(Application);
+                using var peParser = new BasicPeParser(appLocation);
+                var appDirectory = Path.GetDirectoryName(appLocation)!;
+                var supportedDlls = peParser.Is32BitHeader ? AsiLoaderSupportedDll32 : AsiLoaderSupportedDll64;
+                var dllName = ChooseLoaderDllName(peParser.GetImportDescriptorNames(), supportedDlls,
+                    name => File.Exists(Path.Combine(appDirectory, name)));
+                asiLoaderPath = Path.Combine(appDirectory, dllName!);
+
+                // Every usable name is taken (e.g. by another tool's proxy DLL); keep that file instead of losing it.
+                if (File.Exists(asiLoaderPath))
+                {
+                    backupPath = GetFreeBackupPath(asiLoaderPath, File.Exists);
+                    File.Move(asiLoaderPath, backupPath);
+                }
+
+                ExtractAsiLoader(asiLoaderPath, !peParser.Is32BitHeader);
+                loaderWritten = true;
+            }
+
+            DeployBootstrapper(bootstrapperPath);
+        }
+        catch
+        {
+            var loaderPath = asiLoaderPath;
+            if (loaderWritten)
+                ActionWrappers.TryCatchDiscard(() => File.Delete(loaderPath!));
+            if (backupPath != null && !File.Exists(loaderPath))
+                ActionWrappers.TryCatchDiscard(() => File.Move(backupPath, loaderPath!));
+            throw;
+        }
+    }
+
+    /// <summary>
+    /// Picks the DLL name to install the loader as: the first supported import of the executable,
+    /// preferring one that does not already exist in the game folder.
+    /// </summary>
+    internal static string? ChooseLoaderDllName(IEnumerable<string> imports, string[] supportedDlls, Func<string, bool> exists)
+    {
+        var candidates = supportedDlls.Where(x => imports.Contains(x, StringComparer.OrdinalIgnoreCase)).ToArray();
+        return candidates.FirstOrDefault(x => !exists(x)) ?? candidates.FirstOrDefault();
+    }
+
+    /// <summary>Returns '[path].bak', or '[path].N.bak' when that already exists.</summary>
+    internal static string GetFreeBackupPath(string path, Func<string, bool> exists)
+    {
+        var backupPath = $"{path}.bak";
+        for (int index = 1; exists(backupPath); index++)
+            backupPath = $"{path}.{index}.bak";
+
+        return backupPath;
     }
 
     /// <summary>
@@ -148,9 +198,8 @@ public class AsiLoaderDeployer
         return pluginDirectory;
     }
 
-    private void DeployBootstrapper(out bool alreadyHasAsiPlugins, out string bootstrapperInstallPath)
+    private void DeployBootstrapper(string bootstrapperInstallPath)
     {
-        bootstrapperInstallPath = GetBootstrapperInstallPath(out alreadyHasAsiPlugins);
         var bootstrapperDir = Path.GetDirectoryName(bootstrapperInstallPath);
 
         if (!Directory.Exists(bootstrapperDir))
@@ -193,9 +242,21 @@ public class AsiLoaderDeployer
         var libraryDirectory = Path.GetDirectoryName(Assembly.GetEntryAssembly()!.Location);
         var compressedLoaderPath = $"{libraryDirectory}/Loader/Asi/UltimateAsiLoader.7z";
             
-        var archive = new SevenZipExtractor(compressedLoaderPath);
-        using var writeStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.Write);
-        archive.ExtractFile(is64bit ? "ASILoader64.dll" : "ASILoader32.dll", writeStream);
+        // Extract to a temporary file so a failure cannot leave a truncated DLL that the game would load.
+        var tempPath = $"{filePath}.tmp";
+        try
+        {
+            using (var archive = new SevenZipExtractor(compressedLoaderPath))
+            using (var writeStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+                archive.ExtractFile(is64bit ? "ASILoader64.dll" : "ASILoader32.dll", writeStream);
+
+            File.Move(tempPath, filePath);
+        }
+        catch
+        {
+            ActionWrappers.TryCatchDiscard(() => File.Delete(tempPath));
+            throw;
+        }
     }
 
     #region Constants

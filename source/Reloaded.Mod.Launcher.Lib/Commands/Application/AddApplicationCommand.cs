@@ -129,7 +129,7 @@ public class AddApplicationCommand : ICommand
             if (deployer.CanDeploy())
             {
                 deployer.DeployAsiLoader(out var loaderPath, out var bootstrapperPath);
-                DeployAsiLoaderCommand.PrintDeployedAsiLoaderInfo(loaderPath!, bootstrapperPath);
+                DeployAsiLoaderCommand.PrintDeployedAsiLoaderInfo(bootstrapperPath, loaderPath);
                 config.DontInject = true;
             }
             else
