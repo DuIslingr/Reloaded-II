@@ -32,6 +32,8 @@ HANDLE initializeThreadHandle;
 HANDLE bootstrapperMemoryMappedFileHandle;
 HANDLE failureStatusMappedFileHandle;
 EntryPointParameters entryPointParameters;
+string_t addedDllDirectory;
+string_t previousDllDirectory;
 
 // Reloaded Init Functions
 DWORD WINAPI load_reloaded_async(LPVOID lpParam);
@@ -46,6 +48,8 @@ std::wstring get_reloaded_bootstrapper_name();
 bool load_reloaded(ReloadedPaths& reloadedPaths);
 void report_failure(const char* message, const char* title);
 void publish_failure_status(const char* message);
+string_t get_dll_directory();
+void restore_dll_directory();
 
 /* Entry point */
 BOOL APIENTRY DllMain(HMODULE hModule, DWORD  ul_reason_for_call, LPVOID lpReserved)
@@ -110,8 +114,11 @@ bool preload_setup_info()
 		if (Utilities::file_exists(dllDirectory + L"\\" + PORTABLE_MODE_FILE))
 			reboot_via_launcher();
 
-		/* Add current directory to list of DLL paths. */
-		SetDllDirectoryW(dllDirectory.c_str());
+		/* Add current directory to list of DLL paths while Reloaded starts. SetDllDirectoryW replaces any directory
+		   the game set, so remember it and put it back afterwards (see restore_dll_directory). */
+		previousDllDirectory = get_dll_directory();
+		if (SetDllDirectoryW(dllDirectory.c_str()))
+			addedDllDirectory = dllDirectory;
 
 		/* Find Reloaded */
 		LoaderConfig config = LoaderConfig();
@@ -130,19 +137,49 @@ bool preload_setup_info()
 
 DWORD WINAPI load_reloaded_async(LPVOID lpParam)
 {
-	if (!preload_setup_info())
-		return 0;
+	if (preload_setup_info())
+	{
+		// An exception escaping this thread would terminate the game without telling anyone why.
+		try
+		{
+			load_reloaded(paths);
+		}
+		catch (std::exception& exception)
+		{
+			report_failure(exception.what(), "[Bootstrapper] Failed to Load Reloaded-II");
+		}
+	}
 
-	// An exception escaping this thread would terminate the game without telling anyone why.
-	try
-	{
-		load_reloaded(paths);
-	}
-	catch (std::exception& exception)
-	{
-		report_failure(exception.what(), "[Bootstrapper] Failed to Load Reloaded-II");
-	}
+	restore_dll_directory();
 	return 0;
+}
+
+/**
+ * \brief Returns the directory set with SetDllDirectoryW, or an empty string if none is set.
+ */
+string_t get_dll_directory()
+{
+	const DWORD size = GetDllDirectoryW(0, nullptr);
+	if (size == 0)
+		return string_t();
+
+	string_t directory(size, L'\0');
+	const DWORD length = GetDllDirectoryW(size, &directory[0]);
+	directory.resize(length < size ? length : 0);
+	return directory;
+}
+
+/**
+ * \brief Puts back the DLL directory that was set before the bootstrapper added its own, unless the game has
+ *        changed it in the meantime.
+ */
+void restore_dll_directory()
+{
+	if (addedDllDirectory.empty() || get_dll_directory() != addedDllDirectory)
+		return;
+
+	// A null directory restores the default search order.
+	SetDllDirectoryW(previousDllDirectory.empty() ? nullptr : previousDllDirectory.c_str());
 }
 
 /**
