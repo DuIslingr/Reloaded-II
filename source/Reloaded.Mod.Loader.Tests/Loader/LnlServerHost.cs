@@ -45,6 +45,44 @@ public class LnlServerHost : IAsyncLifetime
     public Task DisposeAsync() { Dispose(); return Task.CompletedTask; }
 
     [Fact]
+    public async Task Reconnects_To_The_Port_Given_On_Reconnect()
+    {
+        // Arrange: a client connected to one server, told to reconnect to another.
+        var config = new Utils.Server.Configuration.Config();
+        var first  = LiteNetLibServer.Create(_loader.Logger, _loader.Manager.LoaderApi, config);
+        var second = LiteNetLibServer.Create(_loader.Logger, _loader.Manager.LoaderApi, config);
+        var firstDisposed = false;
+        var client = new LiteNetLibClient(IPAddress.Loopback, "", first.Host.Manager.LocalPort, tryReconnectOnConnectionLoss: true);
+        try
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (!client.IsConnected && watch.ElapsedMilliseconds < 5000) await Task.Delay(10);
+            Assert.True(client.IsConnected);
+
+            var outcome = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OverrideDetailsOnReconnect += () => (null, second.Host.Manager.LocalPort);
+            client.OnConnected += _ => outcome.TrySetResult(true);
+            client.OnConnectionLost += _ => outcome.TrySetResult(false);
+
+            // Act
+            first.Dispose();
+            firstDisposed = true;
+
+            // Assert
+            var completed = await Task.WhenAny(outcome.Task, Task.Delay(15000));
+            Assert.True(completed == outcome.Task, "Client neither reconnected nor reported the connection as lost.");
+            Assert.True(outcome.Task.Result, "Client gave up instead of reconnecting to the new port.");
+        }
+        finally
+        {
+            client.Host.Dispose();
+            if (!firstDisposed)
+                first.Dispose();
+            second.Dispose();
+        }
+    }
+
+    [Fact]
     public async Task LoadedModsCount()
     {
         var  response = await _client.GetLoadedModsAsync(RequestTimeout);
