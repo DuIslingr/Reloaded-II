@@ -41,6 +41,8 @@ bool claim_reloaded_loading();
 bool preload_setup_info();
 
 void reboot_via_launcher(); // If ReloadedPortable.txt exists in DLL directory.
+std::wstring get_arguments_from_command_line(const wchar_t* commandLine);
+std::wstring quote_argument(const std::wstring& argument);
 bool is_reloaded_already_loaded();
 bool is_reloaded_bootstrapper_already_loaded();
 void set_reloaded_bootstrapper_already_loaded();
@@ -252,21 +254,28 @@ void reboot_via_launcher()
 	LPWSTR rawCommandLine = GetCommandLineW();
 	args = CommandLineToArgvW(rawCommandLine, &numArgs);
 
+	if (args == nullptr)
+		throw std::exception("Failed to read the command line for the portable mode relaunch.");
+
 	// Assemble commandline components.
 	std::wstring launchPath = args[0];
-	std::wstring arguments;
+	LocalFree(args);
 
-	for (int x = 1; x < numArgs; x++)
-	{
+	// The launcher appends these to the game's command line as they are, so pass the game's arguments exactly as
+	// they were given (keeping their quoting), not re-joined from the split argv.
+	std::wstring arguments = get_arguments_from_command_line(rawCommandLine);
+
+	// The launcher strips quote characters from both ends of option values; keep the game's own quotes off the ends.
+	if (!arguments.empty() && arguments.front() == L'"')
+		arguments.insert(0, L" ");
+	if (!arguments.empty() && arguments.back() == L'"')
 		arguments += L" ";
-		arguments += args[x];
-	}
 
 	// Make launcher commandline.
 	LoaderConfig config = LoaderConfig();
 	std::wstring commandLine = L"\"" + config.get_launcher_path() + L"\" "; // Reloaded Launcher
 	commandLine += PARAMETER_LAUNCH + L" \"" + launchPath + L"\" "; // Launch path
-	commandLine += PARAMETER_ARGUMENTS + L" \"" + arguments + L"\" "; // Arguments
+	commandLine += PARAMETER_ARGUMENTS + L" " + quote_argument(arguments) + L" "; // Arguments
 	commandLine += PARAMETER_KILL + L" \"" + std::to_wstring(GetCurrentProcessId()) + L"\" "; // Kill this process.
 
 	// Launch launcher.
@@ -282,6 +291,63 @@ void reboot_via_launcher()
 		CloseHandle(pi.hProcess);
 		CloseHandle(pi.hThread);
 	}
+}
+
+/**
+ * \brief Returns everything after the program name in a command line, unchanged.
+ *        The program name ends the way CommandLineToArgvW ends argv[0]: at the closing quote if it starts with one,
+ *        otherwise at the first space or tab.
+ */
+std::wstring get_arguments_from_command_line(const wchar_t* commandLine)
+{
+	const wchar_t* position = commandLine;
+	if (*position == L'"')
+	{
+		position++;
+		while (*position != L'\0' && *position != L'"')
+			position++;
+
+		if (*position == L'"')
+			position++;
+	}
+	else
+	{
+		while (*position != L'\0' && *position != L' ' && *position != L'\t')
+			position++;
+	}
+
+	return std::wstring(position);
+}
+
+/**
+ * \brief Quotes a value so the standard Windows command line parsing reads it back as one argument, unchanged.
+ *        Backslashes are only special before a quote: those runs are doubled and the quote itself is escaped.
+ */
+std::wstring quote_argument(const std::wstring& argument)
+{
+	std::wstring quoted = L"\"";
+	size_t backslashes = 0;
+	for (const wchar_t character : argument)
+	{
+		if (character == L'\\')
+		{
+			backslashes++;
+			continue;
+		}
+
+		if (character == L'"')
+			quoted.append(backslashes * 2 + 1, L'\\');
+		else
+			quoted.append(backslashes, L'\\');
+
+		backslashes = 0;
+		quoted += character;
+	}
+
+	// Backslashes before the closing quote must be doubled too.
+	quoted.append(backslashes * 2, L'\\');
+	quoted += L'"';
+	return quoted;
 }
 
 /**
