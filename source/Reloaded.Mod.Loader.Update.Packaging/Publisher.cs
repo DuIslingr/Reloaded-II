@@ -141,18 +141,23 @@ public static class Publisher
         var defaultMetadataName = ReleaseMetadata.DefaultFileName;
         var metadataReader = new ReleaseMetadata();
         string? temporaryMetadataPath = null;
-        if (args.MetadataFileName != defaultMetadataName
-            && !metadataReader.CanReadFromDirectory(args.OutputFolder, defaultMetadataName, out _, out _)
-            && metadataReader.CanReadFromDirectory(args.OutputFolder, args.MetadataFileName, out _, out _))
-        {
-            var existing = await metadataReader.ReadFromDirectoryOrDefaultAsync(args.OutputFolder, args.MetadataFileName);
-            await existing.ToDirectoryAsync(args.OutputFolder, defaultMetadataName, compressionScheme);
-            metadataReader.CanReadFromDirectory(args.OutputFolder, defaultMetadataName, out _, out temporaryMetadataPath);
-        }
-
         ReleaseMetadata metadata;
         try
         {
+            if (args.MetadataFileName != defaultMetadataName
+                && !metadataReader.CanReadFromDirectory(args.OutputFolder, defaultMetadataName, out _, out _)
+                && metadataReader.CanReadFromDirectory(args.OutputFolder, args.MetadataFileName, out _, out _))
+            {
+                var existing = await metadataReader.ReadFromDirectoryOrDefaultAsync(args.OutputFolder, args.MetadataFileName);
+
+                // Note the path before writing, so a copy left half written (e.g. disk full) is removed too and
+                // can't be mistaken for real metadata by the next publish.
+                temporaryMetadataPath = Path.Combine(args.OutputFolder, JsonCompressionExtensions.GetCompressedFileName(defaultMetadataName, compressionScheme));
+                await existing.ToDirectoryAsync(args.OutputFolder, defaultMetadataName, compressionScheme);
+                if (metadataReader.CanReadFromDirectory(args.OutputFolder, defaultMetadataName, out _, out var writtenPath))
+                    temporaryMetadataPath = writtenPath;
+            }
+
             metadata = await builder.BuildAsync(buildArgs, args.Progress);
         }
         finally
