@@ -19,11 +19,12 @@ public partial class MainWindow : GlowWindow
     
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        InstallTask = ViewModel.InstallReloadedAsync(Cli.Cli.Settings);
-        await InstallTask.ConfigureAwait(false);
+        var installTask = ViewModel.InstallReloadedAsync(Cli.Cli.Settings);
+        InstallTask = installTask;
+        var installed = await installTask.ConfigureAwait(false);
         Application.Current.Dispatcher.Invoke(() =>
         {
-            Application.Current.Shutdown(0);
+            Application.Current.Shutdown(installed ? 0 : 1);
         });
     }
 

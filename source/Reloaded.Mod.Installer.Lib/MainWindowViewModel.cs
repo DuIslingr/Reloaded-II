@@ -34,7 +34,8 @@ public class MainWindowViewModel : ObservableObject
     /// </summary>
     public CancellationTokenSource CancellationToken { get; } = new();
 
-    public async Task InstallReloadedAsync(Settings settings)
+    /// <returns>True if Reloaded was installed, false if the install was aborted, cancelled or failed.</returns>
+    public async Task<bool> InstallReloadedAsync(Settings settings)
     {
         // Note: All of this code is terrible, I don't have the time to make it good.
         
@@ -54,7 +55,7 @@ public class MainWindowViewModel : ObservableObject
             Native.MessageBox(IntPtr.Zero, $"An existing installation has been detected at:\n{settings.InstallLocation}\n\n" +
                                            $"To prevent data loss, installation will be aborted.\n" +
                                            $"If you wish to reinstall, delete or move the existing installation.", "Existing Installation", MB_OK | MB_ICONINFORMATION);
-            return;
+            return false;
         }
         
         // Step
@@ -78,7 +79,9 @@ public class MainWindowViewModel : ObservableObject
 
             // 0.20
             CurrentStepNo = 1;
-            ExtractReloaded(settings.InstallLocation, downloadLocation, progressSlicer.Slice(0.05));
+            // Extraction is synchronous; keep it off the GUI thread so the window stays responsive.
+            var extractProgress = progressSlicer.Slice(0.05);
+            await Task.Run(() => ExtractReloaded(settings.InstallLocation, downloadLocation, extractProgress));
             if (CancellationToken.IsCancellationRequested)
                 throw new TaskCanceledException();
 
@@ -97,7 +100,9 @@ public class MainWindowViewModel : ObservableObject
             if (!string.IsNullOrEmpty(protonTricksSuffix))
                 shortcutPath = CombineWithForwardSlash(Path.GetDirectoryName(settings.InstallLocation)!, "Reloaded-II - " + SanitizeFileName(protonTricksSuffix) + ".lnk");
             
-            if (settings.CreateShortcut)
+            // Without the native path of the install folder (manual destination outside Z:) the Proton
+            // shortcut would point nowhere, so skip it.
+            if (settings.CreateShortcut && !(isProton && string.IsNullOrEmpty(nativeInstallFolder)))
             {
                 CurrentStepDescription = "Creating Shortcut";
                 if (!isProton)
@@ -118,7 +123,7 @@ public class MainWindowViewModel : ObservableObject
             }
 
             if (!settings.HideNonErrorGuiMessages && isProton)
-                Native.MessageBox(IntPtr.Zero, $"Reloaded was installed via Proton to your Desktop.\nYou can find it at: {nativeInstallFolder}", "Installation Complete", MB_OK | MB_ICONINFORMATION);
+                Native.MessageBox(IntPtr.Zero, $"Reloaded was installed via Proton.\nYou can find it at: {(string.IsNullOrEmpty(nativeInstallFolder) ? settings.InstallLocation : nativeInstallFolder)}", "Installation Complete", MB_OK | MB_ICONINFORMATION);
             
             if (settings.StartReloaded)
             {
@@ -126,6 +131,8 @@ public class MainWindowViewModel : ObservableObject
                 // meant to be used in admin mode.
                 StartProcessWithReducedPrivileges(executablePath);
             }
+
+            return true;
         }
         catch (TaskCanceledException)
         {
@@ -141,6 +148,8 @@ public class MainWindowViewModel : ObservableObject
                               $"Inner Exception: {e.InnerException}\n" +
                               $"Stack Trace: {e.StackTrace}", "Error in Installing Reloaded", MB_OK);
         }
+
+        return false;
     }
     private void MakeProtonShortcut(string? userName, string protonTricksSuffix, string shortcutPath, string nativeExecutablePath)
     {
@@ -149,7 +158,7 @@ public class MainWindowViewModel : ObservableObject
 """
 [Desktop Entry]
 Name=Reloaded-II ({SUFFIX})
-Exec=bash -ic 'protontricks-launch --appid {APPID} "{NATIVEPATH}"'
+Exec=bash -ic {COMMAND}
 Type=Application
 StartupNotify=true
 Comment=Reloaded II installation for {SUFFIX}
@@ -158,12 +167,13 @@ Icon={RELOADEDFOLDER}/Mods/reloaded.sharedlib.hooks/Preview.png
 StartupWMClass=reloaded-ii.exe
 """;
         // reloaded.sharedlib.hooks is present in all Reloaded installs after boot, so we can use that... for now.
+        // Paths can contain characters special to the shell and the desktop file (e.g. "Assassin's Creed"),
+        // so quote the command for bash, then quote that for the Exec key.
+        var command = $"protontricks-launch --appid {Environment.GetEnvironmentVariable("STEAM_APPID")} {QuoteForShell(nativeExecutablePath)}";
         desktopFile = desktopFile.Replace("{USER}", userName);
-        desktopFile = desktopFile.Replace("{APPID}", Environment.GetEnvironmentVariable("STEAM_APPID"));
         desktopFile = desktopFile.Replace("{SUFFIX}", protonTricksSuffix);
-        desktopFile = desktopFile.Replace("{RELOADEDFOLDER}", Path.GetDirectoryName(nativeExecutablePath)!);
-        desktopFile = desktopFile.Replace("{NATIVEPATH}", nativeExecutablePath);
-        desktopFile = desktopFile.Replace('\\', '/');
+        desktopFile = desktopFile.Replace("{RELOADEDFOLDER}", Path.GetDirectoryName(nativeExecutablePath)!.Replace('\\', '/'));
+        desktopFile = desktopFile.Replace("{COMMAND}", QuoteForDesktopExec(command));
         shortcutPath = shortcutPath.Replace('\\', '/');
         shortcutPath = shortcutPath.Replace(".lnk", ".desktop");
 
@@ -202,6 +212,29 @@ StartupWMClass=reloaded-ii.exe
         }
     }
 
+    /// <summary>
+    /// Quotes a value as one POSIX shell word (single quotes; an embedded ' becomes '"'"').
+    /// </summary>
+    private static string QuoteForShell(string value) => "'" + value.Replace("'", "'\"'\"'") + "'";
+
+    /// <summary>
+    /// Quotes a value as one argument of a desktop entry Exec key: escape ", `, $ and \ inside double quotes,
+    /// then apply the string escape for backslashes (which applies before the quoting rule) and double % for field codes.
+    /// </summary>
+    private static string QuoteForDesktopExec(string value)
+    {
+        var quoted = new StringBuilder("\"");
+        foreach (var c in value)
+        {
+            if (c is '"' or '`' or '$' or '\\')
+                quoted.Append('\\');
+            quoted.Append(c);
+        }
+
+        quoted.Append('"');
+        return quoted.ToString().Replace("\\", "\\\\").Replace("%", "%%");
+    }
+
     private static void LinuxTryMarkAsExecutable(string windowsPath)
     {
         windowsPath = windowsPath.Replace('\\', '/');
@@ -236,8 +269,19 @@ StartupWMClass=reloaded-ii.exe
     {
         nativeInstallFolder = "";
         userName = "";
-        if (settings.IsManuallyOverwrittenLocation) return;
         if (string.IsNullOrEmpty(protonTricksSuffix)) return;
+
+        if (settings.IsManuallyOverwrittenLocation)
+        {
+            // Keep the chosen folder, but still work out what the Proton shortcut needs.
+            // Wine maps Z: to the Linux root; for other drives the native path is unknown.
+            userName = Environment.GetEnvironmentVariable("LOGNAME");
+            var location = settings.InstallLocation.Replace('\\', '/');
+            if (!string.IsNullOrEmpty(userName) && location.StartsWith("Z:/", StringComparison.OrdinalIgnoreCase))
+                nativeInstallFolder = location.Substring(2);
+
+            return;
+        }
 
         var desktopDir = GetHomeDesktopDirectoryOnProton(out nativeInstallFolder, out userName);
         var folderName = $"Reloaded-II - {protonTricksSuffix}";
