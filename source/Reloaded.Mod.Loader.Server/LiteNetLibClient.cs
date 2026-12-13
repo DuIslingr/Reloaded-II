@@ -160,9 +160,21 @@ public class LiteNetLibClient : ClientBase, ILiteNetLibRefAction<Acknowledgement
 
         // Keys are 16-bit and wrap around; skip any still held by a pending request
         // so its callback isn't replaced (and later removed) by this one.
-        MessageKey key;
-        do { key = GetNextKey(); }
-        while (!GetValueCallback.TryAdd(key, callback));
+        // Try each key at most once: if all of them are pending, fail instead of spinning until one is freed.
+        MessageKey key = default;
+        var added = false;
+        for (int attempt = 0; attempt <= ushort.MaxValue && !added; attempt++)
+        {
+            key = GetNextKey();
+            added = GetValueCallback.TryAdd(key, callback);
+        }
+
+        if (!added)
+        {
+            var full = new AcknowledgementOrExceptionResponse("Too many requests are waiting for a response from the server.", null);
+            OnReceiveException?.Invoke(full);
+            return new AnyOf<AcknowledgementOrExceptionResponse, TResponse>(full);
+        }
 
         // Serialize structure
         structure.Key = key;

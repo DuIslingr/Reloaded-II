@@ -178,4 +178,27 @@ public class LnlServerHost : IAsyncLifetime
 
         Assert.Equal(ModState.Running, configB.State);
     }
+
+    [Fact]
+    public async Task Request_Fails_Instead_Of_Waiting_When_Every_Key_Is_Pending()
+    {
+        Action<object> pending = _ => { };
+        for (int x = 0; x <= ushort.MaxValue; x++)
+            _client.GetValueCallback.TryAdd((ushort)x, pending);
+
+        try
+        {
+            var request = _client.GetLoadedModsAsync(RequestTimeout);
+            Assert.True(request.IsCompleted);
+
+            var result = await request;
+            Assert.True(result.IsFirst);
+            Assert.True(result.First.IsException());
+            Assert.Equal(ushort.MaxValue + 1, _client.GetValueCallback.Count);
+        }
+        finally
+        {
+            _client.GetValueCallback.Clear();
+        }
+    }
 }
