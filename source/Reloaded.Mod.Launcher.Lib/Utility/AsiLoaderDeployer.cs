@@ -243,18 +243,24 @@ public class AsiLoaderDeployer
         var compressedLoaderPath = $"{libraryDirectory}/Loader/Asi/UltimateAsiLoader.7z";
             
         // Extract to a temporary file so a failure cannot leave a truncated DLL that the game would load.
-        var tempPath = $"{filePath}.tmp";
+        // The name is unique and created new, so a file of the same name already in the game folder is never touched.
+        var tempPath = $"{filePath}.{Guid.NewGuid():N}.tmp";
+        var createdTempFile = false;
         try
         {
             using (var archive = new SevenZipExtractor(compressedLoaderPath))
-            using (var writeStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            using (var writeStream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            {
+                createdTempFile = true;
                 archive.ExtractFile(is64bit ? "ASILoader64.dll" : "ASILoader32.dll", writeStream);
+            }
 
             File.Move(tempPath, filePath);
         }
         catch
         {
-            ActionWrappers.TryCatchDiscard(() => File.Delete(tempPath));
+            if (createdTempFile)
+                ActionWrappers.TryCatchDiscard(() => File.Delete(tempPath));
             throw;
         }
     }
