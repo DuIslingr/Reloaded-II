@@ -111,4 +111,12 @@ public class LauncherUtilityTests
         Assert.Equal(new[] { "missing.mod", "Installed.On", "newly.added" },
             Reloaded.Mod.Launcher.Lib.Models.ViewModel.Dialog.EditModDialogViewModel.MergeDependencies(original, listed));
     }
+
+    [Fact]
+    public void EditingDependenciesKeepsOneTickedInAnyOfTwoRowsWithTheSameId()
+    {
+        var listed = new[] { ("dep.mod", false), ("DEP.MOD", true), ("other.mod", false), ("OTHER.MOD", false) };
+        Assert.Equal(new[] { "dep.mod" },
+            Reloaded.Mod.Launcher.Lib.Models.ViewModel.Dialog.EditModDialogViewModel.MergeDependencies(new[] { "dep.mod", "other.mod" }, listed));
+    }
 }

@@ -167,8 +167,9 @@ public class EditModDialogViewModel : ObservableObject, IDisposable
     internal static string[] MergeDependencies(string[] original, IEnumerable<(string ModId, bool Enabled)> listed)
     {
         var rows = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        // The same ID can be listed twice with different case (two installed copies); it stays a dependency if any is ticked.
         foreach (var (modId, enabled) in listed)
-            rows.TryAdd(modId, enabled);
+            rows[modId] = enabled || (rows.TryGetValue(modId, out var other) && other);
 
         var result = original.Where(id => !rows.TryGetValue(id, out var enabled) || enabled).ToList();
         foreach (var row in rows)
