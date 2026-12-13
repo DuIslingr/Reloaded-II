@@ -5,6 +5,7 @@ import collections
 import datetime
 import hashlib
 import json
+import math
 import pathlib
 import re
 
@@ -24,7 +25,8 @@ next_launch = float('inf')
 for other in root.glob('*/launch.json'):
     stamp = json.loads(other.read_text()).get('startedUnix', 0)
     if stamp > launch['startedUnix']:
-        next_launch = min(next_launch, stamp)
+        # Log names carry whole seconds only, so compare at whole-second precision.
+        next_launch = min(next_launch, math.floor(stamp))
 logs = root / 'compat/pfx/drive_c/users/steamuser/AppData/Roaming/Reloaded-Mod-Loader-II/Logs'
 candidates = []
 for path in logs.glob('* ~ P3R.txt'):
@@ -34,7 +36,7 @@ for path in logs.glob('* ~ P3R.txt'):
         continue
     # Reloaded log filenames use UTC; text-line timestamps use local time.
     created = stamp.replace(tzinfo=datetime.timezone.utc).timestamp()
-    delay = created - launch['startedUnix']
+    delay = created - math.floor(launch['startedUnix'])
     if 0 <= delay <= 30 and created < next_launch:
         candidates.append(path)
 if len(candidates) != 1:

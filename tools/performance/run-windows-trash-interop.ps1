@@ -12,7 +12,8 @@ try {
     Expand-Archive (Join-Path $scratch 'interop.zip') (Join-Path $scratch 'bin')
     $s=[Diagnostics.ProcessStartInfo]::new();$s.FileName=Join-Path $scratch 'bin\TrashProbe.exe'
     $s.UseShellExecute=$false;$s.CreateNoWindow=$true;$s.RedirectStandardOutput=$true;$s.RedirectStandardError=$true
-    $p=[Diagnostics.Process]::new();$p.StartInfo=$s;[void]$p.Start()
+    # Assign $p only after a successful start so cleanup never touches an unstarted process.
+    $proc=[Diagnostics.Process]::new();$proc.StartInfo=$s;[void]$proc.Start();$p=$proc
     $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()
     if(-not $p.WaitForExit(30000)){$p.Kill();$p.WaitForExit();throw 'Owned recycle probe timeout'}
     $result.exitCode=$p.ExitCode;$result.stdout=$stdout.GetAwaiter().GetResult();$result.stderr=$stderr.GetAwaiter().GetResult()

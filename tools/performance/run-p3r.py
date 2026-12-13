@@ -104,7 +104,8 @@ if loader_path.lower().startswith('z:'):
 femc_config = install / 'User/Mods/p3rpc.femc/Config.json'
 ue_config = install / 'User/Mods/Unreal.UE4SS.Reloaded/Config.json'
 record['modSettings'] = {
-    'femc': {k: json.loads(femc_config.read_text()).get(k, True)
+    # Other modes may not install this mod; record its settings as absent (null) then.
+    'femc': {k: json.loads(femc_config.read_text()).get(k, True) if femc_config.exists() else None
              for k in ['DeckCompatibilitySwitch', 'EnableTitleMenu']},
     'ue4ssObjectCache': json.loads(ue_config.read_text()).get('UseUObjectArrayCache', True)
     if ue_config.exists() else True}

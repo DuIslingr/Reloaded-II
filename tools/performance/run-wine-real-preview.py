@@ -59,7 +59,8 @@ for index, variant in enumerate(order):
         except OSError:
             pass
     runner = share / (variant + '-build/publish/Reloaded.Mod.Performance.Windows.exe')
-    sample_output = share / f'wine-{args.output.stem}-{index}-{variant}.json'
+    run_id = uuid.uuid4().hex[:8]  # Unique per run so runs sharing a folder and output name never reuse artifacts.
+    sample_output = share / f'wine-{args.output.stem}-{run_id}-{index}-{variant}.json'
     app_arguments = [str(runner), 'preview-install', 'Z:' + str(installation).replace('/', '\\'), 'Z:' + str(sample_output).replace('/', '\\')]
     if args.bootstrap:
         app_arguments = [str(prefix_root / 'compat/pfx/drive_c/Program Files/dotnet/dotnet.exe'),
@@ -69,14 +70,14 @@ for index, variant in enumerate(order):
     unit = 'reloaded-real-preview-' + uuid.uuid4().hex[:12] + '.scope'
     command = ['systemd-run', '--user', '--scope', '--unit=' + unit, '-p', 'MemoryMax=8G', '-p', 'MemorySwapMax=2G',
                str(runtime), '--', str(proton), 'waitforexitandrun', *app_arguments]
-    stdout = share / f'wine-{args.output.stem}-{index}-{variant}.stdout'
-    stderr = share / f'wine-{args.output.stem}-{index}-{variant}.stderr'
+    stdout = share / f'wine-{args.output.stem}-{run_id}-{index}-{variant}.stdout'
+    stderr = share / f'wine-{args.output.stem}-{run_id}-{index}-{variant}.stderr'
     if args.startup_hook:
         env['DOTNET_STARTUP_HOOKS'] = 'Z:' + str(args.startup_hook.resolve()).replace('/', '\\')
         env['RELOADED_EARLY_DIAGNOSTIC'] = 'Z:' + str(sample_output).replace('/', '\\') + '.early'
     if args.host_trace:
         env['COREHOST_TRACE'] = '1'
-        env['COREHOST_TRACEFILE'] = 'Z:' + str(share / f'wine-{args.output.stem}-{index}-{variant}-host.txt').replace('/', '\\')
+        env['COREHOST_TRACEFILE'] = 'Z:' + str(share / f'wine-{args.output.stem}-{run_id}-{index}-{variant}-host.txt').replace('/', '\\')
     samples = []
     started = time.monotonic()
     child = None
@@ -88,7 +89,7 @@ for index, variant in enumerate(order):
                 if time.monotonic() - started > 180:
                     raise TimeoutError('Wine preview exceeded180seconds.')
                 if group is None:
-                    value = subprocess.run(['systemctl', '--user', 'show', unit, '-p', 'ControlGroup', '--value'], capture_output=True, text=True).stdout.strip()
+                    value = subprocess.run(['systemctl', '--user', 'show', unit, '-p', 'ControlGroup', '--value'], capture_output=True, text=True, timeout=10).stdout.strip()
                     if value:
                         group = pathlib.Path('/sys/fs/cgroup') / value.lstrip('/')
                 if group and group.exists():
@@ -107,8 +108,15 @@ for index, variant in enumerate(order):
         args.output.write_text(json.dumps(result, indent=2) + '\n')
         print(variant, len(data['rows']), round(sum(r['elapsedMs'] for r in data['rows']), 2), flush=True)
     finally:
-        subprocess.run(['systemctl', '--user', 'stop', unit], capture_output=True, check=False)
+        # Bounded cleanup that cannot replace the original exception.
+        try:
+            subprocess.run(['systemctl', '--user', 'stop', unit], capture_output=True, check=False, timeout=30)
+        except subprocess.TimeoutExpired:
+            pass
         if child and child.poll() is None:
-            child.wait(timeout=10)
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
 result['success'] = True
 args.output.write_text(json.dumps(result, indent=2) + '\n')

@@ -36,6 +36,9 @@ with zipfile.ZipFile(out / 'interop.zip', 'w', zipfile.ZIP_DEFLATED, compresslev
             manifest = json.loads((runtime / 'manifest.json').read_text())
             if manifest['architecture'] != arch:
                 raise ValueError('Runtime architecture mismatch')
+            # The runtime must also be the major version this variant is named for.
+            if not str(manifest['version']).startswith(major + '.'):
+                raise ValueError('Runtime version mismatch: ' + str(manifest['version']) + ' for ' + variant)
         trees = {'dotnet': runtime / 'dotnet',
                  'probe': base / ('probe' + major) / ('publish' if arch == 'x64' else 'publish-x86'),
                  'mod': mod / arch}
@@ -46,9 +49,11 @@ with zipfile.ZipFile(out / 'interop.zip', 'w', zipfile.ZIP_DEFLATED, compresslev
                 raise FileNotFoundError(directory)
             for path in sorted(directory.rglob('*')):
                 if path.is_file():
-                    archive.write(path, pathlib.PurePosixPath(variant) / label / path.relative_to(directory))
+                    data = path.read_bytes()
+                    archive.writestr(zipfile.ZipInfo.from_file(path, str(pathlib.PurePosixPath(variant) / label / path.relative_to(directory))), data, zipfile.ZIP_DEFLATED, 1)
                     if label == 'mod':
-                        mod_hashes[str(path.relative_to(mod))] = hashlib.sha256(path.read_bytes()).hexdigest()
+                        # Hash the bytes that went into the archive, keyed per variant (the mod folder differs by architecture).
+                        mod_hashes[variant + '/' + str(path.relative_to(mod))] = hashlib.sha256(data).hexdigest()
 manifest = {'sha256': hashlib.sha256((out / 'interop.zip').read_bytes()).hexdigest(),
             'variants': variants, 'unchangedModFilesSha256': mod_hashes,
             'scope': 'RET assembly on both architectures; own-child process-exit hook on x64 only.'}

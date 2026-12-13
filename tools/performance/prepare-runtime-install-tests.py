@@ -15,6 +15,9 @@ out = root / 'artifacts/performance/runtime-install'
 previous = root / 'artifacts/performance/windows-remaining'
 trees = {'tests': root / 'source/Reloaded.Mod.Installer.DependencyInstaller.Tests/bin/Release/net9.0',
          'worker': out / 'worker', 'dotnet': previous / 'dotnet', 'test-platform': previous / 'test-platform'}
+for label, folder in trees.items():
+    if not folder.is_dir():
+        raise SystemExit(f'Missing {label} directory: {folder}')
 with zipfile.ZipFile(out / 'installer-tests.zip.pending', 'w', zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
     for label, folder in trees.items():
         for path in sorted(folder.rglob('*')):

@@ -29,6 +29,9 @@ if pathlib.Path(args.completion).name != args.completion or (share / args.comple
 # runner's redirected drive. Hold the VM lease until this client disconnects.
 vm_lease = (pathlib.Path(tempfile.gettempdir()) / f"reloaded-winboat-{os.getuid()}.lock").open("a")
 fcntl.flock(vm_lease, fcntl.LOCK_EX)
+# A queued run may have waited behind another invocation using the same name; check again now that it holds the lease.
+if (share / args.completion).exists():
+    parser.error("Completion must be a new filename in the test share")
 settings = yaml.safe_load((pathlib.Path.home() / ".winboat/docker-compose.yml").read_text())
 service = next(v for v in settings["services"].values() if v.get("container_name") == "WinBoat")
 env = service["environment"]

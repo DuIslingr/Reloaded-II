@@ -43,7 +43,7 @@ patch('Reloaded.Mod.Launcher/Pages/SplashPage.xaml.cs', [
 patch('Reloaded.Mod.Launcher.Lib/Models/ViewModel/DownloadPackagesViewModel.cs', [
     ('        var localTokenSource = CurrentSearchTokenSource;', '        var localTokenSource = CurrentSearchTokenSource;\n        Interlocked.Increment(ref ClientResourceProfile.ActiveSearches);\n        ClientResourceProfile.Mark("search-start");'),
     ('        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }',
-     '        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }\n        finally { Interlocked.Decrement(ref ClientResourceProfile.ActiveSearches); ClientResourceProfile.Mark("search-stop"); }')])
+     '        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { if (ReferenceEquals(localTokenSource, CurrentSearchTokenSource)) Interlocked.Increment(ref ClientResourceProfile.TimedOutSearches); }\n        finally { Interlocked.Decrement(ref ClientResourceProfile.ActiveSearches); ClientResourceProfile.Mark("search-stop"); }')])
 patch('Reloaded.Mod.Loader.Update/Providers/Web/WebDownloadablePackage.cs', [
     ('        /* Extract to Temp Directory */', '        System.Diagnostics.Trace.WriteLine("RELOADED_PROFILE archive-transfer-complete");\n        /* Extract to Temp Directory */'),
     ('        /* Get name of package. */', '        System.Diagnostics.Trace.WriteLine("RELOADED_PROFILE archive-extract-complete");\n        /* Get name of package. */'),

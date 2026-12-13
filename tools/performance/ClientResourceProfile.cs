@@ -19,6 +19,8 @@ public sealed class ClientResourceProfile : EventListener
     private static ClientResourceProfile? Listener;
     public static volatile bool StopRequested;
     public static int ActiveSearches;
+    // Searches whose own 30 second budget expired; their results are stale and must not be measured.
+    public static int TimedOutSearches;
 
     public static void Start()
     {

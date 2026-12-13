@@ -49,11 +49,18 @@ for version in ['10', '11']:
         data = read(prefix + filename)
         if not data['success'] or not data['profileAbsentAfter'] or not data['localCacheAbsentAfter']:
             raise ValueError('Native regression or cleanup failed')
+    # Every expected test group must be present, not just whichever TRX files exist.
+    trx_files = ['loader', 'ui', 'startup', 'requests', 'steam-trash', 'remaining']
+    for name in trx_files:
+        if not (base / ('native' + version) / (name + '.trx')).is_file():
+            raise ValueError('Missing native test results: ' + name + '.trx')
     for path in (base / ('native' + version)).glob('*.trx'):
         evidence[str(path.relative_to(base))] = hashlib.sha256(path.read_bytes()).hexdigest()
         names.update((r.attrib['testName'], r.attrib['outcome']) for r in ET.parse(path).findall('.//{*}UnitTestResult'))
     if not names or any(outcome not in ['Passed', 'NotExecuted'] for _, outcome in names):
         raise ValueError('Missing/failed test coverage')
+    if sum(outcome == 'Passed' for _, outcome in names) != 230 or sum(outcome == 'NotExecuted' for _, outcome in names) != 4:
+        raise ValueError('Unexpected native test counts')
     ui = read('native-client' + version + '/layout-results.json')
     if not ui['success'] or ui['modConfigCount'] != 47 or not ui['profileAbsentAfter'] or not ui['localCacheAbsentAfter']:
         raise ValueError('Native rendered-client check or cleanup failed')
@@ -65,6 +72,8 @@ for version in ['10', '11']:
 native = read('native-preview/preview-results.json')
 if not native['success'] or len(native['rows']) != 10:
     raise ValueError('Incomplete native preview comparison')
+if [r['variant'] for r in native['rows']].count('before') != 5 or [r['variant'] for r in native['rows']].count('after') != 5:
+    raise ValueError('Native preview needs five rows per variant')
 reference = signature(native['rows'][0]['data']['rows'])
 if len(reference) != 47 or not all(signature(r['data']['rows']) == reference for r in native['rows']):
     raise ValueError('Native preview output parity failed')
@@ -95,9 +104,11 @@ for version in ['10', '11']:
         events = [json.loads(line) for line in path.read_text().splitlines()]
         http_events += sum(e['value'].get('kind', '').startswith('http') for e in events)
         index = next(i for i, e in enumerate(events) if e['value'].get('stage') == 'startup-base-page-rendered')
-        resource = events[index - 1]['value']
-        if resource['kind'] != 'resource':
+        # Only samples taken before the startup marker count; never wrap around to the last event.
+        earlier = [e['value'] for e in events[:index] if e['value'].get('kind') == 'resource']
+        if index == 0 or not earlier or events[index - 1]['value'].get('kind') != 'resource':
             raise ValueError('Missing immediate startup resource sample')
+        resource = earlier[-1]
         layout = read(row['layout'] + '/layout.json')
         host = read(row['layout'] + '/host.json')
         if host['exitCode'] != 0 or layout['dpiX'] != 96:
@@ -128,6 +139,13 @@ for version in ['9', '10', '11']:
         required_stage = 'passed' if prefix == 'assembler' else 'exit-hook-passed'
         if row['exitCode'] != 0 or not any(e['stage'] == required_stage for e in events):
             raise ValueError('Wine interop check failed')
+        # Each probe must have run on the expected runtime and architecture, and on the intended thread.
+        if not all(e['runtime'].startswith('.NET ' + version + '.') and e['architecture'] == 'X64' for e in events):
+            raise ValueError('Wine probe ran on an unexpected runtime or architecture')
+        if prefix != 'assembler':
+            hook = [e for e in events if e['stage'] == 'before-exit-hook']
+            if len(hook) != 1 or hook[0]['data']['threadpool'] != (prefix == 'threadpool-hook'):
+                raise ValueError('Wine exit-hook probe ran on the wrong thread')
 result['wine']['interop'] = 'Unchanged existing assembler; own-child process-exit hook on entry thread and thread pool pass on .NET 9.0.23/10.0.16/11.0.1.'
 result['p3r'] = {
     'fixture': 'Owned P3R/Femc 2.7 + PR448, 22-mod dependency closure; existing mod binaries unchanged.',

@@ -25,7 +25,8 @@ try {
     $info=[Diagnostics.ProcessStartInfo]::new();$info.FileName=$runner;$info.WorkingDirectory=$tests
     $info.Arguments='"'+(Join-Path $tests 'Reloaded.Mod.Installer.DependencyInstaller.Tests.dll')+'" /Platform:x64 /Framework:.NETCoreApp,Version=v'+$framework+' /TestAdapterPath:"'+$tests+'" /Logger:trx;LogFileName=installer.trx /ResultsDirectory:"'+$scratch+'"'
     $info.UseShellExecute=$false;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true;$info.CreateNoWindow=$true
-    $p=[Diagnostics.Process]::new();$p.StartInfo=$info;[void]$p.Start()
+    # Assign $p only after a successful start so cleanup never touches an unstarted process.
+    $proc=[Diagnostics.Process]::new();$proc.StartInfo=$info;[void]$proc.Start();$p=$proc
     $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()
     if(-not $p.WaitForExit(180000)){$p.Kill();$p.WaitForExit();throw 'Installer tests timed out'}
     $text=$stdout.GetAwaiter().GetResult();$errors=$stderr.GetAwaiter().GetResult()

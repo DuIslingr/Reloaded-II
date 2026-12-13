@@ -99,8 +99,9 @@ bootstrapper ([baseline-bootstrapper-failure.json](baseline-bootstrapper-failure
 | Loader DLL missing | Launcher waits indefinitely after the error box (probe timeout at 65 s) | Fails in under 0.2 s with the bootstrapper's message |
 | Managed failure, no injection (controls) | Pass | Pass |
 
-Reproduce with `prepare-readiness.py --bootstrapper <dll> --runtime <private runtime> --cases bootstrap-runtime
-bootstrap-config failure no-injection`. The x86 build was linked but not run.
+Reproduce with `prepare-readiness.py --bootstrapper <dll> --bootstrapper-release <release name or local build description>
+--runtime <private runtime> --runtime-version <its version> --cases bootstrap-runtime bootstrap-config failure no-injection`.
+The two version flags default to 9.0.23 and 1.31.0; pass the real values, or the recorded provenance will be wrong. The x86 build was linked but not run.
 
 ## Reproduction
 

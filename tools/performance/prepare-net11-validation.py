@@ -47,6 +47,9 @@ if args.kind == 'installer':
 for tree in trees.values():
     if not tree.is_dir():
         parser.error(f'Missing prepared tools: {tree}')
+    # The archive would otherwise be picked up by the traversal while it is being written.
+    if out == tree.resolve() or out.is_relative_to(tree.resolve()):
+        parser.error(f'Destination must not be inside an input tree: {tree}')
 out.mkdir(parents=True)
 stem = 'installer-tests' if args.kind == 'installer' else 'unit'
 archive = out / (stem + '.zip')

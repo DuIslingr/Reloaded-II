@@ -23,7 +23,8 @@ try {
         $info=[Diagnostics.ProcessStartInfo]::new();$info.FileName=$runner;$info.WorkingDirectory=$tests
         $info.Arguments='"'+(Join-Path $tests 'Reloaded.Mod.Loader.IO.Tests.dll')+'" /Platform:x64 /Framework:.NETCoreApp,Version=v9.0 /TestAdapterPath:"'+$tests+'" /Logger:trx;LogFileName='+$variant+'.trx /ResultsDirectory:"'+$scratch+'"'
         $info.UseShellExecute=$false;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true;$info.CreateNoWindow=$true
-        $p=[Diagnostics.Process]::new();$p.StartInfo=$info;[void]$p.Start()
+        # Assign $p only after a successful start so cleanup never touches an unstarted process.
+        $proc=[Diagnostics.Process]::new();$proc.StartInfo=$info;[void]$proc.Start();$p=$proc
         $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()
         if(-not $p.WaitForExit(180000)){$p.Kill();$p.WaitForExit();throw 'IO tests timed out'}
         [IO.File]::WriteAllText((Join-Path $Share ($variant+'.log')),($stdout.GetAwaiter().GetResult()+"`n"+$stderr.GetAwaiter().GetResult()))
