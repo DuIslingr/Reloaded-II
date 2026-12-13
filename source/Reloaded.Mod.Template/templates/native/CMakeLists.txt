@@ -36,4 +36,7 @@ if (DEFINED ENV{RELOADEDIIMODS})
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/ModConfig.json" "${MOD_OUTPUT_DIR}/ModConfig.json"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/ConfigSchema.json" "${MOD_OUTPUT_DIR}/ConfigSchema.json"
         COMMENT "Deploying mod metadata to ${MOD_OUTPUT_DIR}")
+
+    # Building only the DLL target (e.g. --target ${PROJECT_NAME}) must deploy the JSON files as well.
+    add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}_metadata)
 endif()
