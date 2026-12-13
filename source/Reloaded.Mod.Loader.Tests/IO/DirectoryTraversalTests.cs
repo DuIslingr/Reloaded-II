@@ -58,6 +58,31 @@ public class DirectoryTraversalTests : IDisposable
     }
 
     [Fact]
+    public void GetFilesEx_SkipsSubfolderLinksThatCannotBeResolved()
+    {
+        var good = Path.Combine(_root, "good");
+        Directory.CreateDirectory(good);
+        File.WriteAllText(Path.Combine(good, "ModConfig.json"), "{}");
+
+        // a -> b -> a: neither link resolves, and listing either one fails.
+        if (!TryCreateDirectoryLink(Path.Combine(_root, "a"), Path.Combine(_root, "b")) ||
+            !TryCreateDirectoryLink(Path.Combine(_root, "b"), Path.Combine(_root, "a")))
+            return;
+
+        Assert.Equal(new[] { Path.Combine(good, "ModConfig.json") }, IOEx.GetFilesEx(_root, "ModConfig.json", int.MaxValue, 0));
+    }
+
+    [Fact]
+    public void GetFilesInDirectory_MatchesLikeDirectoryGetFiles()
+    {
+        File.WriteAllText(Path.Combine(_root, "README"), "");
+        File.WriteAllText(Path.Combine(_root, "a.json"), "{}");
+
+        Assert.Equal(Directory.GetFiles(_root, "*.*").Order(), IOEx.GetFilesInDirectory(_root, "*.*").Order());
+        Assert.Contains(Path.Combine(_root, "README"), IOEx.GetFilesInDirectory(_root, "*.*"));
+    }
+
+    [Fact]
     public void GetFilesEx_ReturnsNothingForMissingFolder()
     {
         Assert.Empty(IOEx.GetFilesEx(Path.Combine(_root, "missing"), "ModConfig.json", 2, 1));

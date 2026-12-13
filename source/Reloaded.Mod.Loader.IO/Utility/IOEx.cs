@@ -179,7 +179,7 @@ public static class IOEx
         if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
             GetFilesExDirectories_Generic(directory, fileName, maxDepth, minDepth, 0, files, recurseOnFound, activePath, token);
         else
-            GetFilesExDirectories_Windows(directory, fileName, maxDepth, minDepth, 0, files, recurseOnFound, activePath, token);
+            GetFilesExDirectories_Windows(directory, ToWin32Expression(fileName), maxDepth, minDepth, 0, files, recurseOnFound, activePath, token);
 
         token.ThrowIfCancellationRequested();
         return files;
@@ -203,9 +203,10 @@ public static class IOEx
             return Directory.GetFiles(path, fileName, SearchOption.TopDirectoryOnly);
 
         var filePaths = new List<string>(files.Count);
+        var expression = ToWin32Expression(fileName);
         foreach (var file in files)
         {
-            if (MatchesFileName(fileName, file.FileName))
+            if (MatchesFileName(expression, file.FileName))
                 filePaths.Add(Path.Combine(file.DirectoryPath, file.FileName));
         }
 #pragma warning restore CA1416
@@ -288,9 +289,13 @@ public static class IOEx
         catch (Exception) { /* Ignored */ }
     }
 
-    // Same '*' and '?' wildcards that Directory.GetFiles accepts on the non-Windows path.
-    private static bool MatchesFileName(string pattern, string fileName) =>
-        System.IO.Enumeration.FileSystemName.MatchesSimpleExpression(pattern, fileName, ignoreCase: true);
+    // The native Windows paths match names the way Directory.GetFiles does (Win32-compatible wildcards, so e.g. "*.*"
+    // also matches names without an extension). Translate the pattern once with ToWin32Expression, then match each name.
+    private static string ToWin32Expression(string pattern) =>
+        System.IO.Enumeration.FileSystemName.TranslateWin32Expression(pattern);
+
+    private static bool MatchesFileName(string expression, string fileName) =>
+        System.IO.Enumeration.FileSystemName.MatchesWin32Expression(expression, fileName, ignoreCase: true);
 
     private static StringComparison PathComparison => RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
         ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
@@ -401,7 +406,8 @@ public static class IOEx
 
     /// <summary>
     /// Lists a directory with the runtime's own enumeration, after the native query failed.
-    /// Returns false to skip a subdirectory that is gone (e.g. a broken link) or not readable, as the native query did.
+    /// Returns false to skip a subdirectory that is gone (e.g. a broken link), not readable, or otherwise fails
+    /// (e.g. a link that can't be resolved), as the native query did.
     /// Failures on the starting directory itself (other than it not existing) are thrown, so a caller never mistakes
     /// an unreadable folder for an empty one.
     /// </summary>
@@ -442,7 +448,7 @@ public static class IOEx
             dirInfoBuffer.Clear();
             return false;
         }
-        catch (UnauthorizedAccessException) when (currentDepth > 0)
+        catch (Exception e) when (currentDepth > 0 && (e is IOException or UnauthorizedAccessException))
         {
             fileInfoBuffer.Clear();
             dirInfoBuffer.Clear();
