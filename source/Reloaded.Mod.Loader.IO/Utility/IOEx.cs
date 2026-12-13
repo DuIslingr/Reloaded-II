@@ -16,7 +16,22 @@ public static class IOEx
     /// </summary>
     /// <param name="source">The source path.</param>
     /// <param name="target">The target path.</param>
+    /// <exception cref="ArgumentException">The target is the source directory or inside it.</exception>
     public static void MoveDirectory(string source, string target)
+    {
+        // Moving into itself would keep finding the folders it just created.
+        var comparison = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var fullSource = Path.GetFullPath(source);
+        var fullTarget = Path.GetFullPath(target);
+        if (!Path.EndsInDirectorySeparator(fullSource)) fullSource += Path.DirectorySeparatorChar;
+        if (!Path.EndsInDirectorySeparator(fullTarget)) fullTarget += Path.DirectorySeparatorChar;
+        if (fullTarget.StartsWith(fullSource, comparison))
+            throw new ArgumentException($"Can't move a directory into itself: '{source}' -> '{target}'.", nameof(target));
+
+        MoveDirectoryContents(source, target);
+    }
+
+    private static void MoveDirectoryContents(string source, string target)
     {
         Directory.CreateDirectory(target);
 
@@ -40,7 +55,7 @@ public static class IOEx
         {
             var destSubDirName = Path.GetFileName(sourceSubDirPath);
             var destSubDirPath = Path.Combine(target, destSubDirName);
-            MoveDirectory(sourceSubDirPath, destSubDirPath);
+            MoveDirectoryContents(sourceSubDirPath, destSubDirPath);
         }
     }
 
