@@ -213,14 +213,17 @@ if ($ReadmePath) { $readmeFullPath = [System.IO.Path]::GetFullPath($ReadmePath) 
 ## => Script <= ##
 # Set Working Directory
 $UseScriptDirectory = [bool]::Parse($UseScriptDirectory)
+$locationPushed = $false
 if ($UseScriptDirectory) {
     Split-Path $MyInvocation.MyCommand.Path | Push-Location
+    $locationPushed = $true
     [Environment]::CurrentDirectory = $PWD
 }
 
 # Stop at the first failed step, restoring the caller's working directory.
+# A trap covers the whole script, so only pop a location this script pushed.
 trap {
-    if ($UseScriptDirectory) { Pop-Location }
+    if ($locationPushed) { Pop-Location }
     break
 }
 

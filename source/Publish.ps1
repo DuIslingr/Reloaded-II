@@ -23,9 +23,20 @@ function New-TemporaryDirectory
 }
 
 # Set Working Directory
+$locationPushed = $false
+$buildPath = $null
 Split-Path $MyInvocation.MyCommand.Path | Push-Location
+$locationPushed = $true
 [Environment]::CurrentDirectory = $PWD
 Write-Host "New Current Directory: $(Get-Location)"
+
+# If any step fails (including the release script), remove the temporary build and restore the caller's
+# working directory, then stop with the error. A trap covers the whole script, so check what was set up.
+trap {
+    if ($buildPath) { Remove-Item "$buildPath" -Recurse -Force -ErrorAction SilentlyContinue }
+    if ($locationPushed) { Pop-Location }
+    break
+}
 
 # Build Locations
 $buildPath = New-TemporaryDirectory

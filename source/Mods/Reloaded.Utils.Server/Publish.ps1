@@ -199,12 +199,15 @@ if ($ChangelogPath) { $changelogFullPath = [System.IO.Path]::GetFullPath($Change
 
 ## => Script <= ##
 # Set Working Directory
+$locationPushed = $false
 Split-Path $MyInvocation.MyCommand.Path | Push-Location
+$locationPushed = $true
 [Environment]::CurrentDirectory = $PWD
 
 # Stop at the first failed step, restoring the caller's working directory.
+# A trap covers the whole script, so only pop a location this script pushed.
 trap {
-    Pop-Location
+    if ($locationPushed) { Pop-Location }
     break
 }
 
