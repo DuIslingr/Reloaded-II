@@ -19,4 +19,5 @@ public static class Errors
     public static string ModUnloadNotSupported(string modId)    => $"Load/Unload is not supported by this mod. ({modId})";
 
     public static string ModAlreadyLoaded(string modId)         => $"Mod with specified ID ({modId}) is already loaded.";
+    public static string ModOperationInProgress(string modId)   => $"Mod with specified ID ({modId}) is being loaded, unloaded, suspended or resumed. Try again once that has finished.";
 }
