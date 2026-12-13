@@ -241,9 +241,9 @@ bool load_reloaded(ReloadedPaths& reloadedPaths)
 	}
 
 	// Set path to current dll
-	// Using GetModuleFileNameW
-	entryPointParameters.dll_path = new wchar_t[MAX_PATH];
-	GetModuleFileNameW(thisProcessModule, entryPointParameters.dll_path, MAX_PATH);
+	const string_t dllPath = Utilities::get_module_path(thisProcessModule);
+	entryPointParameters.dll_path = new wchar_t[dllPath.size() + 1];
+	wcscpy_s(entryPointParameters.dll_path, dllPath.size() + 1, dllPath.c_str());
 	initialize(&entryPointParameters, sizeof(EntryPointParameters));
 	return true;
 }
