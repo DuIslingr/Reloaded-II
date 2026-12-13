@@ -1,3 +1,4 @@
+using System.Linq;
 using Index = Reloaded.Mod.Loader.Community.Config.Index;
 
 namespace Reloaded.Mod.Loader.Community;
@@ -46,7 +47,10 @@ public class IndexApi
         if (string.IsNullOrEmpty(appEntry.FilePath))
             throw new ArgumentException($"({nameof(appEntry.FilePath)}) was null or empty.");
 
-        var uri = new Uri(IndexUrl, Routes.GetApplicationPath(appEntry.FilePath));
+        // Escape each path segment so that characters such as '#' or '?' in a file name
+        // are not read as the start of a fragment or query.
+        var escapedPath = string.Join("/", appEntry.FilePath.Split('/', '\\').Select(Uri.EscapeDataString));
+        var uri = new Uri(IndexUrl, Routes.GetApplicationPath(escapedPath));
         var appItem = await DownloadAndDeserialize<AppItem>(uri);
         if (appItem == null)
             throw new Exception("Failed to download package index entry.");

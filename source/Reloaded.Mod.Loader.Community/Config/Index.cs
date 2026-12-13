@@ -5,15 +5,43 @@ namespace Reloaded.Mod.Loader.Community.Config;
 /// </summary>
 public class Index
 {
+    private Dictionary<string, List<IndexAppEntry>> _idToApps = new(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, List<IndexAppEntry>> _hashToAppDictionary = new(StringComparer.OrdinalIgnoreCase);
+
     /// <summary>
     /// Maps a list of individual IDs to matching application profiles.
     /// </summary>
-    public Dictionary<string, List<IndexAppEntry>> IdToApps { get; set; } = new Dictionary<string, List<IndexAppEntry>>(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, List<IndexAppEntry>> IdToApps
+    {
+        get => _idToApps;
+        set => _idToApps = WithIgnoreCaseComparer(value);
+    }
 
     /// <summary>
     /// Maps a list of hashes to matching games.
     /// </summary>
-    public Dictionary<string, List<IndexAppEntry>> HashToAppDictionary { get; set; } = new Dictionary<string, List<IndexAppEntry>>(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, List<IndexAppEntry>> HashToAppDictionary
+    {
+        get => _hashToAppDictionary;
+        set => _hashToAppDictionary = WithIgnoreCaseComparer(value);
+    }
+
+    // The deserializer creates dictionaries with the default (case-sensitive) comparer,
+    // so lookups on a downloaded index would otherwise be case sensitive.
+    private static Dictionary<string, List<IndexAppEntry>> WithIgnoreCaseComparer(Dictionary<string, List<IndexAppEntry>> value)
+    {
+        if (value == null || ReferenceEquals(value.Comparer, StringComparer.OrdinalIgnoreCase))
+            return value!;
+
+        var result = new Dictionary<string, List<IndexAppEntry>>(value.Count, StringComparer.OrdinalIgnoreCase);
+        foreach (var item in value)
+        {
+            if (item.Value != null)
+                GetOrCreateValue(result, item.Key).AddRange(item.Value);
+        }
+
+        return result;
+    }
 
     /// <summary>
     /// Builds a game index given a source folder and outputs it to a given directory.
