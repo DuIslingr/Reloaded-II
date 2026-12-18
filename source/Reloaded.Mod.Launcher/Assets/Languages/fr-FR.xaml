@@ -172,7 +172,7 @@
     <sys:String x:Key="UpdateLoaderUpdate">Mettre à jour</sys:String>
 
     <sys:String x:Key="UpdateLoaderRunningTitle">Applications en cours d'exécution</sys:String>
-    <sys:String x:Key="UpdateLoaderRunningMessage">Vous avez des applications en cours d'exécution avec Reloaded.&#x0a;Les mises à jour seront téléchargées mais ne seront appliquées que lorsque toutes les applications seront terminées.</sys:String>
+    <sys:String x:Key="UpdateLoaderRunningMessage">Vous avez des applications en cours d'exécution avec Reloaded.&#x0a;La mise à jour ne peut pas être effectuée, veuillez fermer toutes les applications.</sys:String>
     <sys:String x:Key="UpdateLoaderProcessList">Liste des processus</sys:String>
 
     <!-- Page « Télécharger des mods » -->
@@ -698,7 +698,7 @@ DRM : « Vous ne posséderez rien et vous serez heureux. »
     <sys:String x:Key="SearchOptionSortViews">Vues</sys:String> 
     
     <sys:String x:Key="SearchOptionAscending">Croissant</sys:String> 
-    <sys:String x:Key="SearchOptionDescending">Ascendant</sys:String>
+    <sys:String x:Key="SearchOptionDescending">Décroissant</sys:String>
     
     <sys:String x:Key="SearchOptionsTooltip">Veuillez noter que certaines sources de téléchargement peuvent ne pas prendre en charge le tri/filtrage.</sys:String> 
     

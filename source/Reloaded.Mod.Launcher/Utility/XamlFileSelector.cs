@@ -27,6 +27,7 @@ public class XamlFileSelector : ResourceDictionary, IResourceFileSelector
 
     private string Directory { get; set; }
     private FileSystemWatcher _directoryWatcher;
+    private ResourceDictionary? _loaded;
 
     /// <inheritdoc />
     public XamlFileSelector(string directoryPath)
@@ -65,7 +66,19 @@ public class XamlFileSelector : ResourceDictionary, IResourceFileSelector
         if (File == null) 
             return;
 
-        Source = new Uri(File, UriKind.RelativeOrAbsolute);
+        var source = new Uri(File, UriKind.RelativeOrAbsolute);
+
+        // When switching or reloading, a file that is being saved can be empty or half written. Load it into its own
+        // dictionary and swap that in only once it loaded, so the current resources stay in place until then.
+        // (Assigning this dictionary's Source would clear it before loading the file.)
+        ResourceDictionary loaded;
+        try { loaded = new ResourceDictionary { Source = source }; }
+        catch (Exception) when (_loaded != null) { return; }
+
+        MergedDictionaries.Add(loaded);
+        if (_loaded != null)
+            MergedDictionaries.Remove(_loaded);
+        _loaded = loaded;
 
         /*
             Cleanup old Dictionaries:
@@ -92,7 +105,21 @@ public class XamlFileSelector : ResourceDictionary, IResourceFileSelector
 
     private void OnAvailableXamlFilesUpdated(object sender, FileSystemEventArgs e)
     {
-        ActionWrappers.ExecuteWithApplicationDispatcher(PopulateXamlFiles);
+        ActionWrappers.ExecuteWithApplicationDispatcher(() =>
+        {
+            // This runs for the file watcher; an error here must not take down the launcher.
+            try
+            {
+                var previous = File;
+                PopulateXamlFiles();
+
+                // Editing the selected file does not change File, so reload it here.
+                if (e.ChangeType == WatcherChangeTypes.Changed && File == previous && File != null &&
+                    string.Equals(Path.GetFullPath(e.FullPath), Path.GetFullPath(File), StringComparison.OrdinalIgnoreCase))
+                    UpdateSource();
+            }
+            catch (Exception) { /* Keep the resources that are loaded. */ }
+        });
     }
 
 

@@ -144,7 +144,7 @@ public class EditModDialogViewModel : ObservableObject, IDisposable
 
         // Save Config
         string configSavePath  = Path.Combine(modDirectory, ModConfig.ConfigFileName);
-        Config.ModDependencies = Dependencies.Where(x => x.Enabled).Select(x => x.Generic.ModId).ToArray();
+        Config.ModDependencies = MergeDependencies(Config.ModDependencies, Dependencies.Select(x => (x.Generic.ModId, x.Enabled)));
         Config.SupportedAppId = Applications.Where(x => x.Enabled).Select(x => x.Generic.AppId).ToArray();
         Config.Tags = Tags.ToArray();
 
@@ -158,6 +158,27 @@ public class EditModDialogViewModel : ObservableObject, IDisposable
         }
 
         ConfigReader<ModConfig>.WriteConfiguration(configSavePath, (ModConfig) Config);
+    }
+
+    /// <summary>
+    /// Applies the dependency list edited in the dialog. Only installed mods are listed there, so
+    /// dependencies on mods that are not installed are kept as they were.
+    /// </summary>
+    internal static string[] MergeDependencies(string[] original, IEnumerable<(string ModId, bool Enabled)> listed)
+    {
+        var rows = new Dictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
+        // The same ID can be listed twice with different case (two installed copies); it stays a dependency if any is ticked.
+        foreach (var (modId, enabled) in listed)
+            rows[modId] = enabled || (rows.TryGetValue(modId, out var other) && other);
+
+        var result = original.Where(id => !rows.TryGetValue(id, out var enabled) || enabled).ToList();
+        foreach (var row in rows)
+        {
+            if (row.Value && !result.Contains(row.Key, StringComparer.OrdinalIgnoreCase))
+                result.Add(row.Key);
+        }
+
+        return result.ToArray();
     }
 
     /* Get Image To Display */

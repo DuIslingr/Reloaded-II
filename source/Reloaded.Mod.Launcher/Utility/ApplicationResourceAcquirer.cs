@@ -37,8 +37,9 @@ public static class ApplicationResourceAcquirer
     {
         try
         {
-            if (Application.Current != null)
-                return (TType)Application.Current.Resources[key];
+            // A missing key gives null, which a cast to a reference type would return as-is.
+            if (Application.Current?.Resources[key] is TType value)
+                return value;
                 
             return alternative;
         }

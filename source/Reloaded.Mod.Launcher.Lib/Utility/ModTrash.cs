@@ -31,7 +31,7 @@ internal static class ModTrash
                 throw new IOException("Refusing a symbolic link in the trash path.");
             Directory.CreateDirectory(folder, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
         }
-        var name = Path.GetFileName(directory.TrimEnd(Path.DirectorySeparatorChar)) + "-" + Guid.NewGuid().ToString("N");
+        var name = GetTrashName(Path.GetFileName(directory.TrimEnd(Path.DirectorySeparatorChar)), Guid.NewGuid());
         var metadata = Path.Combine(info, name + ".trashinfo");
         var ownsMetadata = false;
         try
@@ -51,5 +51,25 @@ internal static class ModTrash
             if (ownsMetadata) File.Delete(metadata);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Builds '[folder]-[guid]', shortening the folder part so that '[name].trashinfo' stays within the
+    /// 255-byte file name limit. The full original path is kept in the .trashinfo file.
+    /// </summary>
+    internal static string GetTrashName(string folderName, Guid id)
+    {
+        const int MaxFileNameBytes = 255;
+        var suffix = "-" + id.ToString("N");
+        var maxFolderBytes = MaxFileNameBytes - Encoding.UTF8.GetByteCount(suffix + ".trashinfo");
+        var length = folderName.Length;
+        while (Encoding.UTF8.GetByteCount(folderName.AsSpan(0, length)) > maxFolderBytes)
+        {
+            length--;
+            if (length > 0 && char.IsHighSurrogate(folderName[length - 1]))
+                length--; // Do not split a surrogate pair.
+        }
+
+        return folderName.Substring(0, length) + suffix;
     }
 }

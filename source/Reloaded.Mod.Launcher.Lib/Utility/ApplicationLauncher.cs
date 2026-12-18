@@ -40,8 +40,9 @@ public class ApplicationLauncher
 
     /// <summary>
     /// Starts the application, injecting Reloaded into it.
+    /// Without a way to cancel, the loader wait is bounded; on timeout the new process is stopped.
     /// </summary>
-    public void Start(bool inject = true) => Start(inject, CancellationToken.None);
+    public void Start(bool inject = true) => LoaderInitializationWaiter.RunWithDeadline(token => Start(inject, token), LoaderInitializationWaiter.UnattendedWaitLimit);
 
     /// <summary>Starts a suspended application. Failure or cancellation stops this newly created process.</summary>
     public void Start(bool inject, CancellationToken cancellationToken, IProgress<LoaderInitializationProgress>? progress = null)

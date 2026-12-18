@@ -103,7 +103,10 @@ public class ManageModsViewModel : ObservableObject
         if (oldModTuple == null) 
             return;
 
-        oldModTuple.SaveAsync();
+        // Saving continues in the background; make sure a failure is reported instead of lost with the task.
+        oldModTuple.SaveAsync().ContinueWith(
+            task => ActionWrappers.ExecuteWithApplicationDispatcherAsync(() => Errors.HandleException(task.Exception!.GetBaseException())),
+            CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
     }
     
     /// <summary>

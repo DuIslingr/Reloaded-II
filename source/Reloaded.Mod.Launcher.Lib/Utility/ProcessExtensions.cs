@@ -101,11 +101,8 @@ public static unsafe class ProcessExtensions
     /// </summary>
     public static void OpenFileWithExplorer(string url)
     {
-        Process.Start(new ProcessStartInfo("cmd", $"/c start explorer \"{url}\"")
-        {
-            CreateNoWindow = true,
-            WindowStyle = ProcessWindowStyle.Hidden
-        });
+        // Start Explorer directly: going through cmd expands %VARIABLES% in the path and lets quotes in it break out.
+        Process.Start(new ProcessStartInfo("explorer.exe") { ArgumentList = { url } });
     }
 
     /// <summary>
@@ -113,13 +110,21 @@ public static unsafe class ProcessExtensions
     /// </summary>
     public static void OpenHyperlink(string url)
     {
+        OpenFileWithDefaultProgram(NormalizeHyperlink(url));
+    }
+
+    /// <summary>
+    /// Ensures a link from a page or mod metadata is an http(s) URL, so it can only open in the browser.
+    /// </summary>
+    internal static string NormalizeHyperlink(string url)
+    {
         // Some links without full http(s) prefix might start with
         // / after markdown conversion. Need to fix those.
         url = url.TrimStart('/');
-        if (!url.StartsWith("http") || !url.StartsWith("https"))
+        if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) && !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             url = $"http://{url}";
 
-        OpenFileWithDefaultProgram(url);
+        return url;
     }
 
     /// <summary>
@@ -127,11 +132,9 @@ public static unsafe class ProcessExtensions
     /// </summary>
     public static void OpenFileWithDefaultProgram(string url)
     {
-        Process.Start(new ProcessStartInfo("cmd", $"/c start \"\" \"{url}\"")
-        {
-            CreateNoWindow = true,
-            WindowStyle = ProcessWindowStyle.Hidden
-        });
+        // Hand the target to the shell directly. Passing it through 'cmd /c start' let a link containing
+        // a quote followed by '&' (e.g. from a mod description) run arbitrary commands.
+        Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
     }
 
     /// <summary>
@@ -144,7 +147,11 @@ public static unsafe class ProcessExtensions
         if (IntPtr.Size == 4)
             return false;
 
-        return !(IsWow64Process(process.Handle, out bool isGame32Bit) && isGame32Bit);
+        // Guessing 64-bit on failure would inject the wrong bootstrapper.
+        if (!IsWow64Process(process.Handle, out bool isGame32Bit))
+            throw new Win32Exception(Marshal.GetLastWin32Error());
+
+        return !isGame32Bit;
     }
 
     [DllImport("kernel32.dll", SetLastError = true, CallingConvention = CallingConvention.Winapi)]

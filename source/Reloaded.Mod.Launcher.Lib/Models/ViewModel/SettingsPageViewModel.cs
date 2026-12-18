@@ -104,7 +104,7 @@ public class SettingsPageViewModel : ObservableObject
             await SaveConfigAsync();
             
             // TODO: This is a bug workaround for where the language ComboBox gets reset after a theme change.
-            LanguageSelector!.SelectXamlFileByName(Path.GetFileName(LoaderConfig.LanguageFile!));
+            LanguageSelector?.SelectXamlFileByName(Path.GetFileName(LoaderConfig.LanguageFile!));
         }
     }
 

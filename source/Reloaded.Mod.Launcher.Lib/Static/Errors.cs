@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Windows;
 
 namespace Reloaded.Mod.Launcher.Lib.Static;
@@ -7,6 +8,9 @@ namespace Reloaded.Mod.Launcher.Lib.Static;
 /// </summary>
 public static class Errors
 {
+    // Errors raised before the UI is ready (e.g. a reset configuration in IoC's static constructor) are shown once it is.
+    private static readonly ConcurrentQueue<(Exception Exception, string Message)> PendingErrors = new();
+
     /// <summary>
     /// Handles a generic thrown exception.
     /// </summary>
@@ -21,7 +25,11 @@ public static class Errors
             var hasSynchronizationContext = Actions.SynchronizationContext != null;
             var isUiInitialized = hasSynchronizationContext && canDisplayMessageBox;
             // ReSharper restore ConditionIsAlwaysTrueOrFalseAccordingToNullableAPIContract
-            if (!isUiInitialized) return;
+            if (!isUiInitialized)
+            {
+                PendingErrors.Enqueue((ex, message));
+                return;
+            }
 
             var errorMessage = $"{message}{ex.Message}\n\n{Resources.ErrorViewDetails.Get()}";
             bool userWantsToSeeStackTrace;
@@ -49,9 +57,23 @@ public static class Errors
                 userWantsToSeeStackTrace = (result == MessageBoxResult.Yes);
             }
 
-            if (userWantsToSeeStackTrace)
-                CreateAndOpenLogFile(ex, Path.Combine(Paths.LauncherErrorsPath, $"{DateTime.UtcNow:yyyy-MM-dd HH.mm.ss}.txt"));
+            if (!userWantsToSeeStackTrace)
+                return;
+
+            // The error handler must not throw itself: a failure to write or open the log only loses the details view.
+            try { CreateAndOpenLogFile(ex, Path.Combine(Paths.LauncherErrorsPath, $"{DateTime.UtcNow:yyyy-MM-dd HH.mm.ss}.txt")); }
+            catch (Exception logError) { Debug.WriteLine($"Failed to write or open the error log: {logError}"); }
         }
+    }
+
+    /// <summary>
+    /// Shows errors that were reported before the UI was initialised.
+    /// Call once <see cref="Actions.DisplayMessagebox"/> and <see cref="Actions.SynchronizationContext"/> are set.
+    /// </summary>
+    public static void ShowPendingErrors()
+    {
+        while (PendingErrors.TryDequeue(out var pending))
+            HandleException(pending.Exception, pending.Message);
     }
 
     /// <summary>

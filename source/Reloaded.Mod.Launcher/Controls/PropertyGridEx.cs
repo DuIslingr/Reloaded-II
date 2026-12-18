@@ -29,7 +29,8 @@ public class PropertyGridEx : PropertyGrid
         var item = base.CreatePropertyItem(propertyDescriptor, component, category, hierarchyLevel);
 
         // Uses 'DisplayAttribute.Order' for item ordering.
-        item.Priority = int.MaxValue - propertyDescriptor.Attributes.OfType<DisplayAttribute>().FirstOrDefault()?.Order ?? item.Priority;
+        // GetOrder() is null when Order was not set; reading the Order property would throw.
+        item.Priority = int.MaxValue - propertyDescriptor.Attributes.OfType<DisplayAttribute>().FirstOrDefault()?.GetOrder() ?? item.Priority;
 
         _properties.Add(item);
         _propertyDescriptors.Add(propertyDescriptor);
@@ -37,6 +38,14 @@ public class PropertyGridEx : PropertyGrid
     }
 
     public override PropertyResolver PropertyResolver { get; }
+
+    protected override void OnSelectedObjectChanged(object oldValue, object newValue)
+    {
+        // Items are recreated for the new object; forget the old ones so Reset only affects the current object.
+        _properties.Clear();
+        _propertyDescriptors.Clear();
+        base.OnSelectedObjectChanged(oldValue, newValue);
+    }
 
     /// <summary>
     /// Sets the currently highlighted propertygrid object.

@@ -89,8 +89,9 @@ internal static class ModDeletion
             catch (Exception error) { errors.Add(new IOException($"Could not remove '{directory}': {error.Message}", error)); }
             // An operation can report an error after moving a folder. Clean references for
             // folders actually gone, while still reporting the error and preserving other IDs.
-            if (Gone(directory))
-                foreach (var mod in plan.Mods.Where(m => Paths.Equals(m.Directory, directory) || Below(m.Directory, directory)))
+            // A permanent delete can remove nested mod folders and then fail on the parent, so check each mod's own folder.
+            foreach (var mod in plan.Mods.Where(m => Paths.Equals(m.Directory, directory) || Below(m.Directory, directory)))
+                if (Gone(mod.Directory))
                     removed.Add(mod.Id);
             if (cancelled) break;
         }

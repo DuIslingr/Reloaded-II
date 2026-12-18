@@ -80,6 +80,34 @@ public class ProcessLifetimeTests
         Assert.True(handle.IsClosed);
     }
 
+    [Fact]
+    public void ProcessThatExitedBeforeRetainIsNotTracked()
+    {
+        var exited = Process.Start(new ProcessStartInfo("cmd.exe", "/c exit 0") { CreateNoWindow = true, UseShellExecute = false })!;
+        exited.WaitForExit();
+        var watcher = new Watcher();
+        using var tracker = new ApplicationInstanceTracker(AppPath, watcher, () => new[] { Open(), exited }, _ => AppPath, _ => Open());
+        var tracked = tracker.GetProcesses();
+        var process = Assert.Single(tracked.NonReloadedProcesses.Concat(tracked.ReloadedProcesses));
+        Assert.Equal(System.Environment.ProcessId, process.Id);
+    }
+
+    [Fact]
+    public void ThrowingSubscriberDoesNotSkipOthersOrEscape()
+    {
+        var removed = new List<int>(); var arrived = 0;
+        ProcessExited onRemoved = _ => throw new InvalidOperationException();
+        onRemoved += id => removed.Add(id);
+        ProcessWatcher.Events.RaiseRemovedProcess(onRemoved, 42);
+        Assert.Equal(new[] { 42 }, removed);
+
+        ProcessArrived onArrived = _ => throw new InvalidOperationException();
+        onArrived += _ => arrived++;
+        using var process = Open();
+        ProcessWatcher.Events.RaiseNewProcess(onArrived, process);
+        Assert.Equal(1, arrived);
+    }
+
     private sealed class Watcher : IProcessWatcher
     {
         private ProcessArrived? _arrived;

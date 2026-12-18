@@ -57,7 +57,7 @@ public class ProcessWatcher : ObservableObject, IProcessWatcher
                     try
                     {
                         using var process = Process.GetProcessById((int)newItem);
-                        OnNewProcess(process);
+                        Events.RaiseNewProcess(OnNewProcess, process);
                     }
                     catch (Exception) { /* Ignored */ }
                 }
@@ -70,9 +70,35 @@ public class ProcessWatcher : ObservableObject, IProcessWatcher
                     return;
 
                 foreach (var oldItem in e.OldItems)
-                    OnRemovedProcess((int) oldItem);
+                    Events.RaiseRemovedProcess(OnRemovedProcess, (int) oldItem);
 
                 break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Raises watcher events one subscriber at a time. Subscribers run on a timer/WMI thread: one that throws
+    /// must neither skip the others nor escape onto that thread, where an unhandled exception terminates the launcher.
+    /// Nested so that using it does not create <see cref="Instance"/>.
+    /// </summary>
+    internal static class Events
+    {
+        internal static void RaiseNewProcess(ProcessArrived handlers, Process process)
+        {
+            foreach (var handler in handlers.GetInvocationList())
+            {
+                try { ((ProcessArrived)handler)(process); }
+                catch (Exception) { /* Ignored */ }
+            }
+        }
+
+        internal static void RaiseRemovedProcess(ProcessExited handlers, int processId)
+        {
+            foreach (var handler in handlers.GetInvocationList())
+            {
+                try { ((ProcessExited)handler)(processId); }
+                catch (Exception) { /* Ignored */ }
             }
         }
     }

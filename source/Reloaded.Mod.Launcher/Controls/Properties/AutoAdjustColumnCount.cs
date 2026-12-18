@@ -24,7 +24,8 @@ public class AutoAdjustColumnCount : WPF.MVVM.AttachedPropertyBase<AutoAdjustCol
     {
         var grid     = (UniformGrid)sender;
         var minWidth = GetValue(grid);
-        var numColumns = (int)grid.RenderSize.Width / minWidth;
+        // Keep at least one column: 0 means 'automatic' to UniformGrid (and a 0 minimum would divide by zero).
+        var numColumns = minWidth > 0 ? Math.Max(1, (int)grid.RenderSize.Width / minWidth) : 1;
         if (numColumns != grid.Columns)
             grid.Columns = numColumns;
     }

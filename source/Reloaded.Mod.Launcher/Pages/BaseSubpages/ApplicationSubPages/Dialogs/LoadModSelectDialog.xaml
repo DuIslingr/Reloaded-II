@@ -22,7 +22,7 @@
                 <!-- Sort the mod list -->
                 <CollectionViewSource x:Key="FilteredMods" Source="{Binding ApplicationViewModel.ModsForThisApp, UpdateSourceTrigger=PropertyChanged}" IsLiveSortingRequested="True" IsLiveFilteringRequested="True">
                     <CollectionViewSource.SortDescriptions>
-                        <componentModel:SortDescription PropertyName="ModConfig.ModName"/>
+                        <componentModel:SortDescription PropertyName="Config.ModName"/>
                     </CollectionViewSource.SortDescriptions>
                 </CollectionViewSource>
             </ResourceDictionary>

@@ -11,6 +11,8 @@ public class LogFileCompressor : IDisposable
     private readonly ZipArchive  _archive;
     private readonly FileStream  _fileStream;
     private readonly string      _logFolder;
+    private readonly List<string> _filesToDelete = new();
+    private bool _disposed;
 
     /// <summary>
     /// Opens a zip archive for writing.
@@ -22,14 +24,37 @@ public class LogFileCompressor : IDisposable
         Directory.CreateDirectory(_logFolder);
 
         _fileStream = new FileStream(logArchive, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.ReadWrite);
-        _archive    = new ZipArchive(_fileStream, ZipArchiveMode.Update);
+        try
+        {
+            _archive = new ZipArchive(_fileStream, ZipArchiveMode.Update);
+        }
+        catch
+        {
+            // e.g. a corrupt archive: no instance is returned, so release the file here.
+            _fileStream.Dispose();
+            throw;
+        }
     }
 
     /// <inheritdoc />
     public void Dispose()
     {
-        _archive?.Dispose();
-        _fileStream?.Dispose();
+        if (_disposed)
+            return;
+
+        _disposed = true;
+        try
+        {
+            // The archive is only written out here; delete the originals only once that succeeded.
+            _archive.Dispose();
+        }
+        finally
+        {
+            _fileStream.Dispose();
+        }
+
+        foreach (var file in _filesToDelete)
+            ActionWrappers.TryCatchDiscard(() => File.Delete(file));
     }
 
     /// <summary>
@@ -73,7 +98,7 @@ public class LogFileCompressor : IDisposable
                 continue;
 
             _archive.CreateEntryFromFile(file, Path.GetFileName(file), CompressionLevel.Optimal);
-            File.Delete(file);
+            _filesToDelete.Add(file);
         }
     }
 }

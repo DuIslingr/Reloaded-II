@@ -64,8 +64,13 @@ public static class SymlinkResolver
         }
     }
 
-    private static string RemoveDevicePrefix(string path)
+    internal static string RemoveDevicePrefix(string path)
     {
+        // \\?\UNC\server\share\... is a network path; stripping only \\?\ would leave a relative 'UNC\...' path.
+        const string UncDevicePrefix = @"\\?\UNC\";
+        if (path.StartsWith(UncDevicePrefix, StringComparison.OrdinalIgnoreCase))
+            return @"\\" + path.Substring(UncDevicePrefix.Length);
+
         const string DevicePrefix = @"\\?\";
         if (path.StartsWith(DevicePrefix))
             path = path.Substring(DevicePrefix.Length);

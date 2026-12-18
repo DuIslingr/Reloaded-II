@@ -112,7 +112,9 @@ public class Imaging
     {
         string uri = source.OriginalString.Replace("pack://siteoforigin:,,,", Constants.ApplicationDirectory);
         using var stream = new FileStream(uri, FileMode.Open, FileAccess.Read, FileShare.Read);
-        return Image.FromStream(stream);
+        // GDI+ reads from the stream for the image's lifetime; copy it before the stream is closed.
+        using var image = Image.FromStream(stream);
+        return new System.Drawing.Bitmap(image);
     }
 
     /*
@@ -200,7 +202,7 @@ public class Imaging
     /// <param name="outputPath">The output path.</param>
     public static bool TryConvertToIcon(string inputPath, string outputPath)
     {
-        using FileStream inputStream = new FileStream(inputPath, FileMode.Open);
+        using FileStream inputStream = new FileStream(inputPath, FileMode.Open, FileAccess.Read, FileShare.Read);
         using FileStream outputStream = new FileStream(outputPath, FileMode.OpenOrCreate);
         return TryConvertToIcon(inputStream, outputStream);
     }

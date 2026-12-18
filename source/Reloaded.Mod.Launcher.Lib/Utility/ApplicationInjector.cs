@@ -18,6 +18,8 @@ public unsafe class ApplicationInjector : IDisposable
     {
         _process  = process;
         _syringe = NativeMethods.syringe_for_suspended_process((uint)_process.Id);
+        if (_syringe == null)
+            throw new ArgumentException(Resources.ErrorDllInjectionFailed.Get());
 
         var loaderConfig = IoC.Get<LoaderConfig>();
         _modLoaderSetupTimeout   = loaderConfig.LoaderSetupTimeout;
@@ -41,7 +43,8 @@ public unsafe class ApplicationInjector : IDisposable
     /// Injects the Reloaded bootstrapper into an active process.
     /// </summary>
     /// <exception cref="ArgumentException">DLL Injection failed, likely due to bad DLL or application.</exception>
-    public void Inject() => Inject(CancellationToken.None);
+    /// <exception cref="TimeoutException">The loader reported no outcome within <see cref="LoaderInitializationWaiter.UnattendedWaitLimit"/>.</exception>
+    public void Inject() => LoaderInitializationWaiter.RunWithDeadline(token => Inject(token), LoaderInitializationWaiter.UnattendedWaitLimit);
 
     /// <summary>Injects and waits for readiness or explicit deferred initialization. Cancelling stops waiting only.</summary>
     public void Inject(CancellationToken cancellationToken, IProgress<LoaderInitializationProgress>? progress = null)

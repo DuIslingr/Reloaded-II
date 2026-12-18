@@ -77,13 +77,11 @@ public static class FileSelectors
         var dialog = new VistaSaveFileDialog();
         dialog.Title = Resources.PublishSelectMarkdownTitle.Get();
         dialog.Filter = $"{Resources.PublishSelectMarkdownTypeName.Get()}|*.md";
+        // Let the dialog add the extension, so its overwrite prompt is for the file actually written.
+        dialog.DefaultExt = "md";
+        dialog.AddExtension = true;
         if ((bool)dialog.ShowDialog()!)
-        {
-            if (!dialog.FileName.EndsWith(".md"))
-                dialog.FileName += ".md";
-
             return dialog.FileName;
-        }
 
         return "";
     }
@@ -97,13 +95,11 @@ public static class FileSelectors
         var dialog = new VistaSaveFileDialog();
         dialog.Title = Resources.ModPackSelectExistingTitle.Get();
         dialog.Filter = $"{Resources.ModPackSelectExistingTypeName.Get()}|*{PackConstants.Extension}";
+        // Let the dialog add the extension, so its overwrite prompt is for the file actually written.
+        dialog.DefaultExt = PackConstants.Extension.TrimStart('.');
+        dialog.AddExtension = true;
         if ((bool)dialog.ShowDialog()!)
-        {
-            if (!dialog.FileName.EndsWith(PackConstants.Extension))
-                dialog.FileName += PackConstants.Extension;
-
             return dialog.FileName;
-        }
 
         return "";
     }

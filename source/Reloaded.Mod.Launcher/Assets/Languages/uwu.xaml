@@ -303,11 +303,11 @@ Faiwed to o-obtain powt f-fow t-the Wewoaded instance wunnying inside t-the pwoc
     <!-- Update 1.10.0: Reloaded Bootstrapper Update -->
     <sys:String x:Key="BootstrapperUpdateTitle">Bootstwappew Updated</sys:String>
     <sys:String x:Key="BootstrapperUpdateDescription">Wewoaded Bootstwappew was A-Auto-Updated f-fow t-the Fowwowing Pwogwams:
-UwU {-{0}</sys:String>
+UwU {0}</sys:String>
 
     <!-- Update 1.10.1: Reloaded Bootstrapper Hotfix -->
     <sys:String x:Key="BootstrapperCreateDirectoryError">Faiwed to cweate d-diwectowy to depwoy bootstwappew. Considew t-twying wunnying Wewoaded as adminyistwatow.
-Actuaw ewwow: UwU {-{0}</sys:String>
+Actuaw ewwow: UwU {0}</sys:String>
 
     <!-- Update 1.12.0: New First Launch Experience -->
     <sys:String x:Key="TitleFirstLaunchEx">Wewoaded II Tutowiaw</sys:String>

@@ -117,7 +117,7 @@ public static class Setup
             if (mod == null)
                 continue;
 
-            if (!mod.Config.SupportedAppId.Contains(application.Config.AppId))
+            if (!mod.Config.SupportedAppId.Contains(application.Config.AppId, StringComparer.OrdinalIgnoreCase))
                 incompatibleMods.Add(mod);
         }
 

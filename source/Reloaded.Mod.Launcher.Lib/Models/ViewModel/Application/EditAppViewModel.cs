@@ -129,9 +129,11 @@ public class EditAppViewModel : ObservableObject
                 .Equals(Path.GetFileName(newFilePath), StringComparison.OrdinalIgnoreCase))
             Actions.DisplayMessagebox(Resources.AddAppWarningTitle.Get(), Resources.AddAppWarning.Get());
 
-        // Update the AppLocation to the new executable path
+        // Update the AppLocation to the new executable path.
+        // The working directory is derived from the old location, so compute it before replacing that.
+        var newWorkingDirectory = CalculateNewRelativeDirectory(newFilePath);
         Application.Config.AppLocation = newFilePath;
-        Application.Config.WorkingDirectory = CalculateNewRelativeDirectory(newFilePath);
+        Application.Config.WorkingDirectory = newWorkingDirectory;
 
         // Handle MS store DRM and update.
         AddApplicationCommand.HandleAddedMsStoreBinary(isMsStore, Application.Path, Application.Config);
@@ -147,10 +149,17 @@ public class EditAppViewModel : ObservableObject
 
         try
         {
-            var relativePath = Path.GetRelativePath(oldWorkingDirectory, oldAppLocation);
-            // +1 to remove final backslash.
-            var newWorkingDirectory = newFilePath.Substring(0, newFilePath.Length - (relativePath.Length + 1));
-            return Directory.Exists(newWorkingDirectory) 
+            // Keep the working directory in the same place relative to the executable's folder
+            // (e.g. "..\.." for an exe in bin\x64, or "..\work" for a sibling folder).
+            var relativePath = Path.GetRelativePath(Path.GetDirectoryName(oldAppLocation)!, oldWorkingDirectory);
+            if (Path.IsPathRooted(relativePath))
+                return exeParent; // Different drive: there is no relation to keep.
+
+            var newWorkingDirectory = Path.GetFullPath(Path.Combine(exeParent, relativePath));
+
+            // Going up past the drive root stops at the root; only use the result if the relation really holds.
+            var sameRelation = string.Equals(Path.GetRelativePath(exeParent, newWorkingDirectory), relativePath, StringComparison.OrdinalIgnoreCase);
+            return sameRelation && Directory.Exists(newWorkingDirectory)
                 ? newWorkingDirectory
                 : exeParent;
         }

@@ -45,6 +45,10 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
     /// <summary>
     /// True if the user can go to next page, else false.
     /// </summary>
+    /// <remarks>
+    /// Always true: providers don't say whether more results exist, and some (e.g. GameBanana) leave out results
+    /// that can't be installed, so even an empty page can be followed by more.
+    /// </remarks>
     public bool CanGoToNextPage { get; set; } = true;
 
     /// <summary>
@@ -113,9 +117,6 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
         SelectNextItem = new RelayCommand(SelectNextResult, CanSelectNextResult);
         UpdateCommands();
 
-        // React to search results and pagination stuff.
-        SearchResult.CollectionChanged += SetCanGoToNextPageOnSearchResultsChanged;
-        
         // Perform Initial Search.
         _paginationHelper.ItemsPerPage = 50;
         SortingModes = new ObservableCollection<SearchSortingMode>(SearchSortingMode.GetAll());
@@ -238,11 +239,6 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
 #pragma warning restore 4014
     }
 
-    private void SetCanGoToNextPageOnSearchResultsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        CanGoToNextPage = SearchResult.Count >= _paginationHelper.ItemsPerPage;
-    }
-
     private async void RefreshOnSourceChange() => await GetSearchResults();
 
     private void UpdateCommands()
@@ -293,7 +289,7 @@ public class DownloadPackageCommand : WithCanExecuteChanged, ICommand
     }
 
     /// <inheritdoc />
-    public void Execute(object? parameter)
+    public async void Execute(object? parameter)
     {
         _viewModel.DownloadPackageStatus = DownloadPackageStatus.Downloading;
         try
@@ -303,7 +299,10 @@ public class DownloadPackageCommand : WithCanExecuteChanged, ICommand
             _canExecute = false;
             RaiseCanExecute(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
             
-            ActionWrappers.ExecuteWithApplicationDispatcher(async () =>
+            // Wait for the whole download (including missing dependencies) before looking for new mods.
+            // Passing the async lambda as an Action made it async void: the code below ran before it finished,
+            // and its errors were raised on the dispatcher.
+            await await ActionWrappers.ExecuteWithApplicationDispatcherAsync(async () =>
             {
                 var viewModel = new DownloadPackageViewModel(_package!, IoC.Get<LoaderConfig>());
                 var dl = viewModel.StartDownloadAsync(); // Fire and forget.
@@ -327,11 +326,15 @@ public class DownloadPackageCommand : WithCanExecuteChanged, ICommand
                 }
             }
 
-            _canExecute = true;
-            RaiseCanExecute(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
+        }
+        catch (Exception ex)
+        {
+            Errors.HandleException(ex);
         }
         finally
         {
+            _canExecute = true;
+            RaiseCanExecute(this, new NotifyCollectionChangedEventArgs(NotifyCollectionChangedAction.Reset));
             _viewModel.DownloadPackageStatus = DownloadPackageStatus.Default;
         }
     }

@@ -107,6 +107,22 @@ public class LoaderReadinessTests
             () => state, () => false, () => "failure", 0, 1, CancellationToken.None, null));
     }
 
+    [Fact]
+    public void UnattendedWaitEndsWithTimeoutWhenLoaderNeverReportsAnOutcome()
+    {
+        var error = Assert.Throws<TimeoutException>(() => LoaderInitializationWaiter.RunWithDeadline(token =>
+            LoaderInitializationWaiter.Wait(() => Current(Status.Loading), () => false, () => "failure", 0, 1, token, null),
+            TimeSpan.FromMilliseconds(100)));
+        Assert.IsAssignableFrom<OperationCanceledException>(error.InnerException);
+    }
+
+    [Fact]
+    public void UnattendedWaitPassesThroughOtherCancellation()
+    {
+        Assert.Throws<OperationCanceledException>(() => LoaderInitializationWaiter.RunWithDeadline(
+            _ => throw new OperationCanceledException(), TimeSpan.FromMinutes(1)));
+    }
+
     private static State Current(Status status) => new() { ProtocolVersion = State.CurrentProtocolVersion, Status = status };
     private sealed class ProgressSink(Action<LoaderInitializationProgress> report) : IProgress<LoaderInitializationProgress>
     {

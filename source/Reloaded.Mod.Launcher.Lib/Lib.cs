@@ -93,5 +93,8 @@ public static class Lib
         Actions.ShowEditPackDialog = showEditPackDialog;
         Actions.ShowInstallModPackDialog = showInstallModPackDialog;
         Actions.InitControllerSupport = initControllerSupport;
+
+        // Errors reported before this point could not be shown; show them once the UI context is running.
+        context.Post(_ => Errors.ShowPendingErrors(), null);
     }
 }
