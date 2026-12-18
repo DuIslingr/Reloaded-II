@@ -145,7 +145,7 @@ public static partial class Kernel32
     /// <param name="userStreamParam">A pointer to a MINIDUMP_USER_STREAM_INFORMATION structure. If the value of this parameter is NULL, no user-defined information is included in the minidump file.</param>
     /// <param name="callbackParam">A pointer to a MINIDUMP_CALLBACK_INFORMATION structure that specifies a callback routine which is to receive extended minidump information. If the value of this parameter is NULL, no callbacks are performed.</param>
     /// <returns>If the function succeeds, the return value is TRUE; otherwise, the return value is FALSE. To retrieve extended error information, call GetLastError. Note that the last error will be an HRESULT value. If the operation is canceled, the last error code is HRESULT_FROM_WIN32(ERROR_CANCELLED).</returns>
-    [DllImport("Dbghelp.dll")]
+    [DllImport("Dbghelp.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool MiniDumpWriteDump(IntPtr hProcess, uint processId, SafeFileHandle hFile, MinidumpType dumpType, 
         ref MinidumpExceptionInformation exceptionParam, IntPtr userStreamParam, IntPtr callbackParam);
@@ -366,7 +366,7 @@ public static partial class Kernel32
     /// Gets the ID of the currently executing thread.
     /// </summary>
     [DllImport("kernel32.dll")]
-    public static extern uint GetCurrentThread();
+    public static extern uint GetCurrentThreadId();
     
     /// <summary>
     /// Retrieves information about a range of pages in the virtual address space of the calling process.

@@ -1,6 +1,5 @@
 global using AnyOfTypes;
 global using LiteNetLib;
-global using Mapster;
 global using Reloaded.Messaging;
 global using Reloaded.Messaging.Extras.Runtime;
 global using Reloaded.Messaging.Host.LiteNetLib;

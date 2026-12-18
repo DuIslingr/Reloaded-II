@@ -108,14 +108,20 @@ public class Configurable<TParentType> : IUpdatableConfigurable where TParentTyp
         {
             // Load and copy events.
             // Note: External program might still be writing to file while this is being executed, so we need to keep retrying.
-            var newConfig = Utilities.TryGetValue(() => ReadFrom(this.FilePath!, this.ConfigName!), 250, 2);
+            // This runs on a FileSystemWatcher thread, where an unhandled exception would take down the host process.
+            // If the file stays unreadable, keep the current configuration and its watcher; the next save retries.
+            TParentType newConfig;
+            try { newConfig = Utilities.TryGetValue(() => ReadFrom(this.FilePath!, this.ConfigName!), 250, 2); }
+            catch (Exception) { return; }
+
             newConfig.ConfigurationUpdated = ConfigurationUpdated;
 
             // Disable events for this instance.
             DisposeEvents();
 
             // Call subscribers through the new config.
-            newConfig.ConfigurationUpdated?.Invoke(newConfig);
+            try { newConfig.ConfigurationUpdated?.Invoke(newConfig); }
+            catch (Exception) { /* Subscribers handle their own errors; never let one escape the watcher thread. */ }
         }
     }
 

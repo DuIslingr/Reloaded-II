@@ -17,20 +17,26 @@ public class SteamHook
     private IHook<IsSteamRunning> _isSteamRunningHook;                // Older games
     private string _applicationFolder;
     private readonly SteamAppIdLookup _appIdLookup;
+    private readonly Logger _logger;
 
     /* Setup */
     public SteamHook(IReloadedHooks hooks, Logger logger, string applicationFolder)
     {
         _applicationFolder = applicationFolder;
+        _logger = logger;
         _appIdLookup = new SteamAppIdLookup(applicationFolder, Environment.GetEnvironmentVariable("SteamAppId"));
-        var steamApiPath = Environment.Is64BitProcess ? Path.GetFullPath(SteamAPI64) : Path.GetFullPath(SteamAPI32);
+        var steamApiPath = Path.Combine(applicationFolder, Environment.Is64BitProcess ? SteamAPI64 : SteamAPI32);
         if (!File.Exists(steamApiPath) && !TryFindUnrealSteamApi(out steamApiPath))
             return;
 
         // Hook relevant functions
         var libraryAddress = Native.Kernel32.LoadLibraryW(steamApiPath);
+        // Assign each hook before activating it: the handlers call OriginalFunction through these fields,
+        // and the game can call the export as soon as the hook is active.
         _restartAppIfNecessaryHook = HookExportedFunction<RestartAppIfNecessary>(libraryAddress, RestartAppIfNecessaryName, RestartAppIfNecessaryImpl);
+        _restartAppIfNecessaryHook?.Activate();
         _isSteamRunningHook = HookExportedFunction<IsSteamRunning>(libraryAddress, IsSteamRunningName, IsSteamRunningImpl);
+        _isSteamRunningHook?.Activate();
 
         // Drop steam_appid.txt
         DropSteamAppId(logger);
@@ -46,7 +52,7 @@ public class SteamHook
             }
 
             logger.SteamWriteLineAsync($"{functionName} hooked successfully.", logger.ColorSuccess);
-            return hooks.CreateHook<T>(handler, (long)functionPtr).Activate();
+            return hooks.CreateHook<T>(handler, (long)functionPtr);
         }
     }
 
@@ -60,7 +66,9 @@ public class SteamHook
         if (!Directory.Exists(steamWorksPath))
             return false;
         
-        steamApiPath = Directory.EnumerateFiles(steamWorksPath, "steam_api??.dll", SearchOption.AllDirectories).FirstOrDefault();
+        // Only the DLL matching this process: steam_api??.dll missed the 32-bit steam_api.dll and could pick a 64-bit DLL in a 32-bit game.
+        var fileName = Environment.Is64BitProcess ? SteamAPI64 : SteamAPI32;
+        steamApiPath = Directory.EnumerateFiles(steamWorksPath, fileName, SearchOption.AllDirectories).FirstOrDefault();
         return steamApiPath != null;
     }
 
@@ -92,18 +100,28 @@ public class SteamHook
 
     private bool RestartAppIfNecessaryImpl(uint appid)
     {
-        //Check if API passes 0 for appid and obtain the ID from SteamAppsManager.
-        if (appid == 0)
+        // Called from native code: an exception here would skip the original function and unwind
+        // through the game's frames, so app ID preparation is best effort.
+        try
         {
-            var resolved = _appIdLookup.Find();
-            if (resolved.HasValue) appid = (uint)resolved.Value;
+            //Check if API passes 0 for appid and obtain the ID from SteamAppsManager.
+            if (appid == 0)
+            {
+                var resolved = _appIdLookup.Find();
+                if (resolved.HasValue) appid = (uint)resolved.Value;
+            }
+
+            // Write the Steam AppID to a local file when correct ID is obtained, and proceed with the original function call.
+            if (appid != 0)
+            {
+                SteamAppId.WriteToDirectory(_applicationFolder, (int)appid);
+            }
+        }
+        catch (Exception e)
+        {
+            _logger.SteamWriteLineAsync($"Failed to prepare {SteamAppId.FileName}: {e.Message}", _logger.ColorError);
         }
 
-        // Write the Steam AppID to a local file when correct ID is obtained, and proceed with the original function call.
-        if (appid != 0)
-        {
-            SteamAppId.WriteToDirectory(_applicationFolder, (int)appid);
-        }
         _restartAppIfNecessaryHook.OriginalFunction(appid);
         return false;
     }

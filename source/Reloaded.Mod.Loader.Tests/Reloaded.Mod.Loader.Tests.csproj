@@ -9,6 +9,7 @@
     <Nullable>disable</Nullable>
     <NoWarn>$(NoWarn);NU1605;NU1701;MSB3270</NoWarn>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
 
   <ItemGroup>

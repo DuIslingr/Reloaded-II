@@ -48,8 +48,10 @@ public class MainWindowViewModel : ObservableObject
         var isProton = !string.IsNullOrEmpty(protonTricksSuffix);
         OverrideInstallLocationForProton(settings, protonTricksSuffix, out var nativeInstallFolder, out var userName);
         
-        // Check for existing installation
-        if (Directory.Exists(settings.InstallLocation) && Directory.GetFiles(settings.InstallLocation).Length > 0)
+        // Check for existing installation. Any file or folder counts, because a failed install below
+        // deletes everything in the install folder.
+        var installFolderExisted = Directory.Exists(settings.InstallLocation);
+        if (installFolderExisted && Directory.EnumerateFileSystemEntries(settings.InstallLocation).Any())
         {
             Native.MessageBox(IntPtr.Zero, $"An existing installation has been detected at:\n{settings.InstallLocation}\n\n" +
                                            $"To prevent data loss, installation will be aborted.\n" +
@@ -72,7 +74,7 @@ public class MainWindowViewModel : ObservableObject
 
             // 0.15
             CurrentStepNo = 0;
-            await DownloadReloadedAsync(downloadLocation, progressSlicer.Slice(0.15));
+            await DownloadReloadedAsync(downloadLocation, progressSlicer.Slice(0.15), CancellationToken.Token);
             if (CancellationToken.IsCancellationRequested)
                 throw new TaskCanceledException();
 
@@ -127,13 +129,13 @@ public class MainWindowViewModel : ObservableObject
                 StartProcessWithReducedPrivileges(executablePath);
             }
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException) when (CancellationToken.IsCancellationRequested)
         {
-            IOEx.TryDeleteDirectory(settings.InstallLocation);
+            RemoveInstallation(settings.InstallLocation, installFolderExisted);
         }
         catch (Exception e)
         {
-            IOEx.TryDeleteDirectory(settings.InstallLocation);
+            RemoveInstallation(settings.InstallLocation, installFolderExisted);
             Native.MessageBox(IntPtr.Zero, "There was an error in installing Reloaded.\n" +
                               $"Feel free to open an issue on github.com/Reloaded-Project/Reloaded-II if you require support.\n" +
                               $"Exception: {e}\n" +
@@ -142,6 +144,33 @@ public class MainWindowViewModel : ObservableObject
                               $"Stack Trace: {e.StackTrace}", "Error in Installing Reloaded", MB_OK);
         }
     }
+
+    /// <summary>
+    /// Removes what a failed install put in <paramref name="installLocation"/>. The folder was empty or missing when
+    /// the install started, so its contents are ours; a folder the user created beforehand is kept.
+    /// </summary>
+    private static void RemoveInstallation(string installLocation, bool folderExisted)
+    {
+        if (!folderExisted)
+        {
+            IOEx.TryDeleteDirectory(installLocation);
+            return;
+        }
+
+        try
+        {
+            foreach (var directory in Directory.EnumerateDirectories(installLocation))
+                IOEx.TryDeleteDirectory(directory);
+
+            foreach (var file in Directory.EnumerateFiles(installLocation))
+            {
+                try { File.Delete(file); }
+                catch (Exception) { /* Ignored */ }
+            }
+        }
+        catch (Exception) { /* Ignored */ }
+    }
+
     private void MakeProtonShortcut(string? userName, string protonTricksSuffix, string shortcutPath, string nativeExecutablePath)
     {
         nativeExecutablePath = nativeExecutablePath.Replace('\\', '/');
@@ -246,10 +275,15 @@ StartupWMClass=reloaded-ii.exe
         nativeInstallFolder = CombineWithForwardSlash(nativeInstallFolder, folderName);
     }
 
-    private static async Task DownloadReloadedAsync(string downloadLocation, IProgress<double> downloadProgress)
+    /// <summary>
+    /// The download fails if no data arrives for this long. HttpClient.Timeout only covers receiving the headers.
+    /// </summary>
+    private static readonly TimeSpan DownloadStallTimeout = TimeSpan.FromSeconds(60);
+
+    private static async Task DownloadReloadedAsync(string downloadLocation, IProgress<double> downloadProgress, CancellationToken token)
     {
         using var client = new HttpClient();
-        using var response = await client.GetAsync("https://github.com/Reloaded-Project/Reloaded-II/releases/latest/download/Release.zip", HttpCompletionOption.ResponseHeadersRead);
+        using var response = await client.GetAsync("https://github.com/Reloaded-Project/Reloaded-II/releases/latest/download/Release.zip", HttpCompletionOption.ResponseHeadersRead, token);
         response.EnsureSuccessStatusCode();
 
         var totalBytes = response.Content.Headers.ContentLength ?? 0L;
@@ -259,9 +293,29 @@ StartupWMClass=reloaded-ii.exe
         
         using var contentStream = await response.Content.ReadAsStreamAsync();
         using var fileStream = new FileStream(downloadLocation, FileMode.Create, FileAccess.Write, FileShare.None, buffer.Length, true);
-        while ((readBytes = await contentStream.ReadAsync(buffer, 0, buffer.Length)) > 0)
+        while (true)
         {
-            await fileStream.WriteAsync(buffer, 0, readBytes);
+            // Not every runtime honours the token on a pending read, so wait for it with a timer and,
+            // on timeout or cancellation, dispose the response, which aborts the read.
+            var readTask = contentStream.ReadAsync(buffer, 0, buffer.Length, token);
+            using (var timerCancel = CancellationTokenSource.CreateLinkedTokenSource(token))
+            {
+                var finished = await Task.WhenAny(readTask, Task.Delay(DownloadStallTimeout, timerCancel.Token));
+                timerCancel.Cancel();
+                if (finished != readTask)
+                {
+                    response.Dispose();
+                    _ = readTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+                    token.ThrowIfCancellationRequested();
+                    throw new TimeoutException($"Reloaded failed to download (no data received for {DownloadStallTimeout.TotalSeconds} seconds).");
+                }
+            }
+
+            readBytes = await readTask;
+            if (readBytes <= 0)
+                break;
+
+            await fileStream.WriteAsync(buffer, 0, readBytes, token);
             totalReadBytes += readBytes;
             downloadProgress?.Report(totalReadBytes * 1d / totalBytes);
         }

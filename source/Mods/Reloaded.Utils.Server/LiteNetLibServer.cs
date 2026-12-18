@@ -64,10 +64,16 @@ public class LiteNetLibServer : ServerBase, ILiteNetLibRefAction<SetModState>, I
             return;
         }
         Host.Password = config.Password;
-        if (config.AllowExternalConnections)
-            Host.Manager.Start(IPAddress.Any, IPAddress.IPv6Any, config.Port);
-        else
-            Host.Manager.Start(IPAddress.Loopback, IPAddress.IPv6Loopback, config.Port);
+        var started = config.AllowExternalConnections
+            ? Host.Manager.Start(IPAddress.Any, IPAddress.IPv6Any, config.Port)
+            : Host.Manager.Start(IPAddress.Loopback, IPAddress.IPv6Loopback, config.Port);
+
+        // Don't publish a port nothing is listening on.
+        if (!started)
+        {
+            Logger.WriteLine($"[{nameof(LiteNetLibServer)}] Failed to bind port {config.Port}. Server remains disabled.");
+            return;
+        }
 
         ServerUtility.WriteServerPort(Process.GetCurrentProcess().Id, Host.Manager.LocalPort);
     }

@@ -14,9 +14,12 @@ public class PluginManager : IDisposable
     private static readonly Type[] DefaultExportedTypes = new Type[0];
     private static readonly Type[] SharedTypes = { typeof(IModLoader), typeof(IMod) };
 
-    private readonly Dictionary<string, ModInstance> _modifications = new();
-    private readonly Dictionary<string, Type[]> _modIdToExports = new();  
-    private readonly Dictionary<string, string> _modIdToFolder  = new(); // Maps Mod ID to folder containing mod.
+    // Concurrent, because mods and the loader server read these from other threads while mods load or unload.
+    // Changes are serialized by the loader (see Loader's mod operation lock).
+    private readonly ConcurrentDictionary<string, ModInstance> _modifications = new();
+    private readonly ConcurrentDictionary<string, Type[]> _modIdToExports = new();  
+    private readonly ConcurrentDictionary<string, string> _modIdToFolder  = new(); // Maps Mod ID to folder containing mod.
+    private readonly ConcurrentDictionary<string, byte> _unloadingMods = new(); // Mods whose unload is in progress.
 
     private LoadContext _sharedContext;
     private readonly Loader _loader;
@@ -50,7 +53,7 @@ public class PluginManager : IDisposable
     /// <summary>
     /// Retrieves a list of all loaded modifications.
     /// </summary>
-    public IReadOnlyCollection<ModInstance> GetModifications() => (IReadOnlyCollection<ModInstance>) _modifications.Values;
+    public IReadOnlyCollection<ModInstance> GetModifications() => _modifications.Values.ToArray();
 
     /// <summary>
     /// Retrieves the directory of a mod with a specific Mod ID.
@@ -68,6 +71,14 @@ public class PluginManager : IDisposable
     public bool IsModLoaded(string modId)
     {
         return _modifications.ContainsKey(modId);
+    }
+
+    /// <summary>
+    /// Returns true while a mod is being unloaded, e.g. while its Disposing callback runs.
+    /// </summary>
+    public bool IsModUnloading(string modId)
+    {
+        return _unloadingMods.ContainsKey(modId);
     }
 
     /// <summary>
@@ -119,11 +130,27 @@ public class PluginManager : IDisposable
         if (!mod.CanUnload)
             throw new ReloadedException(Errors.ModUnloadNotSupported(modId));
 
-        LoaderApi.ModUnloading(mod.Mod, mod.ModConfig);
+        // While it unloads, the mod is left out of MakeInterfaces, so its own Disposing callback can't register
+        // new plugins of it after its registrations are removed below.
+        var instance = mod.Mod;
+        _unloadingMods[modId] = 0;
+        try
+        {
+            LoaderApi.ModUnloading(mod.Mod, mod.ModConfig);
+
+            // Forget the mod only once it has unloaded; if Dispose throws, it stays listed and can be unloaded again.
+            mod.Dispose();
+        }
+        finally
+        {
+            _unloadingMods.Remove(modId, out _);
+        }
+
+        // Drop anything the mod registered while unloading (e.g. a controller added from Disposing).
+        LoaderApi.RemoveRegistrationsOf(instance);
         _modIdToFolder.Remove(modId, out _);
         _modIdToExports.Remove(modId, out _);
         _modifications.Remove(modId, out _);
-        mod.Dispose();
     }
 
     /// <summary>
@@ -170,12 +197,13 @@ public class PluginManager : IDisposable
     [SkipLocalsInit]
     public ModInfo[] GetLoadedModInfo()
     {
-        var modCount = _modifications.Count;
-        var allModInfo = GC.AllocateUninitializedArray<ModInfo>(modCount);
+        // Snapshot first: the count can change while enumerating.
+        var mods = _modifications.Values.ToArray();
+        var allModInfo = GC.AllocateUninitializedArray<ModInfo>(mods.Length);
 
         int currentIndex = 0;
-        foreach (var entry in _modifications)
-            allModInfo[currentIndex++] = new ModInfo(entry.Value.State, entry.Value.ModConfig, entry.Value.CanSuspend, entry.Value.CanUnload);
+        foreach (var mod in mods)
+            allModInfo[currentIndex++] = new ModInfo(mod.State, mod.ModConfig, mod.CanSuspend, mod.CanUnload);
 
         return allModInfo;
     }
@@ -340,7 +368,20 @@ public class PluginManager : IDisposable
         try
         {
             LoaderApi.ModLoading(instance.Mod, instance.ModConfig);
-            instance.Start(LoaderApi);
+            try
+            {
+                instance.Start(LoaderApi);
+            }
+            catch (Exception)
+            {
+                // The mod is not recorded as loaded, so it will never be unloaded; drop what it registered
+                // before failing, so other mods don't pick up controllers or plugins of a mod that isn't running.
+                LoaderApi.RemoveRegistrationsOf(instance.Mod);
+                _modIdToExports.Remove(instance.ModConfig.ModId, out _);
+                _modIdToFolder.Remove(instance.ModConfig.ModId, out _);
+                throw;
+            }
+
             _modifications[instance.ModConfig.ModId] = instance;
             LoaderApi.ModLoaded(instance.Mod, instance.ModConfig);
         }

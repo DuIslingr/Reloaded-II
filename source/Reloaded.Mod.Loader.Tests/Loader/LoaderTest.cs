@@ -173,4 +173,28 @@ public class LoaderTest : IDisposable
     {
         Assert.Throws<ReloadedException>(() => _loader.LoadMod(_testEnvironmoent.TestModConfigB.ModId));
     }
+
+    [Fact]
+    public void ModCallbackCanWaitForAnotherThreadThatSuspendsAMod()
+    {
+        // A mod starting up waits for its own worker thread, which calls back into the loader.
+        // The loader must not be blocked on the starting mod's behalf while that happens.
+        var workerFinished = false;
+        Action<Reloaded.Mod.Interfaces.Internal.IModV1, Reloaded.Mod.Interfaces.Internal.IModConfigV1> waitForWorker = (_, config) =>
+        {
+            if (config.ModId != _testEnvironmoent.TestModConfigC.ModId)
+                return;
+
+            var worker = Task.Run(() => _loader.SuspendMod(_testEnvironmoent.TestModConfigA.ModId));
+            workerFinished = worker.Wait(TimeSpan.FromSeconds(10));
+        };
+
+        _loader.Manager.LoaderApi.ModLoading += waitForWorker;
+        try { _loader.LoadMod(_testEnvironmoent.TestModConfigC.ModId); }
+        finally { _loader.Manager.LoaderApi.ModLoading -= waitForWorker; }
+
+        Assert.True(workerFinished);
+        var modA = _loader.Manager.GetLoadedMods().First(x => x.ModConfig.ModId == _testEnvironmoent.TestModConfigA.ModId);
+        Assert.Equal(ModState.Suspended, modA.State);
+    }
 }

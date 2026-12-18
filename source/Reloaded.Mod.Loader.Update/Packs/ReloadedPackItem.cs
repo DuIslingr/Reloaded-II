@@ -73,7 +73,7 @@ public class ReloadedPackItem
             
             var baseDirectory = Path.GetDirectoryName(mod.Path);
             var metadata = new ItemMetadata(NuGetVersion.Parse("0.0.0-dummy"), baseDirectory!);
-            var manager = await UpdateManager<Empty>.CreateAsync(metadata, resolver, resolver.Extractor);
+            using var manager = await UpdateManager<Empty>.CreateAsync(metadata, resolver, resolver.Extractor);
             var updateResult = await manager.CheckForUpdatesAsync(token);
 
             if (updateResult.LastVersion == null)

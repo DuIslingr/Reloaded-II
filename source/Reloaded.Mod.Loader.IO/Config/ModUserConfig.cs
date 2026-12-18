@@ -40,12 +40,13 @@ public class ModUserConfig : ObservableObject, IConfig<ModUserConfig>, IModUserC
     /// </summary>
     /// <param name="modId">Id for the mod to get the user config for.</param>
     /// <param name="configDirectory">The directory containing the user configurations.</param>
+    /// <exception cref="ArgumentException">The mod ID can't be used as a folder name inside <paramref name="configDirectory"/> (e.g. empty or "..").</exception>
     public static string GetUserConfigFolderForMod(string modId, string configDirectory = null)
     {
         if (configDirectory == null)
             configDirectory = IConfig<LoaderConfig>.FromPathOrDefault(Paths.LoaderConfigPath).GetModUserConfigDirectory();
             
-        return Path.Combine(configDirectory, IOEx.ForceValidFilePath(modId));
+        return IOEx.GetChildFolderPath(configDirectory, modId);
     }
 
     /// <summary>

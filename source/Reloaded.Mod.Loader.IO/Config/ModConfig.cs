@@ -301,6 +301,9 @@ public class ModConfig : ObservableObject, IConfig<ModConfig>, IModConfig
             ConfigReader<ModConfig>.ReadConfigurations(modDirectory, ConfigFileName, token, int.MaxValue, 2, false);
         var existingConfigs = new HashSet<string>();
 
+        // Copies left by an interrupted or partly cleaned up install are not mods.
+        modConfigs.RemoveAll(x => ModInstallFolders.IsInTemporaryFolder(modDirectory, x.Path));
+
         // Remove duplicate mods. 
         // Hopefully user doesn't have any, but if they do, this will delete them.
         for (var x = modConfigs.Count - 1; x >= 0; x--)

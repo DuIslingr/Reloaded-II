@@ -45,6 +45,15 @@ public sealed class NativeLoaderApiBridge : IDisposable
 
     private readonly IModLoader _loader;
     private readonly Logger _logger;
+
+    // Number of load/unload/suspend/resume calls from native mods running on this thread.
+    [ThreadStatic] private static int _modOperationDepth;
+
+    /// <summary>
+    /// True while this thread is handling a load, unload, suspend or resume request from a native mod.
+    /// The requesting mod's code is still on the stack until the request returns, so its DLL must stay mapped.
+    /// </summary>
+    internal static bool IsHandlingNativeModOperation => _modOperationDepth > 0;
     private nint _tablePointer;
 
 
@@ -109,26 +118,34 @@ public sealed class NativeLoaderApiBridge : IDisposable
 
     private void LoadMod(nint modIdUtf8)
     {
+        _modOperationDepth++;
         try { _loader.LoadMod(ReadUtf8(modIdUtf8)); }
         catch (Exception e) { LogError(e, nameof(LoadMod)); }
+        finally { _modOperationDepth--; }
     }
 
     private void UnloadMod(nint modIdUtf8)
     {
+        _modOperationDepth++;
         try { _loader.UnloadMod(ReadUtf8(modIdUtf8)); }
         catch (Exception e) { LogError(e, nameof(UnloadMod)); }
+        finally { _modOperationDepth--; }
     }
 
     private void SuspendMod(nint modIdUtf8)
     {
+        _modOperationDepth++;
         try { _loader.SuspendMod(ReadUtf8(modIdUtf8)); }
         catch (Exception e) { LogError(e, nameof(SuspendMod)); }
+        finally { _modOperationDepth--; }
     }
 
     private void ResumeMod(nint modIdUtf8)
     {
+        _modOperationDepth++;
         try { _loader.ResumeMod(ReadUtf8(modIdUtf8)); }
         catch (Exception e) { LogError(e, nameof(ResumeMod)); }
+        finally { _modOperationDepth--; }
     }
 
     private nint GetDirectoryForMod(nint modIdUtf8)

@@ -45,6 +45,44 @@ public class LnlServerHost : IAsyncLifetime
     public Task DisposeAsync() { Dispose(); return Task.CompletedTask; }
 
     [Fact]
+    public async Task Reconnects_To_The_Port_Given_On_Reconnect()
+    {
+        // Arrange: a client connected to one server, told to reconnect to another.
+        var config = new Utils.Server.Configuration.Config();
+        var first  = LiteNetLibServer.Create(_loader.Logger, _loader.Manager.LoaderApi, config);
+        var second = LiteNetLibServer.Create(_loader.Logger, _loader.Manager.LoaderApi, config);
+        var firstDisposed = false;
+        var client = new LiteNetLibClient(IPAddress.Loopback, "", first.Host.Manager.LocalPort, tryReconnectOnConnectionLoss: true);
+        try
+        {
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            while (!client.IsConnected && watch.ElapsedMilliseconds < 5000) await Task.Delay(10);
+            Assert.True(client.IsConnected);
+
+            var outcome = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OverrideDetailsOnReconnect += () => (null, second.Host.Manager.LocalPort);
+            client.OnConnected += _ => outcome.TrySetResult(true);
+            client.OnConnectionLost += _ => outcome.TrySetResult(false);
+
+            // Act
+            first.Dispose();
+            firstDisposed = true;
+
+            // Assert
+            var completed = await Task.WhenAny(outcome.Task, Task.Delay(15000));
+            Assert.True(completed == outcome.Task, "Client neither reconnected nor reported the connection as lost.");
+            Assert.True(outcome.Task.Result, "Client gave up instead of reconnecting to the new port.");
+        }
+        finally
+        {
+            client.Host.Dispose();
+            if (!firstDisposed)
+                first.Dispose();
+            second.Dispose();
+        }
+    }
+
+    [Fact]
     public async Task LoadedModsCount()
     {
         var  response = await _client.GetLoadedModsAsync(RequestTimeout);
@@ -139,5 +177,28 @@ public class LnlServerHost : IAsyncLifetime
         ModInstance configB = loadedMods.FirstOrDefault(x => x.ModConfig.ModId == _testEnvironment.TestModConfigB.ModId);
 
         Assert.Equal(ModState.Running, configB.State);
+    }
+
+    [Fact]
+    public async Task Request_Fails_Instead_Of_Waiting_When_Every_Key_Is_Pending()
+    {
+        Action<object> pending = _ => { };
+        for (int x = 0; x <= ushort.MaxValue; x++)
+            _client.GetValueCallback.TryAdd((ushort)x, pending);
+
+        try
+        {
+            var request = _client.GetLoadedModsAsync(RequestTimeout);
+            Assert.True(request.IsCompleted);
+
+            var result = await request;
+            Assert.True(result.IsFirst);
+            Assert.True(result.First.IsException());
+            Assert.Equal(ushort.MaxValue + 1, _client.GetValueCallback.Count);
+        }
+        finally
+        {
+            _client.GetValueCallback.Clear();
+        }
     }
 }

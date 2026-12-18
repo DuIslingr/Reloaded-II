@@ -13,11 +13,13 @@ public static class ServerUtility
     [SupportedOSPlatform("windows")]
     public static int GetPort(int pid)
     {
-        if (!ReloadedMappedFile.Exists(pid))
+        // Open without creating: if the target exited after a separate existence check,
+        // creating would give an empty mapping that reads as port 0 ("still initializing").
+        if (!ReloadedMappedFile.TryOpenExisting(pid, out var mappedFile))
             throw new FileNotFoundException("Reloaded is not loaded into target process. No Memory Mapped File Exists.");
 
-        using var mappedFile = new ReloadedMappedFile(pid);
-        return mappedFile.GetState().Port;
+        using (mappedFile)
+            return mappedFile.GetState().Port;
     }
 
     /// <summary>

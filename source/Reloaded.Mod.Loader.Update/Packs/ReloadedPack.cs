@@ -57,7 +57,15 @@ public class ReloadedPack : IConfig
             {
                 updaterData.CommonPackageResolverSettings.MetadataFileName = item.ReleaseMetadataFileName;
             }
-            var downloadResult = await item.TryDownloadAsync(Path.Combine(outFolder, item.ModId), updaterData, slice, token);
+            // The ID comes from the pack file; it must name a folder inside outFolder.
+            if (!Reloaded.Mod.Loader.IO.Utility.IOEx.TryGetChildFolderPath(outFolder, item.ModId, out var itemFolder))
+            {
+                slice.Report(1);
+                faultedItems.Add(new TryDownloadResultForItem(item, new TryDownloadResult(false, $"Invalid mod ID: '{item.ModId}'.", null)));
+                continue;
+            }
+
+            var downloadResult = await item.TryDownloadAsync(itemFolder, updaterData, slice, token);
             
             if (!downloadResult.Success)
                 faultedItems.Add(new TryDownloadResultForItem(item, downloadResult));

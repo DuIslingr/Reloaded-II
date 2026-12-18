@@ -51,7 +51,7 @@ public class ModUserConfigService : ConfigServiceBase<ModUserConfig>
         var created = false;
         foreach (var mod in _modConfigService.GetSnapshot())
         {
-            if (knownIds.Contains(mod.Config.ModId) || File.Exists(ModUserConfig.GetUserConfigPathForMod(mod.Config.ModId, ConfigDirectory))) continue;
+            if (knownIds.Contains(mod.Config.ModId) || !TryGetUserConfigPath(mod.Config.ModId, out var filePath) || File.Exists(filePath)) continue;
             CreateUserConfigOnNewConfigCreated(mod);
             created = true;
         }
@@ -74,8 +74,18 @@ public class ModUserConfigService : ConfigServiceBase<ModUserConfig>
 
     private void CreateUserConfig(PathTuple<ModConfig> tuple)
     {
-        var filePath = ModUserConfig.GetUserConfigPathForMod(tuple.Config.ModId, ConfigDirectory);
-        if (!File.Exists(filePath))
+        if (TryGetUserConfigPath(tuple.Config.ModId, out var filePath) && !File.Exists(filePath))
             IConfig<ModUserConfig>.ToPath(new ModUserConfig() { ModId = tuple.Config.ModId }, filePath);
+    }
+
+    // Mods whose ID can't be a folder name (e.g. empty or "..") get no user config, rather than one outside ConfigDirectory.
+    private bool TryGetUserConfigPath(string modId, out string filePath)
+    {
+        filePath = null;
+        if (!IOEx.TryGetChildFolderPath(ConfigDirectory, modId, out var folder))
+            return false;
+
+        filePath = Path.Combine(folder, ModUserConfig.ConfigFileName);
+        return true;
     }
 }
