@@ -197,6 +197,49 @@ public class UpdateSearchReviewFixTests
         Assert.False(File.Exists(nuspecPath));
     }
 
+    [Fact]
+    public void GitHubUserConfigMigration_SavesMarkerWithSetting()
+    {
+        using var folder = new TemporaryFolderAllocation();
+        var (mod, userConfig, legacyPath) = CreateGitHubUserConfigMigration(folder.FolderPath);
+
+        new GitHubReleasesUpdateResolverFactory().Migrate(mod, userConfig);
+
+        Assert.False(File.Exists(legacyPath));
+        var saved = IConfig<ModUserConfig>.FromPath(userConfig.Path);
+        Assert.True(saved.AllowPrereleases);
+        Assert.True(saved.PluginData.TryGetValue(GitHubReleasesUpdateResolverFactory.LegacyUserConfigMigratedKey, out bool migrated) && migrated);
+    }
+
+    [Fact]
+    public void GitHubUserConfigMigration_DoesNotImportAgainOnceMarked()
+    {
+        using var folder = new TemporaryFolderAllocation();
+        var (mod, userConfig, legacyPath) = CreateGitHubUserConfigMigration(folder.FolderPath);
+
+        // An earlier run imported the setting but couldn't remove the legacy file; the user changed it since.
+        userConfig.Config.PluginData = new Dictionary<string, object> { [GitHubReleasesUpdateResolverFactory.LegacyUserConfigMigratedKey] = true };
+        userConfig.Save();
+
+        new GitHubReleasesUpdateResolverFactory().Migrate(mod, userConfig);
+
+        Assert.False(userConfig.Config.AllowPrereleases);
+        Assert.False(IConfig<ModUserConfig>.FromPath(userConfig.Path).AllowPrereleases);
+        Assert.False(File.Exists(legacyPath));
+    }
+
+    private static (PathTuple<ModConfig> mod, PathTuple<ModUserConfig> userConfig, string legacyPath) CreateGitHubUserConfigMigration(string folder)
+    {
+        var modFolder = Path.Combine(folder, "mod");
+        var mod = new PathTuple<ModConfig>(Path.Combine(modFolder, ModConfig.ConfigFileName), new ModConfig() { ModId = "test.mod" });
+        var userConfig = new PathTuple<ModUserConfig>(Path.Combine(folder, "user", ModUserConfig.ConfigFileName),
+            new ModUserConfig() { ModId = "test.mod", AllowPrereleases = false });
+
+        var legacyPath = GitHubReleasesUpdateResolverFactory.GitHubUserConfig.GetFilePath(modFolder);
+        IConfig<GitHubReleasesUpdateResolverFactory.GitHubUserConfig>.ToPath(new() { EnablePrereleases = true }, legacyPath);
+        return (mod, userConfig, legacyPath);
+    }
+
     private static PackageList CreatePackageList() => new()
     {
         Packages = new List<Package>()

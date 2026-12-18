@@ -78,21 +78,35 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
         var gitHubConfigPath = GitHubUserConfig.GetFilePath(GetModDirectory(mod));
         if (File.Exists(gitHubConfigPath) && userConfig != null)
         {
-            // Keep the legacy file until the setting is saved, so a failed save can be retried.
-            var githubConfig = IConfig<GitHubUserConfig>.FromPath(gitHubConfigPath);
-            userConfig.Config.AllowPrereleases = githubConfig.EnablePrereleases;
-            userConfig.Save();
+            // If an earlier run saved the setting but couldn't remove the legacy file, the user may have changed
+            // the setting since; the marker saved with it says not to import the legacy value again.
+            var pluginData = userConfig.Config.PluginData;
+            var alreadyMigrated = pluginData != null && pluginData.TryGetValue(LegacyUserConfigMigratedKey, out bool migrated) && migrated;
+            if (!alreadyMigrated)
+            {
+                // Keep the legacy file until the setting is saved, so a failed save can be retried.
+                var githubConfig = IConfig<GitHubUserConfig>.FromPath(gitHubConfigPath);
+                userConfig.Config.AllowPrereleases = githubConfig.EnablePrereleases;
+                userConfig.Config.PluginData ??= new Dictionary<string, object>();
+                userConfig.Config.PluginData[LegacyUserConfigMigratedKey] = true;
+                userConfig.Save();
+            }
 
-            // Then get it out of the way. If it can't be deleted, rename it, so it isn't imported again
-            // over a setting the user changes later.
+            // Then get it out of the way. If it can't be deleted, rename it; if that fails too, the marker
+            // above keeps it from being imported again.
             IOEx.TryDeleteFile(gitHubConfigPath);
             if (File.Exists(gitHubConfigPath))
             {
                 try { File.Move(gitHubConfigPath, gitHubConfigPath + ".migrated", true); }
-                catch (Exception) { /* Imported again next time; nothing else to do. */ }
+                catch (Exception) { /* Retried next run; the marker prevents a repeat import. */ }
             }
         }
     }
+
+    /// <summary>
+    /// Key in <see cref="ModUserConfig.PluginData"/> recording that the legacy GitHub user config was imported.
+    /// </summary>
+    internal const string LegacyUserConfigMigratedKey = "GitHubRelease.LegacyUserConfigMigrated";
 
     private static string GetModDirectory(PathTuple<ModConfig> mod)
     {
