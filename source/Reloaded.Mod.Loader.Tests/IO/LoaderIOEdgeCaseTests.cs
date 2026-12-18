@@ -115,6 +115,57 @@ public class LoaderIOEdgeCaseTests : IDisposable
         lock (removed) Assert.Empty(removed);
     }
 
+    [Fact]
+    public async Task IncompleteListingDuringQueuedRefresh_IsRetried()
+    {
+        var path = WriteMod("A", """{ "ModId": "mod.a" }""");
+        var reads = 0;
+        using var service = new ListingService(ModsFolder, () =>
+        {
+            // The first read (on initialization) succeeds. Then it fails for the forced refresh and for the
+            // queued refresh that starts; the retry after that succeeds.
+            var read = Interlocked.Increment(ref reads);
+            if (read is 2 or 3) throw new IOException("listing failed");
+            return new List<PathTuple<ModConfig>> { new(path, new ModConfig { ModId = read == 1 ? "mod.a" : "mod.b" }) };
+        });
+
+        service.ForceRefresh();
+        await WaitUntil(() => service.GetSnapshot().Any(x => x.Config.ModId == "mod.b"));
+        Assert.True(Volatile.Read(ref reads) >= 4);
+    }
+
+    [Fact]
+    public async Task ListingThatKeepsFailing_IsNotRetriedForever()
+    {
+        var path = WriteMod("A", """{ "ModId": "mod.a" }""");
+        var reads = 0;
+        using var service = new ListingService(ModsFolder, () =>
+        {
+            if (Interlocked.Increment(ref reads) > 1) throw new IOException("listing failed");
+            return new List<PathTuple<ModConfig>> { new(path, new ModConfig { ModId = "mod.a" }) };
+        });
+
+        service.ForceRefresh();
+        await Task.Delay(2000);
+        var settled = Volatile.Read(ref reads);
+        Assert.InRange(settled, 3, 8); // Initialization, the forced read, then a bounded number of retries.
+        await Task.Delay(500);
+        Assert.Equal(settled, Volatile.Read(ref reads));
+        Assert.Single(service.GetSnapshot()); // The current list is kept.
+    }
+
+    private static async Task WaitUntil(Func<bool> condition)
+    {
+        using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(8));
+        while (!condition()) await Task.Delay(20, deadline.Token);
+    }
+
+    private sealed class ListingService : ConfigServiceBase<ModConfig>
+    {
+        public ListingService(string folder, Func<List<PathTuple<ModConfig>>> read) =>
+            Initialize(folder, ModConfig.ConfigFileName, read, new SynchronizationContext());
+    }
+
     /* Mod config helpers */
 
     [Fact]

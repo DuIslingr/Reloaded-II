@@ -31,6 +31,8 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
     private readonly Dictionary<string, long> _pathPublications = new(PathComparer);
     private readonly Dictionary<string, int> _lockedRetries = new(PathComparer);
     private const int MaxLockedRetries = 5;
+    private int _listingRetries;
+    private const int MaxListingRetries = 5;
 
     /// <summary>Initializes discovery and monitoring. The supplied context owns all collection/index mutations.</summary>
     public void Initialize(string configDirectory, string itemFileName, Func<List<PathTuple<TConfigType>>> getAllConfigs, SynchronizationContext context = null, bool useBigBuffers = false)
@@ -68,10 +70,12 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
             // The folders could not be listed completely. Keep the current list instead of treating what is missing
             // as removed, and try again shortly.
             ConfigReadDiagnostics.Report(ConfigDirectory, error);
+            lock (_stateGate) _listingRetries = 0;
             QueueRefresh();
             return;
         }
 
+        lock (_stateGate) _listingRetries = 0;
         RetryLockedFiles(lockedPaths);
         OnOwner(() => PublishFullSnapshot(next, sequence, lockedPaths), wait: true);
     }
@@ -270,14 +274,27 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
             if (refresh)
             {
                 var next = ReadAllConfigs(out var lockedPaths);
+                lock (_stateGate) _listingRetries = 0;
                 RetryLockedFiles(lockedPaths);
                 OnOwner(() => PublishFullSnapshot(next, sequence, lockedPaths));
             }
             else if (paths.Length > 0)
                 ApplyFileUpdates(paths, sequence);
         }
-        catch (IOException error) { ConfigReadDiagnostics.Report(ConfigDirectory, error); }
-        catch (UnauthorizedAccessException error) { ConfigReadDiagnostics.Report(ConfigDirectory, error); }
+        catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+        {
+            // As in RefreshCore: the folders could not be listed completely, so keep the current list and
+            // try again shortly (a few times at most, so a folder that stays unreadable isn't polled forever).
+            ConfigReadDiagnostics.Report(ConfigDirectory, error);
+            lock (_stateGate)
+            {
+                if (!_disposed && _listingRetries < MaxListingRetries)
+                {
+                    _listingRetries++;
+                    _refreshPending = true; // Scheduled below.
+                }
+            }
+        }
         finally
         {
             lock (_stateGate)
