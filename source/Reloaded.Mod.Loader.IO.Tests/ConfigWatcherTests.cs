@@ -142,6 +142,64 @@ public class ConfigWatcherTests : IDisposable
         if (!delete) Assert.Equal(1, service.GetSnapshot().Single(x => x.Path == path).Config.Value);
     }
 
+    [Fact]
+    public async Task WatcherOverflowRereadsEverythingWithoutReportingAnError()
+    {
+        Write(Path.Combine(Watched, "one"), 0);
+        using var owner = new ConfigSnapshotTests.OwnerContext();
+        using var service = new WatcherService(Watched, owner);
+        var reads = 0; var reported = new ConcurrentQueue<Exception>();
+        service.ReadOverride = () => { Interlocked.Increment(ref reads); return null!; };
+        void Report(string path, Exception error) => reported.Enqueue(error);
+        ConfigReadDiagnostics.ReadFailed += Report;
+        try
+        {
+            RaiseWatcherError(service, new InternalBufferOverflowException());
+            await Until(() => Volatile.Read(ref reads) > 0);
+            await Task.Delay(100);
+            Assert.Empty(reported);
+            Assert.Single(service.GetSnapshot());
+
+            // Other watcher failures are still reported (and also re-read).
+            var failure = new IOException("watch failed");
+            RaiseWatcherError(service, failure);
+            await Until(() => reported.Contains(failure));
+        }
+        finally { ConfigReadDiagnostics.ReadFailed -= Report; }
+    }
+
+    [Fact]
+    public async Task LockedConfigIsReadAgainWithoutReportingAnError()
+    {
+        var path = Write(Path.Combine(Watched, "one"), 7);
+        var reported = new ConcurrentQueue<string>();
+        void Report(string failedPath, Exception error) => reported.Enqueue(failedPath);
+        ConfigReadDiagnostics.ReadFailed += Report;
+        try
+        {
+            using var owner = new ConfigSnapshotTests.OwnerContext();
+            WatcherService service;
+            // Locked for longer than one read retries, so the first full read has to leave it out and try again later.
+            using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+            {
+                var created = Task.Run(() => new WatcherService(Watched, owner));
+                await Task.Delay(3500);
+                Assert.True(created.IsCompleted);
+                service = await created;
+            }
+            using (service)
+            {
+                await Until(() => service.GetSnapshot().Any(x => x.Config.Value == 7));
+                Assert.Empty(reported);
+            }
+        }
+        finally { ConfigReadDiagnostics.ReadFailed -= Report; }
+    }
+
+    private static void RaiseWatcherError<T>(ConfigServiceBase<T> service, Exception error) where T : IConfig<T>, new() =>
+        typeof(ConfigServiceBase<T>).GetMethod("OnWatcherError", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .Invoke(service, new object[] { service, new ErrorEventArgs(error) });
+
     private static async Task Until(Func<bool> condition)
     {
         using var deadline = new CancellationTokenSource(TimeSpan.FromSeconds(8));

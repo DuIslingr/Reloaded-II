@@ -9,6 +9,7 @@ public static class ConfigReadDiagnostics
     /// <summary>
     /// Set by a config service while it reads all configs on this thread; collects the files that could not be read
     /// because another process had them locked, so they can be kept and read again instead of being dropped.
+    /// Those are not passed to <see cref="ReadFailed"/> here; the service reports them if they stay locked.
     /// </summary>
     [ThreadStatic] internal static HashSet<string> LockedPaths;
 
@@ -16,7 +17,11 @@ public static class ConfigReadDiagnostics
     {
         Trace.TraceWarning($"Could not read configuration '{path}': {error.Message}");
         if (LockedPaths != null && error is IOException ioError && Utility.IOEx.IsSharingViolation(ioError))
+        {
+            // The config service keeps this config and reads it again shortly; it reports the file only if it stays locked.
             LockedPaths.Add(path);
+            return;
+        }
         var handlers = ReadFailed;
         if (handlers == null) return;
         foreach (Action<string, Exception> handler in handlers.GetInvocationList())
