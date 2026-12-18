@@ -1146,6 +1146,20 @@
         </Setter>
     </Style>
 
+    <!-- Scrollbar: Invisible page up/down regions either side of the thumb. -->
+    <Style x:Key="ScrollbarPageButtonStyle" TargetType="{x:Type RepeatButton}">
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type RepeatButton}">
+                    <Border Background="{TemplateBinding Background}"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- Scrollbar: Scrollbar Itself -->
 
     <Style x:Key="DefaultScrollbarStyle" TargetType="{x:Type ScrollBar}">
@@ -1167,9 +1181,15 @@
                                x:Name="PART_Track" 
                                Orientation="Vertical" 
                                IsDirectionReversed="true">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton x:Name="PageDecreaseButton" Style="{StaticResource ScrollbarPageButtonStyle}" Command="ScrollBar.PageUpCommand"/>
+                            </Track.DecreaseRepeatButton>
                             <Track.Thumb>
                                 <Thumb Style="{DynamicResource SimpleThumbStyle}"/>
                             </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton x:Name="PageIncreaseButton" Style="{StaticResource ScrollbarPageButtonStyle}" Command="ScrollBar.PageDownCommand"/>
+                            </Track.IncreaseRepeatButton>
                         </Track>
                     </Grid>
 
@@ -1187,6 +1207,10 @@
 
                             <!-- Track is bound to Orientation internally, so we need to rotate it back to Vertical -->
                             <Setter TargetName="PART_Track" Property="Orientation" Value="Vertical"/>
+
+                            <!-- Page left/right instead of up/down -->
+                            <Setter TargetName="PageDecreaseButton" Property="Command" Value="ScrollBar.PageLeftCommand"/>
+                            <Setter TargetName="PageIncreaseButton" Property="Command" Value="ScrollBar.PageRightCommand"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
 
