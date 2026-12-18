@@ -134,7 +134,7 @@ public class BoundedConfigIOTests : IDisposable
         Assert.Null(IOEx.TryOpenOrCreateFileStream(path)); var watch = Stopwatch.StartNew();
         if (async) await Assert.ThrowsAsync<IOException>(() => IOEx.OpenFileAsync(path));
         else Assert.Throws<IOException>(() => IOEx.OpenFile(path));
-        Assert.InRange(watch.Elapsed.TotalMilliseconds, 900, 3000);
+        Assert.InRange(watch.Elapsed.TotalMilliseconds, 2900, 6000);
     }
 
     [Theory]
@@ -147,6 +147,20 @@ public class BoundedConfigIOTests : IDisposable
         await Task.Delay(100); Assert.False(task.IsCompleted); held.Dispose();
         using var opened = await task.WaitAsync(TimeSpan.FromSeconds(2));
         Assert.Equal(path, opened.Name);
+    }
+
+    // The first reader holds the in-process config lease while it retries the locked file; the second waits for it.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadersWaitOutAFileLockedForOverASecond(bool async)
+    {
+        var path = FileWith(); var held = File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
+        Task<TestConfig> Read() => async ? IConfig<TestConfig>.FromPathAsync(path) : Task.Run(() => IConfig<TestConfig>.FromPath(path));
+        var first = Read(); await Task.Delay(100); var second = Read();
+        await Task.Delay(1400); Assert.False(first.IsCompleted); Assert.False(second.IsCompleted); held.Dispose();
+        Assert.Equal(42, (await first.WaitAsync(TimeSpan.FromSeconds(5))).Number);
+        Assert.Equal(42, (await second.WaitAsync(TimeSpan.FromSeconds(5))).Number);
     }
 
     [Theory]
@@ -267,7 +281,7 @@ public class BoundedConfigIOTests : IDisposable
             var watch = Stopwatch.StartNew();
             if (async) await Assert.ThrowsAsync<UnauthorizedAccessException>(() => IConfig<TestConfig>.ToPathAsync(new() { Number = 99 }, path));
             else Assert.Throws<UnauthorizedAccessException>(() => IConfig<TestConfig>.ToPath(new() { Number = 99 }, path));
-            Assert.InRange(watch.Elapsed.TotalMilliseconds, 900, 3000);
+            Assert.InRange(watch.Elapsed.TotalMilliseconds, 2900, 6000);
         }
         Assert.Equal(original, File.ReadAllText(path)); Assert.Single(Directory.GetFiles(_root));
     }
@@ -339,7 +353,7 @@ public class BoundedConfigIOTests : IDisposable
             Assert.False(IOEx.TryMoveFile(source, target)); var watch = Stopwatch.StartNew();
             if (async) await Assert.ThrowsAsync<UnauthorizedAccessException>(() => IOEx.MoveFileAsync(source, target));
             else Assert.Throws<UnauthorizedAccessException>(() => IOEx.MoveFile(source, target));
-            Assert.InRange(watch.Elapsed.TotalMilliseconds, 900, 3000);
+            Assert.InRange(watch.Elapsed.TotalMilliseconds, 2900, 6000);
         }
         finally { File.SetUnixFileMode(folder, mode); }
         Assert.True(File.Exists(source)); Assert.Equal("original", File.ReadAllText(target));
@@ -367,7 +381,7 @@ public class BoundedConfigIOTests : IDisposable
             Assert.False(IOEx.TryMoveFile(source, target)); var watch = Stopwatch.StartNew();
             if (async) await Assert.ThrowsAsync<IOException>(() => IOEx.MoveFileAsync(source, target));
             else Assert.Throws<IOException>(() => IOEx.MoveFile(source, target));
-            Assert.InRange(watch.Elapsed.TotalMilliseconds, 900, 3000);
+            Assert.InRange(watch.Elapsed.TotalMilliseconds, 2900, 6000);
         }
         Assert.True(File.Exists(source)); Assert.False(File.Exists(target));
     }

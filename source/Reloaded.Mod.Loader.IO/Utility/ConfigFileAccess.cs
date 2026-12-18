@@ -3,6 +3,9 @@ namespace Reloaded.Mod.Loader.IO.Utility;
 /// <summary>Coordinates in-process config byte reads and atomic commits, never user serialization code.</summary>
 internal static class ConfigFileAccess
 {
+    // A lease covers one bounded open and read, or one bounded move (each retries for at most
+    // IOEx.SharingRetryBudgetMs), so wait long enough for a few of those to finish one after another.
+    private const int WaitMs = 10_000;
     private static readonly object Gate = new();
     private static readonly Dictionary<string, Entry> Entries = new(
         RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
@@ -14,7 +17,7 @@ internal static class ConfigFileAccess
         var entry = Rent(path);
         try
         {
-            if (!entry.Semaphore.Wait(1000, token)) throw new IOException($"Timed out waiting for configuration IO: '{path}'.");
+            if (!entry.Semaphore.Wait(WaitMs, token)) throw Busy(path);
             return new Lease(path, entry);
         }
         catch { Return(path, entry); throw; }
@@ -27,12 +30,17 @@ internal static class ConfigFileAccess
         var entry = Rent(path);
         try
         {
-            if (!await entry.Semaphore.WaitAsync(1000, token).ConfigureAwait(false))
-                throw new IOException($"Timed out waiting for configuration IO: '{path}'.");
+            if (!await entry.Semaphore.WaitAsync(WaitMs, token).ConfigureAwait(false))
+                throw Busy(path);
             return new Lease(path, entry);
         }
         catch { Return(path, entry); throw; }
     }
+
+    // Reported as a sharing violation, so callers treat the file like one another process has locked
+    // (config services keep the current entry and read it again later) instead of as unreadable.
+    private static IOException Busy(string path) =>
+        new($"Timed out waiting for configuration IO: '{path}'.", unchecked((int)0x80070020));
 
     private static Entry Rent(string path)
     {

@@ -59,7 +59,8 @@ public static class IOEx
     }
 
     // Bound retry waiting, not an individual OS filesystem call (e.g. an unresponsive network share).
-    private const int SharingRetryBudgetMs = 1000;
+    // Long enough for a reader in another process to finish on a slow disk or under Wine, where file IO is slower.
+    private const int SharingRetryBudgetMs = 3000;
 
     internal static bool IsSharingViolation(IOException error) =>
         error.HResult == unchecked((int)0x80070020) || error.HResult == unchecked((int)0x80070021) ||
@@ -82,7 +83,7 @@ public static class IOEx
     private static int RetryDelay(Stopwatch elapsed, int attempt) =>
         Math.Min(Math.Max(0, SharingRetryBudgetMs - (int)elapsed.ElapsedMilliseconds), 16 << Math.Min(attempt, 3));
 
-    /// <summary>Opens a file, retrying sharing/lock conflicts for at most one second. Other errors propagate immediately.</summary>
+    /// <summary>Opens a file, retrying sharing/lock conflicts for a bounded time (a few seconds). Other errors propagate immediately.</summary>
     public static FileStream OpenFile(string filePath, FileMode mode = FileMode.OpenOrCreate, FileAccess access = FileAccess.ReadWrite, CancellationToken token = default)
     {
         var elapsed = Stopwatch.StartNew();
