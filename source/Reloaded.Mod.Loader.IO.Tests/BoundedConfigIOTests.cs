@@ -255,10 +255,11 @@ public class BoundedConfigIOTests : IDisposable
         Assert.Equal("original", File.ReadAllText(path)); Assert.Single(Directory.GetFiles(_root));
     }
 
+    // Windows (and Wine, for any share mode) refuses to replace a file another handle has open with "access denied".
     [WindowsTheory]
     [InlineData(false)]
     [InlineData(true)]
-    public async Task DeniedReplacementFailsFastAndPreservesOriginal(bool async)
+    public async Task HeldReplacementIsBoundedAndPreservesOriginal(bool async)
     {
         var path = FileWith(); var original = File.ReadAllText(path);
         using (var held = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read))
@@ -266,9 +267,82 @@ public class BoundedConfigIOTests : IDisposable
             var watch = Stopwatch.StartNew();
             if (async) await Assert.ThrowsAsync<UnauthorizedAccessException>(() => IConfig<TestConfig>.ToPathAsync(new() { Number = 99 }, path));
             else Assert.Throws<UnauthorizedAccessException>(() => IConfig<TestConfig>.ToPath(new() { Number = 99 }, path));
-            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1));
+            Assert.InRange(watch.Elapsed.TotalMilliseconds, 900, 3000);
         }
         Assert.Equal(original, File.ReadAllText(path)); Assert.Single(Directory.GetFiles(_root));
+    }
+
+    [WindowsTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReleasedReplacementConflictCommits(bool async)
+    {
+        var path = FileWith(); var held = File.Open(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+        var release = Task.Run(async () => { await Task.Delay(100); held.Dispose(); });
+        try
+        {
+            if (async) await IConfig<TestConfig>.ToPathAsync(new() { Number = 99 }, path);
+            else IConfig<TestConfig>.ToPath(new() { Number = 99 }, path);
+        }
+        finally { await release; }
+        Assert.Equal(99, IConfig<TestConfig>.FromPath(path).Number); Assert.Single(Directory.GetFiles(_root));
+    }
+
+    [WindowsTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ReadOnlyReplacementFailsFastAndPreservesOriginal(bool async)
+    {
+        var path = FileWith(); var original = File.ReadAllText(path); File.SetAttributes(path, FileAttributes.ReadOnly);
+        try
+        {
+            var watch = Stopwatch.StartNew();
+            if (async) await Assert.ThrowsAsync<UnauthorizedAccessException>(() => IConfig<TestConfig>.ToPathAsync(new() { Number = 99 }, path));
+            else Assert.Throws<UnauthorizedAccessException>(() => IConfig<TestConfig>.ToPath(new() { Number = 99 }, path));
+            Assert.True(watch.Elapsed < TimeSpan.FromSeconds(1));
+        }
+        finally { File.SetAttributes(path, FileAttributes.Normal); }
+        Assert.Equal(original, File.ReadAllText(path)); Assert.Single(Directory.GetFiles(_root));
+    }
+
+    // Unix stand-in for a busy destination: the rename is refused with "access denied" until the folder is writable again.
+    [UnixTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    public async Task DeniedReplacementIsRetriedUntilAllowed(bool async)
+    {
+        var source = FileWith(); var target = FileWith("original", Path.Combine("busy", "target.json"));
+        var folder = Path.GetDirectoryName(target)!; var mode = File.GetUnixFileMode(folder);
+        File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        var release = Task.Run(async () => { await Task.Delay(150); File.SetUnixFileMode(folder, mode); });
+        try
+        {
+            if (async) await IOEx.MoveFileAsync(source, target);
+            else IOEx.MoveFile(source, target);
+        }
+        finally { await release; }
+        Assert.False(File.Exists(source)); Assert.Equal(42, IConfig<TestConfig>.FromPath(target).Number);
+    }
+
+    [UnixTheory]
+    [InlineData(false)]
+    [InlineData(true)]
+    [System.Runtime.Versioning.UnsupportedOSPlatform("windows")]
+    public async Task DeniedReplacementIsBoundedAndPreservesBothFiles(bool async)
+    {
+        var source = FileWith(); var target = FileWith("original", Path.Combine("busy", "target.json"));
+        var folder = Path.GetDirectoryName(target)!; var mode = File.GetUnixFileMode(folder);
+        File.SetUnixFileMode(folder, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            Assert.False(IOEx.TryMoveFile(source, target)); var watch = Stopwatch.StartNew();
+            if (async) await Assert.ThrowsAsync<UnauthorizedAccessException>(() => IOEx.MoveFileAsync(source, target));
+            else Assert.Throws<UnauthorizedAccessException>(() => IOEx.MoveFile(source, target));
+            Assert.InRange(watch.Elapsed.TotalMilliseconds, 900, 3000);
+        }
+        finally { File.SetUnixFileMode(folder, mode); }
+        Assert.True(File.Exists(source)); Assert.Equal("original", File.ReadAllText(target));
     }
 
     [Fact]
@@ -352,6 +426,14 @@ public class ThrowingConverter : JsonConverter<ConverterConfig>
 }
 public class WindowsTheoryAttribute : TheoryAttribute
 { public WindowsTheoryAttribute() { if (!OperatingSystem.IsWindows()) Skip = "Windows rename sharing semantics; Unix can replace an open inode."; } }
+public class UnixTheoryAttribute : TheoryAttribute
+{
+    public UnixTheoryAttribute()
+    {
+        if (OperatingSystem.IsWindows()) Skip = "Uses Unix folder permissions.";
+        else if (Environment.IsPrivilegedProcess) Skip = "Root ignores folder permissions.";
+    }
+}
 
 public class CancellingConfig : IConfig<CancellingConfig>
 {

@@ -66,6 +66,19 @@ public static class IOEx
         (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && error.HResult == 11) ||
         (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) && error.HResult == 35);
 
+    // Replacing a file that another handle has open fails with "access denied", not a sharing violation: under Wine
+    // whatever the other handle's share mode, on Windows unless it shares delete access. That clears as soon as the
+    // reader closes the file, so retry it like a sharing violation. A read-only destination still fails at once.
+    private static bool IsReplaceConflict(Exception error, string destination)
+    {
+        if (error is not UnauthorizedAccessException) return false;
+        try { return (File.GetAttributes(destination) & (FileAttributes.Directory | FileAttributes.ReadOnly)) == 0; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { return false; }
+    }
+
+    private static bool IsMoveConflict(Exception error, string destination) =>
+        error is IOException io && IsSharingViolation(io) || IsReplaceConflict(error, destination);
+
     private static int RetryDelay(Stopwatch elapsed, int attempt) =>
         Math.Min(Math.Max(0, SharingRetryBudgetMs - (int)elapsed.ElapsedMilliseconds), 16 << Math.Min(attempt, 3));
 
@@ -116,7 +129,7 @@ public static class IOEx
         catch (IOException error) when (IsSharingViolation(error)) { return null; }
     }
 
-    /// <summary>Moves/replaces a file, retrying sharing/lock conflicts for at most one second.</summary>
+    /// <summary>Moves/replaces a file, retrying sharing/lock conflicts (including a destination another handle has open) for a bounded time.</summary>
     public static void MoveFile(string source, string destination, CancellationToken token = default)
     {
         var elapsed = Stopwatch.StartNew();
@@ -125,7 +138,7 @@ public static class IOEx
         {
             token.ThrowIfCancellationRequested();
             try { File.Move(source, destination, true); return; }
-            catch (IOException error) when (IsSharingViolation(error))
+            catch (Exception error) when (IsMoveConflict(error, destination))
             {
                 var delay = RetryDelay(elapsed, attempt++);
                 if (delay == 0) throw;
@@ -147,7 +160,7 @@ public static class IOEx
         {
             token.ThrowIfCancellationRequested();
             try { File.Move(source, destination, true); return; }
-            catch (IOException error) when (IsSharingViolation(error))
+            catch (Exception error) when (IsMoveConflict(error, destination))
             {
                 var delay = RetryDelay(elapsed, attempt++);
                 if (delay == 0) throw;
@@ -156,12 +169,12 @@ public static class IOEx
         }
     }
 
-    /// <summary>Attempts one move. Returns false only for a sharing/lock conflict; permanent errors and cancellation propagate.</summary>
+    /// <summary>Attempts one move. Returns false only for a sharing/lock conflict (including a destination another handle has open); permanent errors and cancellation propagate.</summary>
     public static bool TryMoveFile(string source, string destination, CancellationToken token = default)
     {
         token.ThrowIfCancellationRequested();
         try { File.Move(source, destination, true); return true; }
-        catch (IOException error) when (IsSharingViolation(error)) { return false; }
+        catch (Exception error) when (IsMoveConflict(error, destination)) { return false; }
     }
 
     /// <summary>Checks whether a file can be opened. Expected IO/access errors return false.</summary>
