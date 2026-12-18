@@ -43,6 +43,13 @@ public class Settings
     public List<SourceEntry> Sources { get; set; } = new();
 
     /// <summary>
+    /// Names of sources removed from <see cref="Sources"/> whose packages may still be in the published index.
+    /// Kept until an index without them has been published, so the removal is retried after a restart.
+    /// Guarded by the lock on <see cref="Sources"/>.
+    /// </summary>
+    public List<string> PendingRemovals { get; set; } = new();
+
+    /// <summary>
     /// Reads the config if available, else creates a dummy and returns null.
     /// </summary>
     public static Settings? TryRead()
@@ -71,6 +78,35 @@ public class Settings
     /// </summary>
     public async Task SaveAsync()
     {
-        await File.WriteAllTextAsync(Paths.ConfigPath, JsonSerializer.Serialize(this, new JsonSerializerOptions() { WriteIndented = true }));
+        // Commands run concurrently; serialise saves so they don't collide on the file or write an older snapshot last.
+        await _saveLock.WaitAsync();
+        try
+        {
+            string json;
+            lock (Sources)
+                json = JsonSerializer.Serialize(this, new JsonSerializerOptions() { WriteIndented = true });
+
+            await File.WriteAllTextAsync(Paths.ConfigPath, json);
+        }
+        finally
+        {
+            _saveLock.Release();
+        }
     }
+
+    /// <summary>
+    /// Removes the given names from <see cref="PendingRemovals"/> (after an index without them was published) and saves.
+    /// </summary>
+    public async Task ClearPendingRemovalsAsync(IReadOnlyCollection<string> names)
+    {
+        if (names.Count == 0)
+            return;
+
+        lock (Sources)
+            PendingRemovals.RemoveAll(x => names.Contains(x, StringComparer.OrdinalIgnoreCase));
+
+        await SaveAsync();
+    }
+
+    private readonly SemaphoreSlim _saveLock = new(1, 1);
 }

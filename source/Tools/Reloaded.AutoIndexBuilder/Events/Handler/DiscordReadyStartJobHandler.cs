@@ -17,8 +17,18 @@ internal class DiscordReadyStartJobHandler : INotificationHandler<DiscordReadyNo
 
     public async Task Handle(DiscordReadyNotification notification, CancellationToken cancellationToken)
     {
+        // Sources must be scheduled even if the ready message can't be sent (e.g. missing channel permission).
         if (_client.TryGetOutputChannel(_settings, _logger, nameof(DiscordReadyStartJobHandler), out var channel))
-            await WriteReadyMessage(channel!);
+        {
+            try
+            {
+                await WriteReadyMessage(channel!);
+            }
+            catch (Exception e)
+            {
+                _logger.Warning(e, "Failed to send the ready message");
+            }
+        }
 
         await _indexBuilder.InitAsync();
     }

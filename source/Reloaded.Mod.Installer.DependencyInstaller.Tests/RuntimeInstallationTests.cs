@@ -292,7 +292,7 @@ public sealed class RuntimeInstallationTests : IDisposable
         Assert.False(installed); Assert.Empty(Directory.GetDirectories(_root));
     }
 
-    [Theory]
+    [WorkerTheory]
     [InlineData(0)]
     [InlineData(7)]
     public async Task ProcessAdapterWaitsForOwnedChildAndReadsExitCode(int code)
@@ -302,7 +302,7 @@ public sealed class RuntimeInstallationTests : IDisposable
         Assert.Equal(code, result); Assert.True(File.Exists(Path.Combine(_root, "worker-finished")));
     }
 
-    [Fact]
+    [WorkerFact]
     public async Task CancellingStartedProcessDoesNotAbandonIt()
     {
         using var cancel = new CancellationTokenSource();
@@ -338,6 +338,16 @@ public sealed class RuntimeInstallationTests : IDisposable
         info.Arguments = $"\"{worker}\" {exitCode} \"{_root}\" {(wait ? "wait" : "exit")}";
         return Process.Start(info)!;
     }
+    // These tests run a separate worker program through a test dotnet host, which tools/performance/
+    // run-windows-runtime-install.ps1 provides. Without them, skip rather than fail.
+    private const string WorkerSkipReason = "Set RELOADED_INSTALLER_FIXTURE and RELOADED_INSTALLER_DOTNET (see tools/performance/run-windows-runtime-install.ps1).";
+    private static bool HasWorker => !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RELOADED_INSTALLER_FIXTURE"))
+                                     && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RELOADED_INSTALLER_DOTNET"));
+    private sealed class WorkerFactAttribute : FactAttribute
+    { public WorkerFactAttribute() { if (!HasWorker) Skip = WorkerSkipReason; } }
+    private sealed class WorkerTheoryAttribute : TheoryAttribute
+    { public WorkerTheoryAttribute() { if (!HasWorker) Skip = WorkerSkipReason; } }
+
     private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
     private static async Task ReadHeaders(NetworkStream stream, CancellationToken token)
     {

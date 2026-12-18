@@ -50,12 +50,33 @@ public class IndexBuilderService : IJob
     /// </summary>
     public async Task InitAsync()
     {
-        foreach (var source in _settings.Sources)
+        List<SourceEntry> sources;
+        lock (_settings.Sources)
+            sources = _settings.Sources.ToList();
+
+        foreach (var source in sources)
         {
             if (!source.Enabled)
                 continue;
 
             await ScheduleSource(source);
+        }
+
+        // A removal whose index wasn't published before the bot stopped.
+        List<string> pending;
+        lock (_settings.Sources)
+            pending = _settings.PendingRemovals.ToList();
+
+        if (pending.Count > 0)
+        {
+            try
+            {
+                await PublishRemovalsAsync($"Removed {string.Join(", ", pending)}");
+            }
+            catch (Exception e)
+            {
+                _logger.Error(e, "Failed to publish the index without removed sources {Sources}", pending);
+            }
         }
     }
 
@@ -84,11 +105,68 @@ public class IndexBuilderService : IJob
     }
 
     /// <summary>
-    /// Removes a source from the scheduler.
+    /// Removes a source from the scheduler without touching the published index.
     /// </summary>
-    public async Task RemoveSourceAsync(SourceEntry source)
+    public Task UnscheduleSourceAsync(SourceEntry source) => _scheduler.DeleteJob(JobKey.Create(source.FriendlyName));
+
+    /// <summary>
+    /// Removes a source from the scheduler, then removes its packages from the index and publishes it.
+    /// Remove the source from <see cref="Settings.Sources"/> (and add it to <see cref="Settings.PendingRemovals"/>) before calling this.
+    /// </summary>
+    public async Task RemoveSourceAsync(string friendlyName)
     {
-        await _scheduler.DeleteJob(JobKey.Create(source.FriendlyName));
+        await _scheduler.DeleteJob(JobKey.Create(friendlyName));
+        await PublishRemovalsAsync($"Removed {friendlyName}");
+    }
+
+    /// <summary>
+    /// Removes the packages of sources that are no longer in <see cref="Settings.Sources"/> from the index, publishes it,
+    /// then clears the <see cref="Settings.PendingRemovals"/> this covered.
+    /// </summary>
+    public async Task PublishRemovalsAsync(string commitMessage)
+    {
+        // Builds of the remaining sources clean up the index too, but if this was the last source there are none.
+        await _blockConcurrencySema.WaitAsync();
+        try
+        {
+            _gitPusherService.ResetToRemote();
+            var indexApi = new IndexApi(_settings.GitRepoPath);
+            var index    = await indexApi.GetOrCreateLocalIndexAsync();
+            var removed  = await RemoveUnconfiguredSourcesAsync(index);
+            _gitPusherService.Push(commitMessage);
+            await _settings.ClearPendingRemovalsAsync(removed);
+        }
+        finally
+        {
+            _blockConcurrencySema.Release();
+        }
+    }
+
+    /// <summary>
+    /// Removes the packages of sources that are not configured from the index on disk.
+    /// Returns the <see cref="Settings.PendingRemovals"/> this covers; clear them once the index is published.
+    /// </summary>
+    private async Task<List<string>> RemoveUnconfiguredSourcesAsync(Mod.Loader.Update.Index.Structures.Index index)
+    {
+        var cleanupBuilder = new IndexBuilder();
+        List<string> removed;
+        lock (_settings.Sources)
+        {
+            cleanupBuilder.Sources.AddRange(_settings.Sources);
+            removed = _settings.PendingRemovals.ToList();
+        }
+
+        cleanupBuilder.RemoveNotInBuilder(index);
+        await cleanupBuilder.WriteToDiskAsync(index);
+
+        // The combined package and dependency lists still contain the removed sources' packages;
+        // rebuild them from the sources that remain (empty lists if there are none).
+        var allPackages = await index.GetPackagesFromAllSourcesAsync();
+        allPackages.SortByIdAndThenName();
+        await cleanupBuilder.WriteToDiskAsync(index.BaseUrl, allPackages, Routes.AllPackages);
+        allPackages.RemoveNonDependencyInfo();
+        await cleanupBuilder.WriteToDiskAsync(index.BaseUrl, allPackages, Routes.AllDependencies);
+        return removed;
     }
 
     public async Task Execute(IJobExecutionContext context)
@@ -123,10 +201,7 @@ public class IndexBuilderService : IJob
         index = await builder.UpdateAsync(index);
 
         // Delete Unused
-        var cleanupBuilder = new IndexBuilder();
-        cleanupBuilder.Sources.AddRange(_settings.Sources);
-        cleanupBuilder.RemoveNotInBuilder(index);
-        await cleanupBuilder.WriteToDiskAsync(index);
+        var removed = await RemoveUnconfiguredSourcesAsync(index);
 
         // Update Stats
         _stats.TotalBuilds += 1;
@@ -142,5 +217,6 @@ public class IndexBuilderService : IJob
 
         // Push to git.
         _gitPusherService.Push(source.FriendlyName);
+        await _settings.ClearPendingRemovalsAsync(removed);
     }
 }

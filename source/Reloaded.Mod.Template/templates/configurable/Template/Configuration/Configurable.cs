@@ -61,10 +61,21 @@ public class Configurable<TParentType> : IUpdatableConfigurable where TParentTyp
         Save = OnSave;
     }
 
+    /// <summary>
+    /// The configuration loaded to replace this one after the file changed.
+    /// </summary>
+    private TParentType? _successor;
+
+    /// <summary>
+    /// True once events for this instance have been disposed.
+    /// </summary>
+    private bool _eventsDisposed;
+
     /* Cleanup */
     public void DisposeEvents()
     {
         // Halts the FilesystemWatcher and all events associated with this instance.
+        _eventsDisposed = true;
         ConfigWatcher?.Dispose();
         ConfigurationUpdated = null;
     }
@@ -112,13 +123,34 @@ public class Configurable<TParentType> : IUpdatableConfigurable where TParentTyp
     {
         lock (_readLock)
         {
+            // A change seen by this instance's watcher after it was replaced (e.g. a save made while the
+            // replacement was loading) belongs to the newest configuration, which has the subscribers.
+            Configurable<TParentType> current = this;
+            while (current._successor != null)
+                current = current._successor;
+
+            if (current._eventsDisposed)
+                return;
+
             // Load and copy events.
             // Note: External program might still be writing to file while this is being executed, so we need to keep retrying.
-            var newConfig = Utilities.TryGetValue(() => ReadFrom(FilePath!, ConfigName!), 250, 2);
-            newConfig.ConfigurationUpdated = ConfigurationUpdated;
+            TParentType newConfig;
+            try
+            {
+                newConfig = Utilities.TryGetValue(() => ReadFrom(current.FilePath!, current.ConfigName!), 250, 2);
+            }
+            catch (Exception)
+            {
+                // This runs on the file watcher's thread, where an unhandled exception ends the process.
+                // Keep the current configuration; the next change to the file tries again.
+                return;
+            }
+
+            newConfig.ConfigurationUpdated = current.ConfigurationUpdated;
+            current._successor = newConfig;
 
             // Disable events for this instance.
-            DisposeEvents();
+            current.DisposeEvents();
 
             // Call subscribers through the new config.
             newConfig.ConfigurationUpdated?.Invoke(newConfig);

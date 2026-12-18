@@ -43,6 +43,9 @@ env:
 jobs:
   build:
     runs-on: windows-latest
+    # Creating the GitHub release on tags needs write access; new repositories default to a read-only token.
+    permissions:
+      contents: write
     defaults:
       run:
         shell: pwsh
@@ -58,10 +61,10 @@ jobs:
       with:
         dotnet-version: 5.0.x
         
-    - name: Setup .NET Core SDK (9.0)
+    - name: Setup .NET Core SDK (11.0)
       uses: actions/setup-dotnet@v5
       with:
-        dotnet-version: 9.0.x
+        dotnet-version: 11.0.x
         
     - name: Setup Node.js
       uses: actions/setup-node@v6

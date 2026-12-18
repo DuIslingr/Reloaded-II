@@ -18,31 +18,41 @@ public class UpdaterTests : IDisposable
 
     public UpdaterTests()
     {
-        _testEnvironmoent = new TestEnvironmoent();
-        _packageFolder = new TemporaryFolderAllocation();
-        _factory = new LocalPackageUpdateResolverFactory(_packageFolder.FolderPath);
+        // xUnit does not call Dispose when the constructor throws, and the steps below change shared
+        // loader config and resolver factories, so undo them here before rethrowing.
+        try
+        {
+            _testEnvironmoent = new TestEnvironmoent();
+            _packageFolder = new TemporaryFolderAllocation();
+            _factory = new LocalPackageUpdateResolverFactory(_packageFolder.FolderPath);
 
-        _temporaryResolvers = new TemporarySetNewUpdaterResolvers(new IUpdateResolverFactory[] { _factory });
+            _temporaryResolvers = new TemporarySetNewUpdaterResolvers(new IUpdateResolverFactory[] { _factory });
 
-        // Create Packages
-        using var newPackageFolder = new TemporaryFolderAllocation();
-        using var oldPackageFolder = new TemporaryFolderAllocation();
-        var extractor = new ZipPackageExtractor();
-        Task.Run(() => extractor.ExtractPackageAsync(TestArchiveFile, newPackageFolder.FolderPath)).GetAwaiter().GetResult();
-        Task.Run(() => extractor.ExtractPackageAsync(TestArchiveFileOld, oldPackageFolder.FolderPath)).GetAwaiter().GetResult();
+            // Create Packages
+            using var newPackageFolder = new TemporaryFolderAllocation();
+            using var oldPackageFolder = new TemporaryFolderAllocation();
+            var extractor = new ZipPackageExtractor();
+            Task.Run(() => extractor.ExtractPackageAsync(TestArchiveFile, newPackageFolder.FolderPath)).GetAwaiter().GetResult();
+            Task.Run(() => extractor.ExtractPackageAsync(TestArchiveFileOld, oldPackageFolder.FolderPath)).GetAwaiter().GetResult();
 
-        var targetModDirectory = Path.Combine(_testEnvironmoent.TestConfig.GetModConfigDirectory(), "OldPackage");
-        IOEx.CopyDirectory(oldPackageFolder.FolderPath, targetModDirectory);
-        _foldersToDelete.Add(targetModDirectory);
+            var targetModDirectory = Path.Combine(_testEnvironmoent.TestConfig.GetModConfigDirectory(), "OldPackage");
+            IOEx.CopyDirectory(oldPackageFolder.FolderPath, targetModDirectory);
+            _foldersToDelete.Add(targetModDirectory);
 
-        Task.Run(() => PublishAsync(newPackageFolder.FolderPath, oldPackageFolder.FolderPath, _packageFolder.FolderPath)).GetAwaiter().GetResult();
+            Task.Run(() => PublishAsync(newPackageFolder.FolderPath, oldPackageFolder.FolderPath, _packageFolder.FolderPath)).GetAwaiter().GetResult();
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     public void Dispose()
     {
-        _testEnvironmoent.Dispose();
-        _packageFolder.Dispose();
-        _temporaryResolvers.Dispose();
+        _testEnvironmoent?.Dispose();
+        _packageFolder?.Dispose();
+        _temporaryResolvers?.Dispose();
 
         foreach (var folderToDelete in _foldersToDelete)
             IOEx.TryDeleteDirectory(folderToDelete);

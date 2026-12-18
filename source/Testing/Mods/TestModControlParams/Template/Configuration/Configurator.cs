@@ -72,7 +72,12 @@ namespace TestModControlParams.Template.Configuration
         /// <summary>
         /// Sets the config directory for the Configurator.
         /// </summary>
-        public void SetConfigDirectory(string configDirectory) => ConfigFolder = configDirectory;
+        public void SetConfigDirectory(string configDirectory)
+        {
+            // Configurations already loaded were read from the old folder; load them again from the new one.
+            ConfigFolder = configDirectory;
+            _configurations = null;
+        }
 
         /// <summary>
         /// Specifies additional context for the configurator.

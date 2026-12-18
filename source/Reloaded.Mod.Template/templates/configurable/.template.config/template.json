@@ -23,7 +23,6 @@
             "displayName": "Mod Name",
             "description": "Name of the mod as seen in the launcher.",
             "datatype": "text",
-            "replaces": "ModNameValue",
             "defaultValue": "My Cool Reloaded Mod"
         },
         "ModDescription": {
@@ -31,7 +30,6 @@
             "displayName": "Mod Description",
             "description": "Description of the mod as seen in the launcher.",
             "datatype": "text",
-            "replaces": "ModDescriptionValue",
             "defaultValue": "Description"
         },
         "ModAuthor": {
@@ -39,8 +37,25 @@
             "displayName": "Mod Author",
             "description": "Author of the mod as seen in the launcher.",
             "datatype": "text",
-            "replaces": "ModAuthorValue",
             "defaultValue": "Me"
+        },
+        "ModNameJson": {
+            "type": "derived",
+            "valueSource": "ModName",
+            "valueTransform": "jsonEncode",
+            "replaces": "\"ModNameValue\""
+        },
+        "ModDescriptionJson": {
+            "type": "derived",
+            "valueSource": "ModDescription",
+            "valueTransform": "jsonEncode",
+            "replaces": "\"ModDescriptionValue\""
+        },
+        "ModAuthorJson": {
+            "type": "derived",
+            "valueSource": "ModAuthor",
+            "valueTransform": "jsonEncode",
+            "replaces": "\"ModAuthorValue\""
         },
         "IncludeConfig": {
             "type": "parameter",

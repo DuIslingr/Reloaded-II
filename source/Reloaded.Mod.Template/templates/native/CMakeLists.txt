@@ -28,7 +28,15 @@ if (DEFINED ENV{RELOADEDIIMODS})
 
     add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:${PROJECT_NAME}>" "${MOD_OUTPUT_DIR}/$<TARGET_FILE_NAME:${PROJECT_NAME}>"
+        COMMENT "Deploying mod to ${MOD_OUTPUT_DIR}")
+
+    # A post-build step only runs when the DLL is rebuilt, so copy the JSON files from a target
+    # that runs on every build; editing only ModConfig.json or ConfigSchema.json still deploys them.
+    add_custom_target(${PROJECT_NAME}_metadata ALL
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/ModConfig.json" "${MOD_OUTPUT_DIR}/ModConfig.json"
         COMMAND ${CMAKE_COMMAND} -E copy_if_different "${CMAKE_CURRENT_SOURCE_DIR}/ConfigSchema.json" "${MOD_OUTPUT_DIR}/ConfigSchema.json"
-        COMMENT "Deploying mod to ${MOD_OUTPUT_DIR}")
+        COMMENT "Deploying mod metadata to ${MOD_OUTPUT_DIR}")
+
+    # Building only the DLL target (e.g. --target ${PROJECT_NAME}) must deploy the JSON files as well.
+    add_dependencies(${PROJECT_NAME} ${PROJECT_NAME}_metadata)
 endif()

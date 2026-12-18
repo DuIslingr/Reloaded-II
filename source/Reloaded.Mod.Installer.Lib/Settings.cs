@@ -17,9 +17,9 @@ public class Settings
     public static Settings GetSettings(string[] args)
     {
         var settings = new Settings();
-        for (int x = 0; x < args.Length - 1; x++)
+        for (int x = 0; x < args.Length; x++)
         {
-            if (args[x] == "--installdir")
+            if (args[x] == "--installdir" && x + 1 < args.Length)
             {
                 settings.InstallLocation = args[x + 1];
                 settings.IsManuallyOverwrittenLocation = true;

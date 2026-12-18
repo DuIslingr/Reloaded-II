@@ -31,14 +31,32 @@ public class ProgressSlicer
     public IProgress<double> Slice(double multiplier)
     {
         var index = _splitCount++;
-        return new Progress<double>(p =>
+        return new SliceProgress(this, index, multiplier);
+    }
+
+    // Records each report as it is made. Progress<T> would post it to the thread pool when there is no
+    // synchronization context (CLI), where reports can run out of order and an older value can win.
+    private class SliceProgress : IProgress<double>
+    {
+        private readonly ProgressSlicer _owner;
+        private readonly int _index;
+        private readonly double _multiplier;
+
+        public SliceProgress(ProgressSlicer owner, int index, double multiplier)
         {
-            lock (_splitTotals)
+            _owner = owner;
+            _index = index;
+            _multiplier = multiplier;
+        }
+
+        public void Report(double value)
+        {
+            lock (_owner._splitTotals)
             {
-                _splitTotals[index] = multiplier * p;
-                _output?.Report(_splitTotals.Values.Sum());
+                _owner._splitTotals[_index] = _multiplier * value;
+                _owner._output?.Report(_owner._splitTotals.Values.Sum());
             }
-        });
+        }
     }
 }
 #nullable disable

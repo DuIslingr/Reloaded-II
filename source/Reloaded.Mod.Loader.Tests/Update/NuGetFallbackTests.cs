@@ -195,7 +195,12 @@ public class NuGetFallbackTests
                 {
                     using var stream = client.GetStream();
                     using var reader = new StreamReader(stream, Encoding.ASCII, false, 4096, true);
-                    var request = (await reader.ReadLineAsync(_stop.Token))!.Split(' ');
+                    // A client that disconnects without a request (e.g. while the test is disposing) gives null.
+                    var requestLine = await reader.ReadLineAsync(_stop.Token);
+                    var request = requestLine?.Split(' ');
+                    if (request == null || request.Length < 2)
+                        return;
+
                     while (!string.IsNullOrEmpty(await reader.ReadLineAsync(_stop.Token))) { }
                     var path = new Uri(new Uri(_base), request[1]).AbsolutePath; Requests.Add(path);
                     await Metadata(async () =>

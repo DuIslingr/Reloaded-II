@@ -27,7 +27,7 @@ public class Program
 
     private static void Hash(HashOptions obj)
     {
-        using var fileStream = new FileStream(obj.Source, FileMode.Open);
+        using var fileStream = new FileStream(obj.Source, FileMode.Open, FileAccess.Read, FileShare.Read);
         Console.WriteLine(Hashing.ToString(xxHash64.ComputeHash(fileStream)));
     }
 
@@ -115,6 +115,10 @@ public class Program
         }, example => example, true);
 
         Console.WriteLine(helpText);
+
+        // Asking for help or the version is not a failure; anything else is.
+        if (!errs.IsHelp() && !errs.IsVersion())
+            Environment.ExitCode = 1;
     }
 
     private static GameBananaProviderConfig TryGetGameBananaUpdateConfig(PathTuple<ApplicationConfig> appById)

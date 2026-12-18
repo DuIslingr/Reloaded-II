@@ -32,7 +32,7 @@ public static class DependencyInstaller
                 var result = resolver.Resolve(runtimeOptions);
                 foreach (var missingDep in result.MissingDependencies)
                 {
-                    var frameworkDownloader = new FrameworkDownloader(runtimeOptions.GetAllFrameworks()[0].NuGetVersion, missingDep.FrameworkName);
+                    var frameworkDownloader = new FrameworkDownloader(missingDep.NuGetVersion, missingDep.FrameworkName);
                     urlSet.Add(new MissingDependency()
                     {
                         FriendlyName = $".NET Core {missingDep.Version} {missingDep.FrameworkName} ({architecture})",

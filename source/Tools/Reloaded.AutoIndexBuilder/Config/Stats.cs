@@ -48,7 +48,12 @@ public class Stats
     /// </summary>
     public async Task WriteAsync()
     {
-        await using FileStream statsFile = new FileStream(Paths.StatsPath, FileMode.OpenOrCreate);
-        await JsonSerializer.SerializeAsync(statsFile, this);
+        // Write a temporary file and replace the old one only once it is complete, so a failed or interrupted
+        // write never leaves an empty Stats.json that Get() can't read at the next startup.
+        var temporaryPath = Paths.StatsPath + ".tmp";
+        await using (var statsFile = new FileStream(temporaryPath, FileMode.Create))
+            await JsonSerializer.SerializeAsync(statsFile, this);
+
+        File.Move(temporaryPath, Paths.StatsPath, true);
     }
 }

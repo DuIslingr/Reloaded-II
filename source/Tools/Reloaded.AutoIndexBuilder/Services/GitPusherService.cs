@@ -84,7 +84,8 @@ public class GitPusherService
                 CredentialsProvider = GetCredentials
             };
 
-            var remote = repo.Network.Remotes.First();
+            // Push to the remote the branch tracks; ResetToRemote reset to that remote's branch.
+            var remote = (branch.RemoteName != null ? repo.Network.Remotes[branch.RemoteName] : null) ?? repo.Network.Remotes.First();
             repo.Network.Push(remote, $"+{branch.CanonicalName}:{branch.UpstreamBranchCanonicalName}", pushOptions);
             _logger.Information("Pushed changes to remote repository.");
             PerformMaintenanceIfNeeded();
@@ -149,9 +150,10 @@ public class GitPusherService
         // Start the process
         process.Start();
 
-        // Read the output streams
+        // Read both streams at once; reading one to the end first can deadlock if git fills the other pipe.
+        var errorTask = process.StandardError.ReadToEndAsync();
         string output = process.StandardOutput.ReadToEnd();
-        string error = process.StandardError.ReadToEnd();
+        string error = errorTask.GetAwaiter().GetResult();
 
         // Wait for the process to exit
         process.WaitForExit();
