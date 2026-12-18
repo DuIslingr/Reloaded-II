@@ -159,7 +159,8 @@ public unsafe class DelayInjector
         // This is called from native code; an exception escaping here would crash the game.
         try
         {
-            _logger.LogWriteLineAsync($"Delay Injection via Entry Point: {GetEntryPointName()}", _logger.ColorInformation);
+            // A failing log line must not stop the load.
+            TryLog(() => $"Delay Injection via Entry Point: {GetEntryPointName()}", _logger.ColorInformation);
 
             // Dispose first to prevent potential recursion.
             lock (_hooks)
@@ -169,12 +170,23 @@ public unsafe class DelayInjector
         }
         catch (Exception ex)
         {
-            _logger.LogWriteLineAsync($"Delayed load failed: {ex.Message}\n{ex.StackTrace}", _logger.ColorError);
+            // Formatting the exception (e.g. a throwing Message getter) or writing the log can fail too;
+            // the failure must still be reported below.
+            TryLog(() => $"Delayed load failed: {ex.Message}\n{ex.StackTrace}", _logger.ColorError);
 
             // The load won't be tried again, so report it as failed initialization.
             try { _onError?.Invoke(ex); }
-            catch (Exception) { /* Already logged above. */ }
+            catch (Exception) { /* Nothing more can be done without throwing into native code. */ }
         }
+    }
+
+    /// <summary>
+    /// Writes a log line, ignoring any failure to build or write it.
+    /// </summary>
+    private void TryLog(Func<string> message, Color color)
+    {
+        try { _logger.LogWriteLineAsync(message(), color); }
+        catch (Exception) { /* Logging is best effort here. */ }
     }
 
     /// <summary>
