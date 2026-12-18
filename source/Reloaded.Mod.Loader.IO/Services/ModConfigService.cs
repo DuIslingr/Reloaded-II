@@ -82,6 +82,8 @@ public class ModConfigService : ConfigServiceBase<ModConfig>
         base.AddItem(obj);
     }
 
+    protected override bool IsIgnoredItemPath(string filePath) => ModInstallFolders.IsInTemporaryFolder(ConfigDirectory, filePath);
+
     private List<PathTuple<ModConfig>> GetAllConfigs() => ModConfig.GetAllMods(base.ConfigDirectory);
 }
 

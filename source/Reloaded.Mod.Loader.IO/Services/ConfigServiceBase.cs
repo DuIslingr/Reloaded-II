@@ -164,7 +164,7 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
 
     private void QueueFile(string path)
     {
-        if (!IsFileInItemFolder(path) || !Path.GetFileName(path).Equals(ItemFileName, StringComparison.OrdinalIgnoreCase)) return;
+        if (!IsFileInItemFolder(path) || !Path.GetFileName(path).Equals(ItemFileName, StringComparison.OrdinalIgnoreCase) || IsIgnoredItemPath(path)) return;
         lock (_stateGate)
         {
             if (_disposed) return;
@@ -256,6 +256,9 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
             }
         }
     }
+
+    /// <summary>True for item files that full scans also skip, so file watcher updates must not add them either.</summary>
+    protected virtual bool IsIgnoredItemPath(string filePath) => false;
 
     private bool IsFileInItemFolder(string filePath)
     {

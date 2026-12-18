@@ -61,11 +61,16 @@ public class NtQueryDirectoryFileSearcher
         if (initialDirectories.Count <= 0)
             return;
 
+        // Links are followed, but each link target is searched only once, so links back to a parent can't loop.
+        var visitedLinkTargets = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
+        visitedLinkTargets.TryAdd(IOEx.GetRealDirectoryPath(path), 0);
+        var toSearch = initialDirectories.Where(x => ShouldSearch(x, visitedLinkTargets)).ToList();
+
         if (multithreaded)
         {
             // If multiple directories left, let's then go mutlithread.
             var completedEvent = new ManualResetEventSlim(false);
-            using var searcher = new MultithreadedDirectorySearcher(initialDirectories, completedEvent, files, directories);
+            using var searcher = new MultithreadedDirectorySearcher(toSearch, completedEvent, files, directories, visitedLinkTargets);
             searcher.Start();
             while (!searcher.Completed())
                 completedEvent.Wait();
@@ -73,7 +78,7 @@ public class NtQueryDirectoryFileSearcher
         else
         {
             // Loop in single stack until all done.
-            var remainingDirectories = new Stack<DirectoryInformation>(initialDirectories);
+            var remainingDirectories = new Stack<DirectoryInformation>(toSearch);
             while (remainingDirectories.TryPop(out var dir))
             {
                 newFiles.Clear();
@@ -86,9 +91,23 @@ public class NtQueryDirectoryFileSearcher
 
                 // Add to remaining dirs
                 foreach (var newDir in initialDirectories)
-                    remainingDirectories.Push(newDir);
+                {
+                    if (ShouldSearch(newDir, visitedLinkTargets))
+                        remainingDirectories.Push(newDir);
+                }
             }
         }
+    }
+
+    /// <summary>
+    /// True for plain directories, and for links whose target hasn't been searched yet.
+    /// </summary>
+    private static bool ShouldSearch(DirectoryInformation directory, ConcurrentDictionary<string, byte> visitedLinkTargets)
+    {
+        if ((directory.Attributes & FileAttributes.ReparsePoint) == 0)
+            return true;
+
+        return visitedLinkTargets.TryAdd(IOEx.GetRealDirectoryPath(directory.FullPath), 0);
     }
 
     /// <summary>
@@ -181,15 +200,15 @@ public class NtQueryDirectoryFileSearcher
 
                         var isDirectory = (info->FileAttributes & FileAttributes.Directory) > 0;
 
-                        // Reparse points (junctions/symlinks/cloud placeholders) are followed as
-                        // normal directories. Infinite recursion via junction cycles is bounded by
-                        // a recursion-depth cap in the caller (IOEx.GetFilesEx).
+                        // Reparse points (junctions/symlinks/cloud placeholders) are returned as
+                        // normal directories, with their attributes so callers can avoid link cycles.
                         if (isDirectory)
                         {
                             directories.Add(new DirectoryInformation
                             {
                                 FullPath = $@"{originalDirPath}\{fileName}",
-                                LastWriteTime = info->LastWriteTime.ToDateTime()
+                                LastWriteTime = info->LastWriteTime.ToDateTime(),
+                                Attributes = info->FileAttributes
                             });
                         }
                         else
@@ -227,9 +246,11 @@ public class NtQueryDirectoryFileSearcher
         private readonly List<FileInformation> _files;
         private readonly List<DirectoryInformation> _directories;
         private SemaphoreSlim _singleThreadSemaphore = new SemaphoreSlim(1);
+        private readonly ConcurrentDictionary<string, byte> _visitedLinkTargets;
 
-        public MultithreadedDirectorySearcher(IEnumerable<DirectoryInformation> initialDirectories, ManualResetEventSlim checkCompleted, List<FileInformation> files, List<DirectoryInformation> directories, int numThreads = -1)
+        public MultithreadedDirectorySearcher(IEnumerable<DirectoryInformation> initialDirectories, ManualResetEventSlim checkCompleted, List<FileInformation> files, List<DirectoryInformation> directories, ConcurrentDictionary<string, byte> visitedLinkTargets, int numThreads = -1)
         {
+            _visitedLinkTargets = visitedLinkTargets;
             if (numThreads == -1)
                 numThreads = Environment.ProcessorCount * 2;
 
@@ -285,7 +306,10 @@ public class NtQueryDirectoryFileSearcher
                 // Push directories acquired in this thread to global list of searchables.
                 _singleThreadSemaphore.Wait();
                 for (int x = currentDirectoryCount; x < directories.Count; x++)
-                    _remainingDirectories.Enqueue(directories[x]);
+                {
+                    if (ShouldSearch(directories[x], _visitedLinkTargets))
+                        _remainingDirectories.Enqueue(directories[x]);
+                }
                 _singleThreadSemaphore.Release();
             }
 
@@ -466,5 +490,10 @@ public class NtQueryDirectoryFileSearcher
     {
         public string FullPath;
         public DateTime LastWriteTime;
+
+        /// <summary>
+        /// Attributes of the directory; includes <see cref="FileAttributes.ReparsePoint"/> for junctions and symlinks.
+        /// </summary>
+        public FileAttributes Attributes;
     }
 }

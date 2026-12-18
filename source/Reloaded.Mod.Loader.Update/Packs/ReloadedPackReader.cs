@@ -36,21 +36,38 @@ public class ReloadedPackReader
     public byte[] GetImage(string fileName) => ExtractFile(Routes.GetImagePath(fileName));
 
     /// <summary>
+    /// Largest file that will be extracted from a pack (256 MiB). Packs only hold a config and preview images.
+    /// </summary>
+    public const long MaxFileLength = 256 * 1024 * 1024;
+
+    /// <summary>
     /// Extracts a file with the given path from inside the archive.
     /// </summary>
     /// <param name="path">Path of the file to extract.</param>
     /// <returns>Data for the file, empty if file does not exist.</returns>
+    /// <exception cref="InvalidDataException">The file is larger than <see cref="MaxFileLength"/>.</exception>
     public byte[] ExtractFile(string path)
     {
         var entry = _archive.GetEntry(path);
         if (entry == null)
             return Array.Empty<byte>();
 
-        var outputData = GC.AllocateUninitializedArray<byte>((int)entry.Length);
-        var memStream = new MemoryStream(outputData, true);
-        
-        var entryStream = entry.Open();
-        entryStream.CopyTo(memStream);
-        return outputData;
+        // The length in the archive header is only a hint: read what the entry really contains, up to the limit.
+        if (entry.Length > MaxFileLength)
+            throw new InvalidDataException($"'{path}' in the pack is larger than the limit of {MaxFileLength} bytes.");
+
+        using var memStream = new MemoryStream((int)entry.Length);
+        using var entryStream = entry.Open();
+        var buffer = new byte[81920];
+        int read;
+        while ((read = entryStream.Read(buffer, 0, buffer.Length)) > 0)
+        {
+            if (memStream.Length + read > MaxFileLength)
+                throw new InvalidDataException($"'{path}' in the pack is larger than the limit of {MaxFileLength} bytes.");
+
+            memStream.Write(buffer, 0, read);
+        }
+
+        return memStream.ToArray();
     }
 }

@@ -141,22 +141,70 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
     /// Finds all mods in <paramref name="tempExtractDir"/> and copies them to appropriate subfolders in <paramref name="packageFolder"/>.
     /// </summary>
     /// <returns>Path to last folder copied.</returns>
+    /// <exception cref="ArgumentException">A mod ID can't be used as a folder name directly inside <paramref name="packageFolder"/>. Nothing is installed in that case.</exception>
     public async static Task<string> CopyPackagesFromExtractFolderToTargetDir(string packageFolder, string tempExtractDir, CancellationToken token)
     {
         var configs = ConfigReader<ModConfig>.ReadConfigurations(tempExtractDir, ModConfig.ConfigFileName, token, int.MaxValue, 0);
-        var returnResult = "";
 
+        // The IDs come from the downloaded archive: check all of them before changing anything in the mods folder.
+        var moves = new List<(string Source, string Target)>(configs.Count);
         foreach (var config in configs)
+            moves.Add((Path.GetDirectoryName(config.Path)!, IOEx.GetChildFolderPath(packageFolder, config.Config.ModId)));
+
+        var returnResult = "";
+        foreach (var (source, target) in moves)
         {
-            string configId = config.Config.ModId;
-            string configDirectory = Path.GetDirectoryName(config.Path)!;
-            returnResult = Path.Combine(packageFolder, IO.Utility.IOEx.ForceValidFilePath(configId));
-            try { Directory.Delete(returnResult, true); }
-            catch (Exception) { }
-            IOEx.MoveDirectory(configDirectory, returnResult);
+            ReplaceDirectory(source, target);
+            returnResult = target;
         }
 
         return returnResult;
+    }
+
+    /// <summary>
+    /// Moves <paramref name="source"/> to <paramref name="target"/>, replacing any folder already there.
+    /// The new files are first moved next to the target, and the old folder is only removed once the new one is in place;
+    /// if anything fails the old folder is put back (or, if even that fails, left next to the target with a ".reloaded-old-" name).
+    /// </summary>
+    internal static void ReplaceDirectory(string source, string target)
+    {
+        var parent = Path.GetDirectoryName(Path.GetFullPath(target))!;
+        Directory.CreateDirectory(parent);
+
+        // Same folder as the target, so the swap below is a rename on one volume.
+        // Mod discovery ignores both folders, so a leftover copy is never loaded in place of the real mod.
+        var staging = Path.Combine(parent, ModInstallFolders.GetStagingFolderName());
+        var backup = Path.Combine(parent, ModInstallFolders.GetBackupFolderName());
+        var movedOld = false;
+        var replaced = false;
+        try
+        {
+            IOEx.MoveDirectory(source, staging);
+            if (Directory.Exists(target))
+            {
+                Directory.Move(target, backup);
+                movedOld = true;
+            }
+
+            Directory.Move(staging, target);
+            replaced = true;
+        }
+        catch
+        {
+            if (movedOld && !Directory.Exists(target))
+            {
+                try { Directory.Move(backup, target); movedOld = false; }
+                catch (Exception) { /* Keep the backup; the original error is more useful. */ }
+            }
+
+            throw;
+        }
+        finally
+        {
+            IOEx.TryDeleteDirectory(staging);
+            if (replaced && movedOld)
+                IOEx.TryDeleteDirectory(backup);
+        }
     }
 
     private async Task GetNameAndSize(Uri url)
