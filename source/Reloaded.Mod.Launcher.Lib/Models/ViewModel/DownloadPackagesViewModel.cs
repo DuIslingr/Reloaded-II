@@ -45,6 +45,10 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
     /// <summary>
     /// True if the user can go to next page, else false.
     /// </summary>
+    /// <remarks>
+    /// Always true: providers don't say whether more results exist, and some (e.g. GameBanana) leave out results
+    /// that can't be installed, so even an empty page can be followed by more.
+    /// </remarks>
     public bool CanGoToNextPage { get; set; } = true;
 
     /// <summary>
@@ -113,9 +117,6 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
         SelectNextItem = new RelayCommand(SelectNextResult, CanSelectNextResult);
         UpdateCommands();
 
-        // React to search results and pagination stuff.
-        SearchResult.CollectionChanged += SetCanGoToNextPageOnSearchResultsChanged;
-        
         // Perform Initial Search.
         _paginationHelper.ItemsPerPage = 50;
         SortingModes = new ObservableCollection<SearchSortingMode>(SearchSortingMode.GetAll());
@@ -146,11 +147,7 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
 
             // Ideally we would use ModifyObservableCollection but this is not possible when the results are sorted; as our view wouldn't reorder them.
             if (!localTokenSource.IsCancellationRequested)
-            {
                 SearchResult = new BatchObservableCollection<IDownloadablePackage>(searchTuples);
-                // The collection handler is attached to the previous collection; update paging for the new one here.
-                CanGoToNextPage = HasNextPage();
-            }
         }
         catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }
     }
@@ -241,15 +238,6 @@ public class DownloadPackagesViewModel : ObservableObject, IDisposable
         GetSearchResults(); // Fire and forget.
 #pragma warning restore 4014
     }
-
-    private void SetCanGoToNextPageOnSearchResultsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        CanGoToNextPage = HasNextPage();
-    }
-
-    // Providers don't say whether more pages exist, and some (e.g. GameBanana) leave out results that can't be
-    // installed, so a short page can be followed by more. Only an empty page is taken as the end.
-    private bool HasNextPage() => SearchResult.Count > 0;
 
     private async void RefreshOnSourceChange() => await GetSearchResults();
 
