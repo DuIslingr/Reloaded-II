@@ -395,11 +395,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToolTip">
                     <Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource TooltipCornerRadius}">
-                        <TextBlock Text="{TemplateBinding Content}" 
-                               Padding="{DynamicResource TooltipPaddingSize}"
-                               FontSize="{TemplateBinding FontSize}"
-                               FontFamily="{TemplateBinding FontFamily}"
-                               Background="Transparent"/>
+                        <ContentPresenter Margin="{DynamicResource TooltipPaddingSize}"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
