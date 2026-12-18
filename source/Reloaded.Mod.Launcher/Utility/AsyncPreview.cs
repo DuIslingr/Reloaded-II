@@ -61,7 +61,19 @@ public static class AsyncPreview
 
     private static ImageSource Fallback(FrameworkElement target) => GetFallback(target) ?? Imaging.GetPlaceholderIcon();
 
+    /// <summary>
+    /// Raised once a load of <see cref="PreviewImageRequest"/> has been fully handled: its result was published on the
+    /// owner dispatcher, or it was discarded (superseded, unloaded, cancelled) or failed. Lets tests wait for completion.
+    /// </summary>
+    internal static event Action<PreviewImageRequest>? Settled;
+
     private static async Task LoadAsync(State state, PreviewImageRequest request, long generation, CancellationToken token)
+    {
+        try { await LoadCoreAsync(state, request, generation, token).ConfigureAwait(false); }
+        finally { Settled?.Invoke(request); }
+    }
+
+    private static async Task LoadCoreAsync(State state, PreviewImageRequest request, long generation, CancellationToken token)
     {
         ImageSource? result = null;
         try
