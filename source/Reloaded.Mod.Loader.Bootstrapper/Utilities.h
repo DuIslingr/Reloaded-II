@@ -13,6 +13,13 @@ class Utilities
 		static bool file_exists(string_t file_path);
 
 		/**
+		* \brief Returns the full path of a loaded module, without truncating long paths.
+		* \param hModule The module to get the path of.
+		* \return The full path to the module. Throws if it cannot be obtained.
+		*/
+		static string_t get_module_path(HMODULE hModule);
+
+		/**
 		* \brief Returns the absolute path to the current directory
 		* \return The absolute path to the current directory.
 		*/
