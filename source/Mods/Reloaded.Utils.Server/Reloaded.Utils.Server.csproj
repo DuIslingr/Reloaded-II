@@ -20,8 +20,6 @@
   <ItemGroup>
     <RobustLinkRoots Include="Reloaded.Utils.Server" />
     <RobustLinkRoots Include="MessagePack" />
-    <RobustLinkRoots Include="Mapster" />
-    <RobustLinkRoots Include="Mapster.Core" />
     <RobustLinkRoots Include="Reloaded.Mod.Loader.Server" />
     
     <!-- Add assemblies to be trimmed. You might need to add their dependencies too!  -->
@@ -30,8 +28,6 @@
 
   <ItemGroup>
     <PublishReadyToRunExclude Include="MessagePack.dll" />
-    <PublishReadyToRunExclude Include="Mapster.dll" />
-    <PublishReadyToRunExclude Include="Mapster.Core.dll" />
     <PublishReadyToRunExclude Include="Reloaded.Mod.Loader.Server.dll" />
   </ItemGroup>
 

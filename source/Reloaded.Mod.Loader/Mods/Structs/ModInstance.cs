@@ -44,11 +44,6 @@ public class ModInstance : IDisposable
         CanUnload = mod.CanUnload();
     }
 
-    ~ModInstance()
-    {
-        Dispose();
-    }
-
     public void Dispose()
     {
         if (CanUnload)

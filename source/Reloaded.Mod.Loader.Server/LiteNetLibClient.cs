@@ -104,8 +104,8 @@ public class LiteNetLibClient : ClientBase, ILiteNetLibRefAction<Acknowledgement
                 port = detailsValue.port ?? port;
             }
 
-            // Try reconnect.
-            if (port != -1)
+            // Try reconnect; -1 means the port could not be obtained, so give up.
+            if (port == -1)
                 break;
                 
             newPeer = Connect(password, port);
@@ -141,13 +141,10 @@ public class LiteNetLibClient : ClientBase, ILiteNetLibRefAction<Acknowledgement
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public override async Task<AnyOf<AcknowledgementOrExceptionResponse, TResponse>> SendRequest<TStruct, TResponse>(TStruct structure, int timeout, CancellationToken token)
     {   
-        // Serialize structure
-        var key = GetNextKey();
-        structure.Key = key;
         AnyOf<AcknowledgementOrExceptionResponse, TResponse>? response = null;
         var semaphore = new SemaphoreSlim(0);
 
-        GetValueCallback[key] = (item) =>
+        Action<object> callback = (item) =>
         {
             if (item is AcknowledgementOrExceptionResponse exceptionResponse)
             {
@@ -160,6 +157,27 @@ public class LiteNetLibClient : ClientBase, ILiteNetLibRefAction<Acknowledgement
                 semaphore.Release();
             }
         };
+
+        // Keys are 16-bit and wrap around; skip any still held by a pending request
+        // so its callback isn't replaced (and later removed) by this one.
+        // Try each key at most once: if all of them are pending, fail instead of spinning until one is freed.
+        MessageKey key = default;
+        var added = false;
+        for (int attempt = 0; attempt <= ushort.MaxValue && !added; attempt++)
+        {
+            key = GetNextKey();
+            added = GetValueCallback.TryAdd(key, callback);
+        }
+
+        if (!added)
+        {
+            var full = new AcknowledgementOrExceptionResponse("Too many requests are waiting for a response from the server.", null);
+            OnReceiveException?.Invoke(full);
+            return new AnyOf<AcknowledgementOrExceptionResponse, TResponse>(full);
+        }
+
+        // Serialize structure
+        structure.Key = key;
 
         try
         {

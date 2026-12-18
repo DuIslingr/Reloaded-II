@@ -100,4 +100,42 @@ public class LoaderApiTests : IDisposable
         _loader.UnloadMod(_testEnvironmoent.TestModConfigA.ModId);
         Assert.All(first.Concat(second), reference => Assert.False(reference.TryGetTarget(out _)));
     }
+
+    [Fact]
+    public void InterfaceDiscoveryWhileAModUnloadsSkipsThatMod()
+    {
+        var api = _loader.Manager.LoaderApi;
+        WeakReference<ITestModAPlugin>[] discovered = null;
+        Action<Reloaded.Mod.Interfaces.Internal.IModV1, Reloaded.Mod.Interfaces.Internal.IModConfigV1> discover = (_, config) =>
+        {
+            if (config.ModId == _testEnvironmoent.TestModConfigA.ModId)
+                discovered = api.MakeInterfaces<ITestModAPlugin>();
+        };
+
+        api.ModUnloading += discover;
+        try { _loader.UnloadMod(_testEnvironmoent.TestModConfigA.ModId); }
+        finally { api.ModUnloading -= discover; }
+
+        Assert.NotNull(discovered);
+        Assert.Empty(discovered);
+    }
+
+    [Fact]
+    public void GetController_Skips_A_Controller_That_Is_Not_The_Requested_Type()
+    {
+        // Arrange: a controller registered under an interface.
+        var api   = _loader.Manager.LoaderApi;
+        var owner = _loader.Manager.GetLoadedMods().First(x => x.ModConfig.ModId == _testEnvironmoent.TestModConfigA.ModId).Mod;
+        var controller = new SampleControllerA();
+        api.AddOrReplaceController<ISampleController>(owner, controller);
+
+        // Act + Assert: another implementation of the interface is not this controller.
+        Assert.Null(api.GetController<SampleControllerB>());
+        Assert.True(api.GetController<SampleControllerA>().TryGetTarget(out var found));
+        Assert.Same(controller, found);
+    }
+
+    public interface ISampleController { }
+    public class SampleControllerA : ISampleController { }
+    public class SampleControllerB : ISampleController { }
 }

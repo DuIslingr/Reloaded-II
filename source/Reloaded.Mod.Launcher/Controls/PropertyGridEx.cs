@@ -53,6 +53,18 @@ public class PropertyGridEx : PropertyGrid
     }
 
     /// <summary>
+    /// Converts a <see cref="DefaultValueAttribute"/> value to the property's type.
+    /// Enum defaults may be given as their numeric value (Convert.ChangeType can't make an enum from a number).
+    /// </summary>
+    internal static object ConvertDefault(object defaultValue, Type propertyType)
+    {
+        if (propertyType.IsEnum && defaultValue.GetType() != propertyType)
+            return Enum.ToObject(propertyType, defaultValue);
+
+        return Convert.ChangeType(defaultValue, propertyType);
+    }
+
+    /// <summary>
     /// Resets the values of all properties to 0.
     /// </summary>
     public void ResetValues()
@@ -62,7 +74,7 @@ public class PropertyGridEx : PropertyGrid
         {
             var property = _properties[x];
             if (property.DefaultValue != null)
-                _propertyDescriptors[x].SetValue(property.Value, Convert.ChangeType(property.DefaultValue, property.PropertyType));
+                _propertyDescriptors[x].SetValue(property.Value, ConvertDefault(property.DefaultValue, property.PropertyType));
         }
     }
 }
