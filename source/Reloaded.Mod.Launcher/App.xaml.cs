@@ -14,6 +14,7 @@ public partial class App : Application
     private readonly WindowRendering _windowRendering = new();
     private bool _useOpaqueWindows;
     private readonly System.Collections.Concurrent.ConcurrentDictionary<string, byte> _reportedConfigErrors = new(StringComparer.OrdinalIgnoreCase);
+    private ResourceDictionary? _compatibilityHelpers;
 
     /// <summary>
     /// Entry point for the application.
@@ -134,7 +135,8 @@ public partial class App : Application
         Resources.MergedDictionaries.Add(languageSelector);
         Resources.MergedDictionaries.Add(themeSelector);
         themeSelector.NewFileSet += OnThemeChanged;
-        Resources.MergedDictionaries.Add(new ResourceDictionary() { Source = new Uri($"{launcherFolder}\\Theme\\Helpers\\BackwardsCompatibilityHelpers.xaml", UriKind.RelativeOrAbsolute) });
+        _compatibilityHelpers = LoadCompatibilityHelpers();
+        Resources.MergedDictionaries.Add(_compatibilityHelpers);
         
         // Hack: Disable client side decoration (glow) on Linux
         // This reduces flicker on XWayland.
@@ -146,9 +148,34 @@ public partial class App : Application
     private void ApplyWindowRendering() => _windowRendering.Apply(Resources,
         _useOpaqueWindows);
 
+    private static ResourceDictionary LoadCompatibilityHelpers() => new()
+    {
+        Source = new Uri($"{AppContext.BaseDirectory}\\Theme\\Helpers\\BackwardsCompatibilityHelpers.xaml", UriKind.RelativeOrAbsolute)
+    };
+
+    /// <summary>
+    /// The helper styles are BasedOn the theme's styles via StaticResource, which is resolved once.
+    /// Reload them so they derive from the newly selected theme instead of the previous one.
+    /// </summary>
+    private void ReloadCompatibilityHelpers()
+    {
+        var index = _compatibilityHelpers == null ? -1 : Resources.MergedDictionaries.IndexOf(_compatibilityHelpers);
+        if (index < 0)
+            return;
+
+        try
+        {
+            var reloaded = LoadCompatibilityHelpers();
+            Resources.MergedDictionaries[index] = reloaded;
+            _compatibilityHelpers = reloaded;
+        }
+        catch (Exception) { /* Keep the previous helpers if the reload fails. */ }
+    }
+
     private void OnThemeChanged()
     {
         ApplyWindowRendering();
+        ReloadCompatibilityHelpers();
         void TryAssignResource(string originalResource, string targetResource)
         {
             try { Resources[targetResource] = Resources[originalResource]; }
