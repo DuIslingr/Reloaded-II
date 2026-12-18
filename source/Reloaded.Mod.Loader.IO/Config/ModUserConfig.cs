@@ -30,7 +30,7 @@ public class ModUserConfig : ObservableObject, IConfig<ModUserConfig>, IModUserC
     public static List<PathTuple<ModUserConfig>> GetAllUserConfigs(string configDirectory = null, CancellationToken token = default)
     {
         if (configDirectory == null)
-            configDirectory = IConfig<LoaderConfig>.FromPathOrDefault(Paths.LoaderConfigPath).GetApplicationConfigDirectory();
+            configDirectory = IConfig<LoaderConfig>.FromPathOrDefault(Paths.LoaderConfigPath, token).GetModUserConfigDirectory();
 
         return ConfigReader<ModUserConfig>.ReadConfigurations(configDirectory, ConfigFileName, token, 2);
     }

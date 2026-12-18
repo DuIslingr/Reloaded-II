@@ -105,7 +105,7 @@ public class ApplicationConfig : ObservableObject, IApplicationConfig, IConfig<A
     public static List<PathTuple<ApplicationConfig>> GetAllApplications(string appDirectory = null, CancellationToken token = default)
     {
         if (appDirectory == null)
-            appDirectory = IConfig<LoaderConfig>.FromPathOrDefault(Paths.LoaderConfigPath).GetApplicationConfigDirectory();
+            appDirectory = IConfig<LoaderConfig>.FromPathOrDefault(Paths.LoaderConfigPath, token).GetApplicationConfigDirectory();
 
         return ConfigReader<ApplicationConfig>.ReadConfigurations(appDirectory, ConfigFileName, token, 2);
     }

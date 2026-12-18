@@ -85,30 +85,33 @@ public class BasicPeParser : IDisposable
         }
     }
 
-    private void FromStream(Stream stream)
+    private unsafe void FromStream(Stream stream)
     {
         // Read in the DLL or EXE and get the timestamp.
         Stream = new BufferedStreamReader<Stream>(stream, 4096);
         StreamStart = stream.Position;
 
         Stream.Read<IMAGE_DOS_HEADER>(out _dosHeader);
-        Stream.Seek(_dosHeader.e_lfanew, SeekOrigin.Begin);
+        Stream.Seek(StreamStart + _dosHeader.e_lfanew, SeekOrigin.Begin);
         Stream.Seek(sizeof(uint), SeekOrigin.Current); // NT Header Signature
 
         Stream.Read<IMAGE_FILE_HEADER>(out _fileHeader);
+        var optionalHeaderStart = Stream.Position;
         bool isPe32 = Stream.Peek<ushort>() == 0x10B;
 
         if (isPe32)
         {
             Stream.Read<IMAGE_OPTIONAL_HEADER32>(out _optionalHeader32);
-            PopulateDataDirectories(Stream, _optionalHeader32.NumberOfRvaAndSizes);
+            PopulateDataDirectories(Stream, GetDataDirectoryCount(_optionalHeader32.NumberOfRvaAndSizes, sizeof(IMAGE_OPTIONAL_HEADER32)));
         }
         else
         {
             Stream.Read<IMAGE_OPTIONAL_HEADER64>(out _optionalHeader64);
-            PopulateDataDirectories(Stream, _optionalHeader64.NumberOfRvaAndSizes);
+            PopulateDataDirectories(Stream, GetDataDirectoryCount(_optionalHeader64.NumberOfRvaAndSizes, sizeof(IMAGE_OPTIONAL_HEADER64)));
         }
 
+        // Section headers follow the optional header, whose size is given by the file header.
+        Stream.Seek(optionalHeaderStart + FileHeader.SizeOfOptionalHeader, SeekOrigin.Begin);
         _imageSectionHeaders = new IMAGE_SECTION_HEADER[FileHeader.NumberOfSections];
         for (int x = 0; x < ImageSectionHeaders.Length; ++x)
             ImageSectionHeaders[x] = Stream.ReadMarshalled<IMAGE_SECTION_HEADER>();
@@ -199,6 +202,15 @@ public class BasicPeParser : IDisposable
     }
 
     /* Data Parsing */
+
+    // The data directories end where the optional header does, and there are at most 16 of them.
+    private unsafe long GetDataDirectoryCount(uint numberOfRvaAndSizes, int fixedHeaderSize)
+    {
+        const int maxDataDirectories = 16;
+        var available = Math.Max(0, (FileHeader.SizeOfOptionalHeader - fixedHeaderSize) / sizeof(IMAGE_DATA_DIRECTORY));
+        return Math.Min(numberOfRvaAndSizes, Math.Min(available, maxDataDirectories));
+    }
+
     private void PopulateDataDirectories(BufferedStreamReader<Stream> reader, long numberOfEntries)
     {
         _dataDirectories = new IMAGE_DATA_DIRECTORY[numberOfEntries];
@@ -208,6 +220,13 @@ public class BasicPeParser : IDisposable
 
     private unsafe void PopulateImportDescriptors(BufferedStreamReader<Stream> reader)
     {
+        // Images may have fewer data directories than needed to include an import table.
+        if (DataDirectories.Length <= (int) DataDirectoryType.ImportTable)
+        {
+            _importDescriptors = Array.Empty<IMAGE_IMPORT_DESCRIPTOR>();
+            return;
+        }
+
         var directory = DataDirectories[(int) DataDirectoryType.ImportTable];
         var numberOfEntries = directory.Size / sizeof(IMAGE_IMPORT_DESCRIPTOR);
         var descriptors = new List<IMAGE_IMPORT_DESCRIPTOR>((int) numberOfEntries);

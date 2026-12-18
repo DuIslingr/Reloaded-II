@@ -29,13 +29,14 @@ public class GameBananaDependencyResolver : IDependencyResolver
 
         try
         {
-            await resolver.InitializeAsync();
+            await UpdateDownloadablePackage.WaitAsync(resolver.InitializeAsync(), token);
             
             result.FoundDependencies.Add(new UpdateDownloadablePackage(resolver)
             {
                 Id = packageId
             });
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             return ModDependencyResolveResult.FromError(packageId, ex, nameof(GameBananaDependencyResolver));

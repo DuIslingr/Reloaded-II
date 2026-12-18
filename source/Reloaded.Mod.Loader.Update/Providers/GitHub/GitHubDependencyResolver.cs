@@ -33,13 +33,17 @@ public class GitHubDependencyResolver : IDependencyResolver
 
         try
         {
-            await ((IPackageResolver)resolver).InitializeAsync();
-            
-            result.FoundDependencies.Add(new UpdateDownloadablePackage(resolver)
+            await UpdateDownloadablePackage.WaitAsync(((IPackageResolver)resolver).InitializeAsync(), token);
+
+            // Only report the package once it's known to have a release to download.
+            var package = new UpdateDownloadablePackage(resolver)
             {
                 Id = packageId
-            });
+            };
+            await UpdateDownloadablePackage.WaitAsync(package.InitialiseTask, token);
+            result.FoundDependencies.Add(package);
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             return ModDependencyResolveResult.FromError(packageId, ex, nameof(GitHubDependencyResolver));

@@ -29,7 +29,8 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
     /// <inheritdoc/>
     public IPackageResolver? GetResolver(PathTuple<ModConfig> mod, PathTuple<ModUserConfig>? userConfig, UpdaterData data)
     {
-        if (!this.TryGetConfiguration<GitHubConfig>(mod, out var githubConfig))
+        // The entry can be present but null ("GitHubRelease": null).
+        if (!this.TryGetConfiguration<GitHubConfig>(mod, out var githubConfig) || githubConfig == null)
             return null;
 
         return new GitHubReleaseResolver(new GitHubResolverConfiguration()
@@ -55,6 +56,15 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
         var gitHubConfigPath = GitHubConfig.GetFilePath(GetModDirectory(mod));
         if (File.Exists(gitHubConfigPath))
         {
+            // If deleting the legacy file failed on an earlier run, the integrated config may
+            // since have been changed; don't overwrite it again.
+            // A null entry holds nothing to keep, so import the legacy file over it.
+            if (this.TryGetConfiguration<GitHubConfig>(mod, out var existing) && existing != null)
+            {
+                IOEx.TryDeleteFile(gitHubConfigPath);
+                return;
+            }
+
             var githubConfig = IConfig<GitHubConfig>.FromPath(gitHubConfigPath);
             this.SetConfiguration(mod, githubConfig);
             mod.Save();
@@ -68,12 +78,57 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
         var gitHubConfigPath = GitHubUserConfig.GetFilePath(GetModDirectory(mod));
         if (File.Exists(gitHubConfigPath) && userConfig != null)
         {
-            var githubConfig = IConfig<GitHubUserConfig>.FromPath(gitHubConfigPath);
-            userConfig.Config.AllowPrereleases = githubConfig.EnablePrereleases;
-            userConfig.Save();
+            // If an earlier run saved the setting but couldn't remove the legacy file, the user may have changed
+            // the setting since; the marker saved with it says not to import the legacy value again.
+            var pluginData = userConfig.Config.PluginData;
+            var alreadyMigrated = pluginData != null && pluginData.TryGetValue(LegacyUserConfigMigratedKey, out bool migrated) && migrated;
+            if (!alreadyMigrated)
+            {
+                // Keep the legacy file until the setting is saved, so a failed save can be retried.
+                var githubConfig = IConfig<GitHubUserConfig>.FromPath(gitHubConfigPath);
+                var oldAllowPrereleases = userConfig.Config.AllowPrereleases;
+                var oldPluginData = pluginData;
+                object? oldMarker = null;
+                var hadOldMarker = oldPluginData != null && oldPluginData.TryGetValue(LegacyUserConfigMigratedKey, out oldMarker);
+
+                userConfig.Config.AllowPrereleases = githubConfig.EnablePrereleases;
+                userConfig.Config.PluginData ??= new Dictionary<string, object>();
+                userConfig.Config.PluginData[LegacyUserConfigMigratedKey] = true;
+                try
+                {
+                    userConfig.Save();
+                }
+                catch (Exception)
+                {
+                    // Undo the in-memory changes, so a later migration with this same config imports and saves
+                    // again instead of seeing the marker and deleting the legacy file with the value unsaved.
+                    userConfig.Config.AllowPrereleases = oldAllowPrereleases;
+                    if (oldPluginData == null)
+                        userConfig.Config.PluginData = null!;
+                    else if (hadOldMarker)
+                        oldPluginData[LegacyUserConfigMigratedKey] = oldMarker!;
+                    else
+                        oldPluginData.Remove(LegacyUserConfigMigratedKey);
+
+                    throw;
+                }
+            }
+
+            // Then get it out of the way. If it can't be deleted, rename it; if that fails too, the marker
+            // above keeps it from being imported again.
             IOEx.TryDeleteFile(gitHubConfigPath);
+            if (File.Exists(gitHubConfigPath))
+            {
+                try { File.Move(gitHubConfigPath, gitHubConfigPath + ".migrated", true); }
+                catch (Exception) { /* Retried next run; the marker prevents a repeat import. */ }
+            }
         }
     }
+
+    /// <summary>
+    /// Key in <see cref="ModUserConfig.PluginData"/> recording that the legacy GitHub user config was imported.
+    /// </summary>
+    internal const string LegacyUserConfigMigratedKey = "GitHubRelease.LegacyUserConfigMigrated";
 
     private static string GetModDirectory(PathTuple<ModConfig> mod)
     {

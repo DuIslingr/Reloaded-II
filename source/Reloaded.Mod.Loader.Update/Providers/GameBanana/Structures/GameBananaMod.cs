@@ -137,7 +137,7 @@ public class GameBananaMod
                $"_nPerpage={take}&" +
                $"_nPage={page}&" +
                $"_csvProperties=_idRow,_sName,_aFiles,_aCredits,_aModManagerIntegrations,_sText,_aPreviewMedia,_aSubmitter,_sProfileUrl,_nViewCount,_nLikeCount,_nDownloadCount,_aLatestUpdates&" +
-               $"_sName={searchText}&" +
+               $"_sName={Uri.EscapeDataString(searchText)}&" +
                $"_idGameRow={gameId}";
     }
 

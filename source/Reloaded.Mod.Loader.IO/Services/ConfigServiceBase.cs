@@ -29,6 +29,10 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
     private long _readSequence;
     private long _lastFullPublication;
     private readonly Dictionary<string, long> _pathPublications = new(PathComparer);
+    private readonly Dictionary<string, int> _lockedRetries = new(PathComparer);
+    private const int MaxLockedRetries = 5;
+    private int _listingRetries;
+    private const int MaxListingRetries = 5;
 
     /// <summary>Initializes discovery and monitoring. The supplied context owns all collection/index mutations.</summary>
     public void Initialize(string configDirectory, string itemFileName, Func<List<PathTuple<TConfigType>>> getAllConfigs, SynchronizationContext context = null, bool useBigBuffers = false)
@@ -58,16 +62,70 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
     private void RefreshCore()
     {
         var sequence = Interlocked.Increment(ref _readSequence);
-        var next = _getAllConfigs();
-        OnOwner(() => PublishFullSnapshot(next, sequence), wait: true);
+        List<PathTuple<TConfigType>> next;
+        HashSet<string> lockedPaths;
+        try { next = ReadAllConfigs(out lockedPaths); }
+        catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+        {
+            // The folders could not be listed completely. Keep the current list instead of treating what is missing
+            // as removed, and try again shortly.
+            ConfigReadDiagnostics.Report(ConfigDirectory, error);
+            lock (_stateGate) _listingRetries = 0;
+            QueueRefresh();
+            return;
+        }
+
+        lock (_stateGate) _listingRetries = 0;
+        RetryLockedFiles(lockedPaths);
+        OnOwner(() => PublishFullSnapshot(next, sequence, lockedPaths), wait: true);
     }
 
+    // Reads all configs, leaving out (and reporting) any that are missing required values.
+    // lockedPaths receives the config files that were left out because another process had them locked.
+    private List<PathTuple<TConfigType>> ReadAllConfigs(out HashSet<string> lockedPaths)
+    {
+        var previousLockedPaths = ConfigReadDiagnostics.LockedPaths;
+        lockedPaths = ConfigReadDiagnostics.LockedPaths = new HashSet<string>(PathComparer);
+        List<PathTuple<TConfigType>> items;
+        try { items = _getAllConfigs(); }
+        finally { ConfigReadDiagnostics.LockedPaths = previousLockedPaths; }
+
+        items.RemoveAll(item =>
+        {
+            var error = GetConfigError(item.Config);
+            if (error != null) ConfigReadDiagnostics.Report(item.Path, new InvalidDataException(error));
+            return error != null;
+        });
+        return items;
+    }
+
+    /// <summary>
+    /// Returns why a config that was read successfully can't be used (e.g. a required value is missing), or null if it can.
+    /// Such configs are reported and treated like a file that failed to read.
+    /// </summary>
+    protected virtual string GetConfigError(TConfigType config) => null;
+
+    /// <summary>
+    /// Returns true if <paramref name="updated"/> can replace <paramref name="current"/> from the same file without
+    /// changing which configs a full re-read would find (e.g. the mod ID is unchanged). Otherwise everything is re-read,
+    /// and the old config is reported as removed and the new one as added.
+    /// </summary>
+    protected virtual bool IsSameEntry(TConfigType current, TConfigType updated) => true;
+
     // A slow, older read must not roll back a newer snapshot or a newer file update/deletion.
-    private void PublishFullSnapshot(IEnumerable<PathTuple<TConfigType>> incoming, long sequence)
+    private void PublishFullSnapshot(IEnumerable<PathTuple<TConfigType>> incoming, long sequence, HashSet<string> lockedPaths)
     {
         if (sequence < _lastFullPublication) { QueueRefresh(); return; }
         var next = new Dictionary<string, PathTuple<TConfigType>>(PathComparer);
         foreach (var item in incoming) next[item.Path] = item;
+
+        // A config that was locked during the read is still there: keep it as it was (it is read again shortly).
+        foreach (var path in lockedPaths)
+        {
+            if (!next.ContainsKey(path) && ItemsByPath.TryGetValue(path, out var current))
+                next[path] = current;
+        }
+
         foreach (var published in _pathPublications)
         {
             if (published.Value <= sequence) continue;
@@ -109,14 +167,18 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
         foreach (var item in incoming) remaining[item.Path] = item;
         var next = new List<PathTuple<TConfigType>>(remaining.Count);
         var removed = new List<PathTuple<TConfigType>>();
+        var added = new List<PathTuple<TConfigType>>();
         // Preserve both identity and display order for retained paths, including config-only edits.
         foreach (var existing in Items)
         {
             if (!remaining.Remove(existing.Path, out var value)) { removed.Add(existing); continue; }
-            next.Add(existing.Equals(value) ? existing : value);
+            if (existing.Equals(value)) { next.Add(existing); continue; }
+            next.Add(value);
+            // A different config in the same file (e.g. the mod ID changed) is a removal and an addition for subscribers.
+            if (!IsSameEntry(existing.Config, value.Config)) { removed.Add(existing); added.Add(value); }
         }
-        var added = remaining.Values.ToArray();
-        next.AddRange(added);
+        added.AddRange(remaining.Values);
+        next.AddRange(remaining.Values);
         var changed = next.Count != Items.Count;
         for (var i = 0; !changed && i < next.Count; i++) changed = !ReferenceEquals(next[i], Items[i]);
 
@@ -211,41 +273,28 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
             var sequence = Interlocked.Increment(ref _readSequence);
             if (refresh)
             {
-                var next = _getAllConfigs();
-                OnOwner(() => PublishFullSnapshot(next, sequence));
+                var next = ReadAllConfigs(out var lockedPaths);
+                lock (_stateGate) _listingRetries = 0;
+                RetryLockedFiles(lockedPaths);
+                OnOwner(() => PublishFullSnapshot(next, sequence, lockedPaths));
             }
             else if (paths.Length > 0)
+                ApplyFileUpdates(paths, sequence);
+        }
+        catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+        {
+            // As in RefreshCore: the folders could not be listed completely, so keep the current list and
+            // try again shortly (a few times at most, so a folder that stays unreadable isn't polled forever).
+            ConfigReadDiagnostics.Report(ConfigDirectory, error);
+            lock (_stateGate)
             {
-                var updates = new Dictionary<string, PathTuple<TConfigType>>(PathComparer);
-                foreach (var path in paths)
+                if (!_disposed && _listingRetries < MaxListingRetries)
                 {
-                    try { updates[path] = new PathTuple<TConfigType>(path, IConfig<TConfigType>.FromPath(path)); }
-                    catch (FileNotFoundException) { updates[path] = null; }
-                    catch (DirectoryNotFoundException) { updates[path] = null; }
-                    catch (Exception error) when (error is JsonException || error is IOException || error is UnauthorizedAccessException)
-                    { ConfigReadDiagnostics.Report(path, error); }
+                    _listingRetries++;
+                    _refreshPending = true; // Scheduled below.
                 }
-                OnOwner(() =>
-                {
-                    if (sequence < _lastFullPublication) { QueueRefresh(); return; }
-                    var next = new Dictionary<string, PathTuple<TConfigType>>(PathComparer);
-                    foreach (var item in Items) next[item.Path] = item;
-                    foreach (var update in updates)
-                    {
-                        if (_pathPublications.TryGetValue(update.Key, out var newer) && newer > sequence)
-                        { QueueRefresh(); continue; }
-                        _pathPublications[update.Key] = sequence;
-                        if (update.Value == null) next.Remove(update.Key);
-                        else next[update.Key] = update.Value;
-                    }
-                    ApplySnapshot(next.Values);
-                    // Bound retained deletion/version records during long watcher-only sessions.
-                    if (_pathPublications.Count > 4096) QueueRefresh();
-                });
             }
         }
-        catch (IOException error) { ConfigReadDiagnostics.Report(ConfigDirectory, error); }
-        catch (UnauthorizedAccessException error) { ConfigReadDiagnostics.Report(ConfigDirectory, error); }
         finally
         {
             lock (_stateGate)
@@ -267,6 +316,90 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
         return parent != null && (parent + Path.DirectorySeparatorChar).StartsWith(prefix, PathComparison);
     }
 
+    // Re-reads the given config files and applies the result.
+    private void ApplyFileUpdates(string[] paths, long sequence)
+    {
+        var updates = new Dictionary<string, PathTuple<TConfigType>>(PathComparer);
+        foreach (var path in paths)
+        {
+            try
+            {
+                var config = IConfig<TConfigType>.FromPath(path);
+                var error = GetConfigError(config);
+                if (error != null) { ConfigReadDiagnostics.Report(path, new InvalidDataException(error)); continue; }
+                updates[path] = new PathTuple<TConfigType>(path, config);
+                lock (_stateGate) _lockedRetries.Remove(path);
+            }
+            catch (FileNotFoundException) { updates[path] = null; }
+            catch (DirectoryNotFoundException) { updates[path] = null; }
+            catch (IOException error) when (IOEx.IsSharingViolation(error))
+            {
+                if (!RetryLockedFile(path)) ConfigReadDiagnostics.Report(path, error);
+            }
+            catch (Exception error) when (error is JsonException || error is IOException || error is UnauthorizedAccessException)
+            { ConfigReadDiagnostics.Report(path, error); }
+        }
+        OnOwner(() =>
+        {
+            if (sequence < _lastFullPublication) { QueueRefresh(); return; }
+            var next = new Dictionary<string, PathTuple<TConfigType>>(PathComparer);
+            foreach (var item in Items) next[item.Path] = item;
+            foreach (var update in updates)
+            {
+                if (_pathPublications.TryGetValue(update.Key, out var newer) && newer > sequence)
+                { QueueRefresh(); continue; }
+                var known = ItemsByPath.TryGetValue(update.Key, out var current);
+                if (update.Value == null)
+                {
+                    // Record the deletion even for a path not in the list yet, so an older full read that still saw
+                    // the file can't add it back.
+                    _pathPublications[update.Key] = sequence;
+                    if (!known) continue;
+                    next.Remove(update.Key);
+                }
+                // Only an edit of a config already in the list is applied directly. A new file, or a changed mod ID,
+                // can change which configs are found (e.g. a config nested inside another mod's folder, or a duplicate
+                // mod ID), so re-read everything to apply the same rules as a full refresh.
+                else if (!known || !IsSameEntry(current.Config, update.Value.Config)) QueueRefresh();
+                else
+                {
+                    _pathPublications[update.Key] = sequence;
+                    next[update.Key] = update.Value;
+                }
+            }
+            ApplySnapshot(next.Values);
+            // Bound retained deletion/version records during long watcher-only sessions.
+            if (_pathPublications.Count > 4096) QueueRefresh();
+        });
+    }
+
+    // Queues another read of configs a full read found locked (see RetryLockedFile).
+    private void RetryLockedFiles(HashSet<string> paths)
+    {
+        if (paths.Count == 0) return;
+        lock (_stateGate)
+        {
+            var queued = false;
+            foreach (var path in paths) queued |= RetryLockedFile(path);
+            if (queued && !_disposed) ScheduleChanges();
+        }
+    }
+
+    // Another process kept the file locked past the read's retry budget. Read it again a little later (a few times at most),
+    // so its final content is picked up even if no further change event arrives once the lock is released.
+    private bool RetryLockedFile(string path)
+    {
+        lock (_stateGate)
+        {
+            if (_disposed) return true;
+            _lockedRetries.TryGetValue(path, out var attempts);
+            if (attempts >= MaxLockedRetries) { _lockedRetries.Remove(path); return false; }
+            _lockedRetries[path] = attempts + 1;
+            _pendingPaths.Add(path);
+            return true;
+        }
+    }
+
     /// <summary>Stops monitoring. Already-posted callbacks become no-ops.</summary>
     public virtual void Dispose()
     {
@@ -279,6 +412,7 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
             _watchers.Clear();
             _pendingPaths.Clear();
             _pathPublications.Clear();
+            _lockedRetries.Clear();
             _refreshPending = false;
         }
         _changeTimer?.Dispose();

@@ -15,7 +15,22 @@ public static class IOEx
     /// </summary>
     /// <param name="source">The source path.</param>
     /// <param name="target">The target path.</param>
+    /// <exception cref="ArgumentException">The target is the source directory or inside it.</exception>
     public static void MoveDirectory(string source, string target)
+    {
+        // Moving into itself would keep finding the folders it just created.
+        var comparison = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+        var fullSource = Path.GetFullPath(source);
+        var fullTarget = Path.GetFullPath(target);
+        if (!Path.EndsInDirectorySeparator(fullSource)) fullSource += Path.DirectorySeparatorChar;
+        if (!Path.EndsInDirectorySeparator(fullTarget)) fullTarget += Path.DirectorySeparatorChar;
+        if (fullTarget.StartsWith(fullSource, comparison))
+            throw new ArgumentException($"Can't move a directory into itself: '{source}' -> '{target}'.", nameof(target));
+
+        MoveDirectoryContents(source, target);
+    }
+
+    private static void MoveDirectoryContents(string source, string target)
     {
         Directory.CreateDirectory(target);
 
@@ -39,14 +54,14 @@ public static class IOEx
         {
             var destSubDirName = Path.GetFileName(sourceSubDirPath);
             var destSubDirPath = Path.Combine(target, destSubDirName);
-            MoveDirectory(sourceSubDirPath, destSubDirPath);
+            MoveDirectoryContents(sourceSubDirPath, destSubDirPath);
         }
     }
 
     // Bound retry waiting, not an individual OS filesystem call (e.g. an unresponsive network share).
     private const int SharingRetryBudgetMs = 1000;
 
-    private static bool IsSharingViolation(IOException error) =>
+    internal static bool IsSharingViolation(IOException error) =>
         error.HResult == unchecked((int)0x80070020) || error.HResult == unchecked((int)0x80070021) ||
         (RuntimeInformation.IsOSPlatform(OSPlatform.Linux) && error.HResult == 11) ||
         (RuntimeInformation.IsOSPlatform(OSPlatform.OSX) && error.HResult == 35);
@@ -375,8 +390,10 @@ public static class IOEx
         dirInfoBuffer.Clear();
         
         // We always need to query because we need directories.
-        // If the native query fails, don't report the folder as empty: ask the runtime, which reports why.
-        if (!NtQueryDirectoryFileSearcher.TryGetDirectoryContents(directory, fileInfoBuffer, dirInfoBuffer) &&
+        // A listing that breaks off part way throws (an incomplete listing must not look like deleted files).
+        // If the native query can't open the folder, ask the runtime, which skips a vanished subfolder but throws
+        // for an unreadable starting folder instead of reporting it as empty.
+        if (!NtQueryDirectoryFileSearcher.TryGetCompleteDirectoryContents(directory, fileInfoBuffer, dirInfoBuffer) &&
             !TryGetDirectoryContentsManaged(directory, currentDepth, fileInfoBuffer, dirInfoBuffer))
             return;
 

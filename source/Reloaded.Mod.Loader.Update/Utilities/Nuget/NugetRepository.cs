@@ -24,6 +24,12 @@ public class NugetRepository : INugetRepository
     private AsyncLazy<PackageSearchResource>   _packageSearchResource = null!;
     private string? _downloadResourceUrl;
 
+    /// <summary>
+    /// If true, <see cref="Search"/> throws on failure instead of returning no results.
+    /// Used where an empty result would be taken as the end of the feed.
+    /// </summary>
+    internal bool ThrowOnSearchFailure { get; set; }
+
     private NugetRepository(string sourceUrl) => SourceUrl = sourceUrl;
 
     /// <param name="nugetSourceUrl">Source of a specific NuGet feed such as https://api.nuget.org/v3/index.json</param>
@@ -64,7 +70,7 @@ public class NugetRepository : INugetRepository
             var searchResource = await _packageSearchResource;
             return await searchResource.SearchAsync(searchString, new SearchFilter(includePrereleases), skip, results, _nullLogger, token).ConfigureAwait(false);
         }
-        catch (Exception) { return Array.Empty<IPackageSearchMetadata>(); }
+        catch (Exception) when (!ThrowOnSearchFailure) { return Array.Empty<IPackageSearchMetadata>(); }
     }
 
     /// <inheritdoc />
@@ -180,7 +186,10 @@ public class NugetRepository : INugetRepository
                 if (metadata.Any())
                 {
                     var lastVersion = Nuget.GetNewestVersion(metadata)!;
-                    if (dependenciesAccumulator.Contains(lastVersion))
+
+                    // Each query returns new metadata objects, so compare package identities rather than
+                    // object references; otherwise dependency cycles recurse forever.
+                    if (dependenciesAccumulator.Any(x => x.Identity.Equals(lastVersion.Identity)))
                         continue;
 
                     dependenciesAccumulator.Add(lastVersion);

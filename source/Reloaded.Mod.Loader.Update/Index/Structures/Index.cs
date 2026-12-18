@@ -7,8 +7,9 @@ public class Index
 {
     /// <summary>
     /// Map of supported source identifiers.
+    /// Keys contain URLs, whose paths are case sensitive, so they are compared ordinally.
     /// </summary>
-    public Dictionary<string, string> Sources { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public Dictionary<string, string> Sources { get; set; } = new();
 
     /// <summary>
     /// Base URL of the site that holds this index.

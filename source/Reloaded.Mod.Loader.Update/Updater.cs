@@ -39,7 +39,7 @@ public class Updater
         var modCount = Math.Max(1, _modConfigService.Items.Count);
         var faultedModSets       = new BlockingCollection<ModConfig>(modCount);
         var resolverManagerPairs = new BlockingCollection<ManagerModResultPair>(modCount);
-        var resolverTuples       = GetResolvers();
+        var resolverTuples       = GetResolvers(faultedModSets);
         using var concurrencySemaphore = new SemaphoreSlim(32);
         var allTasks = new List<Task>();
 
@@ -98,13 +98,16 @@ public class Updater
                 sleepDurationProvider: attempt => TimeSpan.FromSeconds(Math.Pow(2, attempt))
             );
 
+        // ProgressSlicer.Slice is not thread safe, so create the slices before the parallel loop.
+        var items = summary.ManagerModResultPairs.Select(pair => (pair, slice: progressMixer.Slice(singleItemProgress))).ToArray();
+
         var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = 4 };
         // Note: We don't have a 'ForEachAsync' in .NET 5
         await Task.Run(() =>
         {
-            Parallel.ForEach(summary.ManagerModResultPairs, parallelOptions, pair =>
+            Parallel.ForEach(items, parallelOptions, item =>
             {
-                var slice = progressMixer.Slice(singleItemProgress);
+                var (pair, slice) = item;
                 var manager = pair.Manager;
                 var version = pair.Result.LastVersion;
 
@@ -136,13 +139,21 @@ public class Updater
         }
     }
 
-    private List<ResolverModPair> GetResolvers()
+    private List<ResolverModPair> GetResolvers(BlockingCollection<ModConfig> faultedMods)
     {
         var modResolverPairs = new List<ResolverModPair>();
         foreach (var mod in _modConfigService.Items.ToArray())
         {
             _modUserConfigService.ItemsById.TryGetValue(mod.Config.ModId, out var userConfig);
-            var resolver = PackageResolverFactory.GetResolver(mod, userConfig, _data);
+            // One mod with a broken update config must not stop the update check for all others.
+            AggregatePackageResolverEx? resolver;
+            try { resolver = PackageResolverFactory.GetResolver(mod, userConfig, _data); }
+            catch (Exception)
+            {
+                faultedMods.Add(mod.Config);
+                continue;
+            }
+
             if (resolver != null)
                 modResolverPairs.Add(new ResolverModPair(resolver, mod));
         }

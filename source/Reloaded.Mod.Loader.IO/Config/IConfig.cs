@@ -80,9 +80,12 @@ public interface IConfig<TType> : IConfig where TType : IConfig<TType>, new()
     }
 
     /// <summary>Loads a config or a sanitized default when the file/directory does not exist. Access errors propagate.</summary>
-    public static TType FromPathOrDefault(string filePath)
+    public static TType FromPathOrDefault(string filePath) => FromPathOrDefault(filePath, default);
+
+    /// <summary>Loads a config or a sanitized default when the file/directory does not exist. Access errors propagate.</summary>
+    public static TType FromPathOrDefault(string filePath, CancellationToken token)
     {
-        try { return FromPath(filePath); }
+        try { return FromPath(filePath, token); }
         catch (FileNotFoundException) { }
         catch (DirectoryNotFoundException) { }
         var result = new TType();

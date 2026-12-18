@@ -50,15 +50,23 @@ public class NuGetPackageProvider : IDownloadablePackageProvider
         // Filter app results manually.
         const StringComparison stringComparison = StringComparison.OrdinalIgnoreCase;
         var result = new List<IPackageSearchMetadata>();
+        var matchesToSkip = skip;
 
-        for (var x = skip; x < _itemsForThisAppId.Count; x++)
+        foreach (var package in _itemsForThisAppId)
         {
-            var package = _itemsForThisAppId[x];
             var name = !string.IsNullOrEmpty(package.Title) ? package.Title : package.Identity.Id;
             
-            // Filter in name.
-            if (name.Contains(text, stringComparison))
-                result.Add(package);
+            // Filter in name. Skip counts matching packages, not all packages for the app.
+            if (!name.Contains(text, stringComparison))
+                continue;
+
+            if (matchesToSkip > 0)
+            {
+                matchesToSkip--;
+                continue;
+            }
+
+            result.Add(package);
 
             // Check if we have enough.
             if (result.Count >= take)
@@ -82,13 +90,13 @@ public class NuGetPackageProvider : IDownloadablePackageProvider
         do
         {
             token.ThrowIfCancellationRequested();
-            var result = await _repository.Search(_appId!, false, currentSkip, maxTake, token);
+            var result = (await _repository.Search(_appId!, false, currentSkip, maxTake, token)).ToArray();
             token.ThrowIfCancellationRequested();
 
-            // Add items
-            var itemsBefore = allResults.Count;
-            allResults.AddRange(result.Where(x => x.Tags.Contains(_appId!, StringComparison.OrdinalIgnoreCase)));
-            hasMoreItems = allResults.Count > itemsBefore;
+            // Add items whose tags include the app ID. A page can contain no such items
+            // while later pages still do, so continue for as long as the server returns results.
+            allResults.AddRange(result.Where(x => WebDownloadablePackage.SplitNuGetTags(x.Tags)?.Contains(_appId!, StringComparer.OrdinalIgnoreCase) == true));
+            hasMoreItems = result.Length > 0;
             
             // Next Page
             currentSkip += maxTake;

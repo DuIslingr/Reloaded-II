@@ -122,6 +122,6 @@ public class AkavacheCache
     public void RefreshKey(string key, TimeSpan newExpiration)
     {
         var expiration = _cache.Scheduler.Now + newExpiration;
-        _cache.Connection.Execute($"UPDATE CacheElement SET Expiration='{expiration.Ticks}' WHERE Key='{key}'");
+        _cache.Connection.Execute("UPDATE CacheElement SET Expiration=? WHERE Key=?", expiration.Ticks, key);
     }
 }

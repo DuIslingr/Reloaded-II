@@ -67,7 +67,9 @@ public class IndexBuilder
     public async Task<Structures.Index> UpdateAsync(Structures.Index index, bool writeToFile = true)
     {
         var outputFolder = index.BaseUrl.LocalPath;
-        var tasks = new Task[Sources.Count];
+        // Each source returns its index key and path; the shared dictionary is only written
+        // after all sources finished, since the build tasks run concurrently on the thread pool.
+        var tasks = new Task<KeyValuePair<string, string>>[Sources.Count];
         for (var x = 0; x < Sources.Count; x++)
         {
             var source = Sources[x];
@@ -84,7 +86,9 @@ public class IndexBuilder
             }
         }
 
-        await Task.WhenAll(tasks);
+        foreach (var source in await Task.WhenAll(tasks))
+            index.Sources[source.Key] = source.Value;
+
         if (writeToFile)
         {
             await WriteToDiskAsync(index);
@@ -121,13 +125,15 @@ public class IndexBuilder
         await File.WriteAllBytesAsync(Path.Combine(baseUrl.LocalPath, route), compressedPackageList);
     }
 
-    private async Task BuildNuGetSourceAsync(Structures.Index index, IndexSourceEntry indexSourceEntry,
+    private async Task<KeyValuePair<string, string>> BuildNuGetSourceAsync(Structures.Index index, IndexSourceEntry indexSourceEntry,
         string outputFolder)
     {
         // Number of items to grab at once.
         const int take = 500;
 
-        var provider = new NuGetPackageProvider(NugetRepository.FromSourceUrl(indexSourceEntry.NuGetUrl!), null, false);
+        var repository = NugetRepository.FromSourceUrl(indexSourceEntry.NuGetUrl!);
+        repository.ThrowOnSearchFailure = true;
+        var provider = new NuGetPackageProvider(repository, null, false);
 
         var packagesList = PackageList.Create();
         await SearchForAllResults(take, provider, packagesList);
@@ -138,15 +144,16 @@ public class IndexBuilder
         packagesList.SortByIdAndThenName();
         var bytes = Compression.Compress(JsonSerializer.SerializeToUtf8Bytes(packagesList, Serializer.Options));
         await File.WriteAllBytesAsync(path, bytes);
-        index.Sources[Routes.Source.GetNuGetIndexKey(indexSourceEntry.NuGetUrl!)] = relativePath;
+        return new(Routes.Source.GetNuGetIndexKey(indexSourceEntry.NuGetUrl!), relativePath);
     }
 
-    private async Task BuildGameBananaSourceAsync(Structures.Index index, IndexSourceEntry indexSourceEntry,
+    private async Task<KeyValuePair<string, string>> BuildGameBananaSourceAsync(Structures.Index index, IndexSourceEntry indexSourceEntry,
         string outputFolder)
     {
         // Max for GameBanana
         const int take = 50;
-        var provider = new GameBananaPackageProvider((int)indexSourceEntry.GameBananaId!.Value);
+        // A metadata download that fails must fail (and retry) the page, not drop the submission from the index.
+        var provider = new GameBananaPackageProvider((int)indexSourceEntry.GameBananaId!.Value) { ThrowOnMetadataFailure = true };
 
         var packagesList = PackageList.Create();
         await SearchForAllResults(take, provider, packagesList, 8);
@@ -157,7 +164,7 @@ public class IndexBuilder
         packagesList.SortByIdAndThenName();
         var bytes = Compression.Compress(JsonSerializer.SerializeToUtf8Bytes(packagesList, Serializer.Options));
         await File.WriteAllBytesAsync(fullPath, bytes);
-        index.Sources[Routes.Source.GetGameBananaIndex(indexSourceEntry.GameBananaId!.Value)] = relativePath;
+        return new(Routes.Source.GetGameBananaIndex(indexSourceEntry.GameBananaId!.Value), relativePath);
     }
 
     private static async Task SearchForAllResults(int itemsPerPage, IDownloadablePackageProvider provider, PackageList packagesList, int numConnections = 1)
@@ -172,7 +179,7 @@ public class IndexBuilder
         {
             numResults = 0;
             for (int x = 0; x < searchResults.Length; x++)
-                searchResults[x] = TrySearch(provider, paginationHelper + x);
+                searchResults[x] = SearchWithRetryAsync(provider, paginationHelper + x);
 
             await Task.WhenAll(searchResults);
 
@@ -188,16 +195,21 @@ public class IndexBuilder
         } while (numResults > 0);
     }
 
-    private static async Task<IEnumerable<IDownloadablePackage>> TrySearch(IDownloadablePackageProvider provider, PaginationHelper paginationHelper)
+    // An empty page marks the end of a source, so a failed page must not be turned into an
+    // empty one: that would publish a truncated package list. Retry, then fail the build.
+    private static async Task<IEnumerable<IDownloadablePackage>> SearchWithRetryAsync(IDownloadablePackageProvider provider, PaginationHelper paginationHelper)
     {
-        try
+        const int maxAttempts = 4;
+        for (int attempt = 1; ; attempt++)
         {
-            return await provider.SearchAsync("", paginationHelper.Skip, paginationHelper.Take, null, default);
-        }
-        catch (Exception)
-        {
-            // TODO: Log error
-            return Array.Empty<IDownloadablePackage>();
+            try
+            {
+                return await provider.SearchAsync("", paginationHelper.Skip, paginationHelper.Take, null, default);
+            }
+            catch (Exception) when (attempt < maxAttempts)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, attempt)));
+            }
         }
     }
 }
