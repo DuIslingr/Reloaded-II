@@ -53,9 +53,10 @@ public class AsyncPreviewTests
     {
         using var ui = new Owner(); using var release = new ManualResetEventSlim();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var finished = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var old = Pixel(10); var current = Pixel(20); var image = await ui.Call(() => ImageWithFallback());
-        await ui.Call(() => AsyncPreview.SetRequest(image, new PreviewImageRequest(() => { started.SetResult(); release.Wait(); finished.SetResult(); return old; })));
+        var oldRequest = new PreviewImageRequest(() => { started.SetResult(); release.Wait(); return old; });
+        var oldSettled = Settled(oldRequest);
+        await ui.Call(() => AsyncPreview.SetRequest(image, oldRequest));
         try
         {
             await started.Task.WaitAsync(TimeSpan.FromSeconds(3));
@@ -63,7 +64,7 @@ public class AsyncPreviewTests
             await Published(ui, image, current);
         }
         finally { release.Set(); }
-        await finished.Task.WaitAsync(TimeSpan.FromSeconds(3)); await Task.Delay(100);
+        await oldSettled.WaitAsync(SettleTimeout);
         Assert.Same(current, await ui.Call(() => image.Source));
     }
 
@@ -73,10 +74,12 @@ public class AsyncPreviewTests
         using var ui = new Owner(); using var release = new ManualResetEventSlim();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var expected = Pixel(30); var image = await ui.Call(() => ImageWithFallback());
-        await ui.Call(() => AsyncPreview.SetRequest(image, new PreviewImageRequest(() => { started.TrySetResult(); release.Wait(); return expected; })));
+        var request = new PreviewImageRequest(() => { started.TrySetResult(); release.Wait(); return expected; });
+        var lateSettled = Settled(request);
+        await ui.Call(() => AsyncPreview.SetRequest(image, request));
         await started.Task.WaitAsync(TimeSpan.FromSeconds(3));
         await ui.Call(() => image.RaiseEvent(new RoutedEventArgs(FrameworkElement.UnloadedEvent)));
-        release.Set(); await Task.Delay(100);
+        release.Set(); await lateSettled.WaitAsync(SettleTimeout);
         Assert.NotSame(expected, await ui.Call(() => image.Source));
         await ui.Call(() => image.RaiseEvent(new RoutedEventArgs(FrameworkElement.LoadedEvent)));
         await Published(ui, image, expected);
@@ -86,12 +89,30 @@ public class AsyncPreviewTests
     public async Task FailedDecodeRetainsFallbackAndAllowsNextRequest()
     {
         using var ui = new Owner(); var image = await ui.Call(() => ImageWithFallback());
-        var failed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        await ui.Call(() => AsyncPreview.SetRequest(image, new PreviewImageRequest(() => { failed.SetResult(); throw new InvalidDataException("Owned bad preview"); })));
-        await failed.Task.WaitAsync(TimeSpan.FromSeconds(3)); await Task.Delay(100);
+        var failing = new PreviewImageRequest(() => throw new InvalidDataException("Owned bad preview"));
+        var failed = Settled(failing);
+        await ui.Call(() => AsyncPreview.SetRequest(image, failing));
+        await failed.WaitAsync(SettleTimeout);
         Assert.Same(await ui.Call(() => AsyncPreview.GetFallback(image)), await ui.Call(() => image.Source));
         var expected = Pixel(40); await ui.Call(() => AsyncPreview.SetRequest(image, new PreviewImageRequest(() => expected)));
         await Published(ui, image, expected);
+    }
+
+    private static readonly TimeSpan SettleTimeout = TimeSpan.FromSeconds(3);
+
+    /// <summary>Completes after the next load of <paramref name="request"/> has been published, discarded or failed.</summary>
+    private static Task Settled(PreviewImageRequest request)
+    {
+        var settled = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Action<PreviewImageRequest> handler = null;
+        handler = settledRequest =>
+        {
+            if (!ReferenceEquals(settledRequest, request)) return;
+            AsyncPreview.Settled -= handler;
+            settled.TrySetResult();
+        };
+        AsyncPreview.Settled += handler;
+        return settled.Task;
     }
 
     private static Image ImageWithFallback()
