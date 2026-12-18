@@ -293,18 +293,25 @@ public static class IOEx
     private static void GetFilesExDirectories_Generic(string directory, string fileName, int maxDepth, int minDepth, int currentDepth, List<string> files, bool recurseOnFound, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var stopSearch = false;
-        if (currentDepth >= minDepth - 1 && currentDepth < maxDepth)
+        try
         {
-            var foundFiles = GetFilesInDirectory(directory, fileName);
-            stopSearch = foundFiles.Length > 0 && !recurseOnFound;
-            files.AddRange(foundFiles);
+            var stopSearch = false;
+            if (currentDepth >= minDepth - 1 && currentDepth < maxDepth)
+            {
+                var foundFiles = GetFilesInDirectory(directory, fileName);
+                stopSearch = foundFiles.Length > 0 && !recurseOnFound;
+                files.AddRange(foundFiles);
+            }
+
+            if (currentDepth + 1 >= maxDepth || stopSearch) 
+                return;
+
+            foreach (var subdir in Directory.GetDirectories(directory))
+                GetFilesExDirectories_Generic(subdir, fileName, maxDepth, minDepth, currentDepth + 1, files, recurseOnFound, token);
         }
-
-        if (currentDepth + 1 >= maxDepth || stopSearch) 
-            return;
-
-        foreach (var subdir in Directory.GetDirectories(directory))
-            GetFilesExDirectories_Generic(subdir, fileName, maxDepth, minDepth, currentDepth + 1, files, recurseOnFound, token);
+        catch (DirectoryNotFoundException)
+        {
+            // Directory got deleted while we were searching
+        }
     }
 }

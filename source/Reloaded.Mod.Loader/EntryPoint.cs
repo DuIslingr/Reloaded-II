@@ -10,7 +10,7 @@ using Environment = Reloaded.Mod.Shared.Environment;
 namespace Reloaded.Mod.Loader;
 
 /// <summary>
-/// Provides an entry point to this .NET Core application for the native C++ bootstrapper.
+/// Provides an entry point to this .NET application for the native C++ bootstrapper.
 /// </summary>
 // ReSharper disable UnusedMember.Global
 public static class EntryPoint
@@ -29,6 +29,9 @@ public static class EntryPoint
     private static bool _setupCompleted;
     private static bool _initializationFailed;
     private static string _initializationFailureMessage;
+    private static LoaderConfig _loaderConfig;
+    private static IApplicationConfig _application;
+    private static bool _matchedByPath;
 
     private static Logger Logger => _loader?.Logger;
 
@@ -51,6 +54,11 @@ public static class EntryPoint
     {
         _reloadedMappedFile = new ReloadedMappedFile(_process.Id);
         _reloadedMappedFile.BeginInitialization();
+
+        // Don't load into processes without an app config. e.g. crashpad started by a game using ASI Loader.
+        if (!FindApplication())
+            return 0;
+
         if (!SetupLoader((EntryPointParameters*)argument))
             return 0;
         CompleteInitialization(setupCompleted: true);
@@ -59,6 +67,36 @@ public static class EntryPoint
         // full compaction delay returning to the game after readiness is published.
         
         return 0; // Server is no longer part of mod loader, return 0 port.
+    }
+
+    /// <summary>
+    /// Finds the app config of this process. Processes without one are skipped without an error dialog,
+    /// but the loader status still reports why, so a launcher waiting on this process doesn't wait forever.
+    /// </summary>
+    private static bool FindApplication()
+    {
+        try
+        {
+            _loaderConfig = IConfig<LoaderConfig>.FromPathOrDefault(Paths.LoaderConfigPath);
+            _application  = Loader.FindThisApplication(_loaderConfig, out _matchedByPath);
+        }
+        catch (Exception ex)
+        {
+            HandleInitializationError(ex);
+            return false;
+        }
+
+        if (_application != null)
+            return true;
+
+        lock (_initializationGate)
+        {
+            _initializationFailed = true;
+            _initializationFailureMessage = Errors.UnableToFindApplication;
+            _reloadedMappedFile.SetInitializationStatus(LoaderInitializationStatus.Failed, _initializationFailureMessage);
+        }
+
+        return false;
     }
 
     private static unsafe bool SetupLoader(EntryPointParameters* parameters)
@@ -120,7 +158,7 @@ public static class EntryPoint
     // No inlining because we must merge this into current ALC first!!
 
     
-    private static void CreateLoader() => _loader = new Loader();
+    private static void CreateLoader() => _loader = new Loader(loaderConfig: _loaderConfig);
     private static unsafe void InitialiseParameters(EntryPointParameters* parameters)
     {
         if (parameters != (void*)0)
@@ -174,9 +212,12 @@ public static class EntryPoint
             }
         }
 
+        Logger?.LogWriteLineAsync($"Current Process Location: {Environment.CurrentProcessLocation.Value}");
+        if (!_matchedByPath)
+            Logger?.LogWriteLineAsync($"Can't match by App Path, Matching by AppId!", Logger.ColorWarning);
         if (!requiresDelayStart || loadedFromExternalSource)
         {
-            _loader.LoadForCurrentProcess();
+            _loader.LoadForAppConfig(_application);
         }
         else
         {
@@ -190,7 +231,7 @@ public static class EntryPoint
                 Logger?.LogWriteLineAsync($"Loading via Delayed Injection (DRM Workaround)", Logger.ColorInformation);
                 try
                 {
-                    _loader.LoadForCurrentProcess();
+                    _loader.LoadForAppConfig(_application);
                     CompleteInitialization(setupCompleted: false);
                 }
                 catch (Exception ex)
@@ -244,7 +285,10 @@ public static class EntryPoint
         var message = $"Unhandled Exception: {exception.Message}\n" +
                       $"Stack Trace: {exception.StackTrace}";
 
+        // Note: Process ends after this. Drain queued lines first (keeps order), then flush.
+        Logger?.Shutdown();
         Logger?.LogWriteLine(message, _loader.Logger.ColorError);
+        _loader?.LogWriter?.Flush();
     }
 
     /* Utility Functions */
@@ -306,7 +350,7 @@ public static class EntryPoint
             using var crashDumpFile = new FileStream(dumpPath, FileMode.OpenOrCreate, FileAccess.ReadWrite);
             var exceptionInfo = new Kernel32.MinidumpExceptionInformation()
             {
-                ThreadId = Kernel32.GetCurrentThread(),
+                ThreadId = Kernel32.GetCurrentThreadId(),
                 ExceptionPointers = (IntPtr)exceptionPointers,
                 ClientPointers = true
             };

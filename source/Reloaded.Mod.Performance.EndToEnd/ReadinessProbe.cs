@@ -134,7 +134,7 @@ internal static class ReadinessProbe
             passed &= !timedOut;
             // The launcher must report the bootstrapper's own error, not a generic exit or a hang.
             var expectedText = scenario == "bootstrap-config" ? "Loader DLL has not been found" :
-                scenario == "bootstrap-runtime" ? "Failed to load .NET Core Runtime" : null;
+                scenario == "bootstrap-runtime" ? "Failed to load .NET Runtime" : null;
             if (expectedText != null) passed &= error?.Message.Contains(expectedText) == true;
             if (scenario == "slow") passed &= complete && thresholdSuspended && slowNotice == 1 && !prematureExit;
             if (scenario == "deferred") passed &= File.Exists(Path.Combine(root, "deferred-published.txt"));

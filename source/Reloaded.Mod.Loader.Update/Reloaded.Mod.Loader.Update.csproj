@@ -7,7 +7,7 @@
     <Nullable>enable</Nullable>
     <NoWarn>CS0067</NoWarn>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    <Version>2.2.2</Version>
+    <Version>2.3.0</Version>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
     <Authors>Sewer56</Authors>
@@ -41,9 +41,9 @@
     </PackageReference>
     <PackageReference Include="RedistributableChecker" Version="0.2.3" />
     <PackageReference Include="ReverseMarkdown" Version="4.7.1" />
-    <PackageReference Include="Sewer56.Update" Version="4.1.0" />
-    <PackageReference Include="Sewer56.Update.Misc" Version="1.1.0" />
-    <PackageReference Include="Sewer56.Update.Resolvers.GitHub" Version="1.6.0" />
+    <PackageReference Include="Sewer56.Update" Version="4.1.1" />
+    <PackageReference Include="Sewer56.Update.Misc" Version="1.1.1" />
+    <PackageReference Include="Sewer56.Update.Resolvers.GitHub" Version="1.6.1" />
     <PackageReference Include="System.Formats.Asn1" Version="10.0.0" />
     <PackageReference Include="System.Net.Http" Version="4.3.4" />
     <PackageReference Include="System.Text.RegularExpressions" Version="4.3.1" />

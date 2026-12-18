@@ -70,6 +70,7 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
     public string[]? Tags { get; set; }
 
     private Uri _url;
+    private Task? _nameAndSizeTask;
 
     /// <summary>
     /// Internal use only.
@@ -89,7 +90,10 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         _url = url;
 #pragma warning disable CS4014
         if (guessNameAndSize)
-            GetNameAndSize(url); // Fire and forget.
+        {
+            Name = GuessFileNameFromUri(url) ?? Name;
+            _nameAndSizeTask = GetNameAndSize(url);
+        }
 #pragma warning restore CS4014
     }
 
@@ -100,6 +104,13 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         using var tempExtractDirectory = new TemporaryFolderAllocation();
         var tempFilePath = Path.Combine(tempDownloadDirectory.FolderPath, Path.GetRandomFileName());
         var progressSlicer = new ProgressSlicer(progress);
+
+        // Wait for size guess, needed for progress reporting. Stop waiting if cancelled.
+        if (_nameAndSizeTask != null)
+        {
+            await Task.WhenAny(_nameAndSizeTask, Task.Delay(Timeout.Infinite, token)).ConfigureAwait(false);
+            token.ThrowIfCancellationRequested();
+        }
 
         // Start the modification download.
         using var httpClient = new HttpClient();
@@ -116,12 +127,17 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         var extractProgress = progressSlicer.Slice(0.1);
         await archiveExtractor.ExtractPackageAsync(tempFilePath, tempExtractDirectory.FolderPath, extractProgress, token);
 
+        // Use the real mod name.
+        Name = TryGetModNameFromFolder(tempExtractDirectory.FolderPath, token) ?? Name;
+
         /* Get name of package. */
         return await CopyPackagesFromExtractFolderToTargetDir(packageFolder, tempExtractDirectory.FolderPath, token);
     }
 
+    // Client errors (e.g. 404) are not retried, except request timeouts and rate limits.
     private static readonly IAsyncPolicy DownloadRetryPolicy = Policy
-        .Handle<HttpRequestException>().Or<IOException>()
+        .Handle<HttpRequestException>(e => e.StatusCode == null || (int)e.StatusCode >= 500 || e.StatusCode == HttpStatusCode.TooManyRequests || e.StatusCode == HttpStatusCode.RequestTimeout)
+        .Or<IOException>()
         .WaitAndRetryAsync(4, attempt => TimeSpan.FromSeconds(Math.Pow(2, attempt)));
 
     internal Task DownloadArchiveAsync(HttpClient client, string outputPath, IProgress<double>? progress,
@@ -130,9 +146,30 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         {
             // Each attempt is a complete replacement, including when the previous body was longer.
             await using var fileStream = new FileStream(outputPath, FileMode.Create, FileAccess.Write, FileShare.None);
-            using var archiveStream = await client.GetStreamAsync(_url, cancellation).ConfigureAwait(false);
-            await archiveStream.CopyToAsyncEx(fileStream, 262144, progress, FileSize.GetValueOrDefault(1), cancellation).ConfigureAwait(false);
+            using var response = await client.GetAsync(_url, HttpCompletionOption.ResponseHeadersRead, cancellation).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            var length = response.Content.Headers.ContentLength;
+            if (length is > 0)
+                FileSize = length;
+
+            await using var archiveStream = await response.Content.ReadAsStreamAsync(cancellation).ConfigureAwait(false);
+            await archiveStream.CopyToAsyncEx(fileStream, 262144, progress, Math.Max(FileSize.GetValueOrDefault(1), 1), cancellation).ConfigureAwait(false);
         }, token);
+
+    /// <summary>
+    /// Gets the display name of the mod(s) inside an extracted package folder.
+    /// </summary>
+    /// <returns>Comma separated mod names, or null if none were found.</returns>
+    public static string? TryGetModNameFromFolder(string extractFolder, CancellationToken token)
+    {
+        try
+        {
+            var configs = ConfigReader<ModConfig>.ReadConfigurations(extractFolder, ModConfig.ConfigFileName, token, int.MaxValue, 0);
+            var names = configs.Select(x => x.Config.ModName).Where(x => !string.IsNullOrWhiteSpace(x)).ToArray();
+            return names.Length > 0 ? string.Join(", ", names) : null;
+        }
+        catch (Exception) { return null; }
+    }
 
     /// <inheritdoc />
     public ValueTask<string?> GetDownloadUrlAsync() => ValueTask.FromResult(_url.ToString())!;
@@ -164,23 +201,40 @@ public class WebDownloadablePackage : IDownloadablePackage, IDownloadablePackage
         // Obtain the name and size of the file via HEAD (headers only, no body download).
         try
         {
-            var fileReq = WebRequest.CreateHttp(url);
-            HttpEx.ApplyUserAgent(fileReq);
-            fileReq.Method = "HEAD";
-            using var fileResp = await fileReq.GetResponseAsync();
+            // Request headers. Redirects are followed.
+            using var httpClient = new HttpClient() { Timeout = TimeSpan.FromSeconds(30) };
+            httpClient.DefaultRequestHeaders.UserAgent.ParseAdd(HttpEx.ApplicationUserAgent);
+            using var request  = new HttpRequestMessage(HttpMethod.Head, url);
+            using var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+                return;
 
-            try
-            {
-                var name = fileResp.Headers["Content-Disposition"];
-                if (name != null)
-                    Name = name;
-            }
-            catch (Exception) { /* Ignored */ }
+            // Name from Content-Disposition.
+            // GameBanana doesn't send one: mmdl/<id> redirects to files.gamebanana.com/mods/<name>,
+            // then to a filecache server. So fall back to the name in the final URL.
+            var disposition = response.Content.Headers.ContentDisposition;
+            var name = disposition?.FileNameStar ?? disposition?.FileName;
+            if (!string.IsNullOrWhiteSpace(name))
+                Name = name.Trim('"');
+            else if (response.RequestMessage?.RequestUri != null)
+                Name = GuessFileNameFromUri(response.RequestMessage.RequestUri) ?? Name;
 
-            try { FileSize = fileResp.ContentLength; }
-            catch (Exception) { FileSize = -1; }
+            // Size.
+            var length = response.Content.Headers.ContentLength;
+            if (length is > 0)
+                FileSize = length;
         }
-        catch (Exception) { /* Probably shouldn't swallow this one, but will for now. */ }
+        catch (Exception) { /* ignored */ }
+    }
+
+    private static string? GuessFileNameFromUri(Uri uri)
+    {
+        try
+        {
+            var fileName = Uri.UnescapeDataString(Path.GetFileName(uri.LocalPath));
+            return string.IsNullOrWhiteSpace(fileName) || !Path.HasExtension(fileName) ? null : fileName;
+        }
+        catch (Exception) { return null; }
     }
 
     #region NuGet
