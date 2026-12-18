@@ -86,10 +86,32 @@ public class GitHubReleasesUpdateResolverFactory : IUpdateResolverFactory
             {
                 // Keep the legacy file until the setting is saved, so a failed save can be retried.
                 var githubConfig = IConfig<GitHubUserConfig>.FromPath(gitHubConfigPath);
+                var oldAllowPrereleases = userConfig.Config.AllowPrereleases;
+                var oldPluginData = pluginData;
+                object? oldMarker = null;
+                var hadOldMarker = oldPluginData != null && oldPluginData.TryGetValue(LegacyUserConfigMigratedKey, out oldMarker);
+
                 userConfig.Config.AllowPrereleases = githubConfig.EnablePrereleases;
                 userConfig.Config.PluginData ??= new Dictionary<string, object>();
                 userConfig.Config.PluginData[LegacyUserConfigMigratedKey] = true;
-                userConfig.Save();
+                try
+                {
+                    userConfig.Save();
+                }
+                catch (Exception)
+                {
+                    // Undo the in-memory changes, so a later migration with this same config imports and saves
+                    // again instead of seeing the marker and deleting the legacy file with the value unsaved.
+                    userConfig.Config.AllowPrereleases = oldAllowPrereleases;
+                    if (oldPluginData == null)
+                        userConfig.Config.PluginData = null!;
+                    else if (hadOldMarker)
+                        oldPluginData[LegacyUserConfigMigratedKey] = oldMarker!;
+                    else
+                        oldPluginData.Remove(LegacyUserConfigMigratedKey);
+
+                    throw;
+                }
             }
 
             // Then get it out of the way. If it can't be deleted, rename it; if that fails too, the marker

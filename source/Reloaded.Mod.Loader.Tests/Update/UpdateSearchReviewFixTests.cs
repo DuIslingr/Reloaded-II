@@ -228,6 +228,32 @@ public class UpdateSearchReviewFixTests
         Assert.False(File.Exists(legacyPath));
     }
 
+    [Fact]
+    public void GitHubUserConfigMigration_RetriesWithSameConfigAfterFailedSave()
+    {
+        using var folder = new TemporaryFolderAllocation();
+        var (mod, userConfig, legacyPath) = CreateGitHubUserConfigMigration(folder.FolderPath);
+        var factory = new GitHubReleasesUpdateResolverFactory();
+
+        // A file where the user config's folder should be makes the save fail.
+        var blocker = Path.GetDirectoryName(userConfig.Path)!;
+        File.WriteAllText(blocker, "");
+        Assert.ThrowsAny<Exception>(() => factory.Migrate(mod, userConfig));
+
+        // Nothing was saved, so the in-memory config must not claim the import happened.
+        Assert.True(File.Exists(legacyPath));
+        Assert.False(userConfig.Config.AllowPrereleases);
+        Assert.Null(userConfig.Config.PluginData);
+
+        File.Delete(blocker);
+        factory.Migrate(mod, userConfig);
+
+        Assert.False(File.Exists(legacyPath));
+        var saved = IConfig<ModUserConfig>.FromPath(userConfig.Path);
+        Assert.True(saved.AllowPrereleases);
+        Assert.True(saved.PluginData.TryGetValue(GitHubReleasesUpdateResolverFactory.LegacyUserConfigMigratedKey, out bool migrated) && migrated);
+    }
+
     private static (PathTuple<ModConfig> mod, PathTuple<ModUserConfig> userConfig, string legacyPath) CreateGitHubUserConfigMigration(string folder)
     {
         var modFolder = Path.Combine(folder, "mod");
