@@ -42,8 +42,12 @@ patch('Reloaded.Mod.Launcher/Pages/SplashPage.xaml.cs', [
     ('    private void UpdateText(string newText)\n    {', '    private void UpdateText(string newText)\n    {\n        Lib.ClientResourceProfile.Mark("startup: " + newText);')])
 patch('Reloaded.Mod.Launcher.Lib/Models/ViewModel/DownloadPackagesViewModel.cs', [
     ('        var localTokenSource = CurrentSearchTokenSource;', '        var localTokenSource = CurrentSearchTokenSource;\n        Interlocked.Increment(ref ClientResourceProfile.ActiveSearches);\n        ClientResourceProfile.Mark("search-start");'),
+    # A search whose deadline passes after the provider returned skips the assignment without throwing; count it too,
+    # or the previous catalogue would be recorded as this provider's. A search replaced by a newer one is not a timeout.
+    ('                SearchResult = new BatchObservableCollection<IDownloadablePackage>(searchTuples);',
+     '                SearchResult = new BatchObservableCollection<IDownloadablePackage>(searchTuples);\n            else if (ReferenceEquals(localTokenSource, CurrentSearchTokenSource))\n                Interlocked.Increment(ref ClientResourceProfile.TimedOutSearches);'),
     ('        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }',
-     '        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { }\n        finally { Interlocked.Decrement(ref ClientResourceProfile.ActiveSearches); ClientResourceProfile.Mark("search-stop"); }')])
+     '        catch (OperationCanceledException) when (localTokenSource.IsCancellationRequested) { if (ReferenceEquals(localTokenSource, CurrentSearchTokenSource)) Interlocked.Increment(ref ClientResourceProfile.TimedOutSearches); }\n        finally { Interlocked.Decrement(ref ClientResourceProfile.ActiveSearches); ClientResourceProfile.Mark("search-stop"); }')])
 patch('Reloaded.Mod.Loader.Update/Providers/Web/WebDownloadablePackage.cs', [
     ('        /* Extract to Temp Directory */', '        System.Diagnostics.Trace.WriteLine("RELOADED_PROFILE archive-transfer-complete");\n        /* Extract to Temp Directory */'),
     ('        /* Get name of package. */', '        System.Diagnostics.Trace.WriteLine("RELOADED_PROFILE archive-extract-complete");\n        /* Get name of package. */'),

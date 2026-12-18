@@ -13,6 +13,7 @@ internal static class Program
         File.WriteAllText(Path.Combine(original,"payload"),"recoverable-owned-fixture");
         try
         {
+            if(RuntimeInformation.ProcessArchitecture!=Architecture.X86)throw new Exception("This probe must run as an x86 process");
             if(Marshal.SizeOf<WindowsTrash.Operation32>()!=30||Marshal.SizeOf<WindowsTrash.Operation64>()!=56)throw new Exception("ABI size mismatch");
             WindowsTrash.Move(original);
             if(Directory.Exists(original))throw new Exception("Folder was not recycled");
@@ -20,7 +21,10 @@ internal static class Program
             string? metadata=null;
             foreach(var candidate in Directory.EnumerateFiles(recycle,"$I*"))
             {
-                var bytes=File.ReadAllBytes(candidate);if(bytes.Length<28)continue;
+                // Another recycle entry can vanish or be locked while enumerating; skip it and keep looking.
+                byte[] bytes;
+                try{bytes=File.ReadAllBytes(candidate);}catch(IOException){continue;}catch(UnauthorizedAccessException){continue;}
+                if(bytes.Length<28)continue;
                 int offset=BitConverter.ToInt64(bytes,0)==2?28:24;
                 if(string.Equals(Encoding.Unicode.GetString(bytes,offset,bytes.Length-offset).TrimEnd('\0'),original,StringComparison.OrdinalIgnoreCase)){metadata=candidate;break;}
             }

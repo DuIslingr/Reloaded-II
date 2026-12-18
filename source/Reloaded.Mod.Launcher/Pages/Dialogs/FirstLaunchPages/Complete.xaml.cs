@@ -14,15 +14,9 @@ public partial class Complete : ReloadedPage
 
     private void OK_Click(object sender, RoutedEventArgs e) => ViewModel.Close();
 
-    private void Documents_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        ViewModel.OpenDocumentation();
-    }
+    private void Documents_Click(object sender, RoutedEventArgs e) => ViewModel.OpenDocumentation();
 
-    private void UserGuide_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        ViewModel.OpenUserGuide();
-    }
+    private void UserGuide_Click(object sender, RoutedEventArgs e) => ViewModel.OpenUserGuide();
 
     private void Previous_Click(object sender, RoutedEventArgs e)
     {

@@ -50,7 +50,7 @@ try {
     New-Item -ItemType Directory $scratch | Out-Null
     foreach($key in @('R2','R2Pack','.r2pack')) {
         $path="HKCU\Software\Classes\$key"
-        $save=Join-Path $scratch ($key.Replace('.','')+'.reg')
+        $save=Join-Path $scratch ($key.Replace('.','_')+'.reg')
         if(Test-Path "Registry::$path") { & reg.exe export $path $save /y | Out-Null; if($LASTEXITCODE){throw 'Registry backup failed'}; $registryBackup[$path]=$save }
         else {$registryBackup[$path]=$null}
     }
@@ -153,6 +153,11 @@ try {
                 foreach($file in Get-ChildItem $output -File){Copy-Item $file.FullName (Join-Path $Share ("ui-$n-$network-"+$file.Name))}
                 Remove-Item Env:DOTNET_STARTUP_HOOKS,Env:RELOADED_PERF_UI_OUTPUT -ErrorAction SilentlyContinue
                 Remove-OwnedProfile
+                # Do not let this case's blocking rule affect the next network case.
+                if($network -eq 'blocked-outbound') {
+                    if(Get-NetFirewallRule -Name $ruleName -ErrorAction SilentlyContinue){Remove-NetFirewallRule -Name $ruleName}
+                    [void]$ownedFirewallRules.Remove($ruleName)
+                }
             }
         }
     }

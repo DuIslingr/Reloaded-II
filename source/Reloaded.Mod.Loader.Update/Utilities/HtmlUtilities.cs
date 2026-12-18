@@ -20,7 +20,7 @@ public static class HtmlUtilities
         var doc = new HtmlDocument();
         doc.LoadHtml(html);
 
-        var sw = new StringWriter();
+        var sw = new PlainTextWriter();
         ConvertTo(doc.DocumentNode, sw);
         sw.Flush();
         return sw.ToString();
@@ -58,6 +58,12 @@ public static class HtmlUtilities
     }
 
 
+    /// <summary>Output of <see cref="ConvertToPlainText"/>; remembers whitespace not written yet.</summary>
+    private sealed class PlainTextWriter : StringWriter
+    {
+        public bool PendingSpace;
+    }
+
     private static void ConvertTo(HtmlNode node, TextWriter outText)
     {
         string html;
@@ -87,7 +93,21 @@ public static class HtmlUtilities
                 // check the text is meaningful and not a bunch of whitespaces
                 if (html.Trim().Length > 0)
                 {
+                    if (outText is PlainTextWriter { PendingSpace: true } pending)
+                    {
+                        pending.PendingSpace = false;
+                        var written = pending.GetStringBuilder();
+                        if (written.Length > 0 && !char.IsWhiteSpace(written[^1]))
+                            outText.Write(' ');
+                    }
+
                     outText.Write(HtmlEntity.DeEntitize(html));
+                }
+                else if (html.Length > 0 && outText is PlainTextWriter writer)
+                {
+                    // Whitespace between inline elements ('<b>a</b> <i>b</i>') separates words; keep one space,
+                    // but only once more text follows, so nothing is added at the end or before an empty element.
+                    writer.PendingSpace = true;
                 }
                 break;
 
@@ -97,9 +117,11 @@ public static class HtmlUtilities
                     case "p":
                         // treat paragraphs as crlf
                         outText.Write("\r\n");
+                        if (outText is PlainTextWriter paragraph) paragraph.PendingSpace = false;
                         break;
                     case "br":
                         outText.Write("\r\n");
+                        if (outText is PlainTextWriter lineBreak) lineBreak.PendingSpace = false;
                         break;
                 }
 

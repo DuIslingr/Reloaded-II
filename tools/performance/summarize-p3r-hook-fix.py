@@ -71,9 +71,10 @@ for version in ['10', '11']:
         path = trial / name
         evidence['p3r/' + trial.name + '/' + name] = hashlib.sha256(path.read_bytes()).hexdigest()
 extra = game / 'hookfix10-menu-observation/host-resources.json'
-if not json.loads(extra.read_text())['completedTrace']:
-    raise ValueError('Additional menu observation failed')
-summary['p3r']['net10']['additionalObservationSeconds'] = 120
+extra_host = json.loads(extra.read_text())
+if not extra_host['completedTrace'] or extra_host['postInitializationObservationSeconds'] != 120:
+    raise ValueError('Additional menu observation failed or was not 120 seconds')
+summary['p3r']['net10']['additionalObservationSeconds'] = extra_host['postInitializationObservationSeconds']
 summary['p3r']['net10']['menuEvidence'] = 'Owned-window screenshot, menu10-screen.png; visually inspected.'
 summary['p3r']['net11']['menuEvidence'] = 'User confirmed the main menu during this experiment.'
 control = game / 'hookfix11-unchanged-rebuild/host-resources.json'

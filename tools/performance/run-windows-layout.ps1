@@ -11,7 +11,7 @@ try {
     if((Test-Path $profile) -or (Test-Path $localProfile)){throw 'Existing Reloaded profile/cache; refusing to overwrite.'}
     New-Item -ItemType Directory $scratch | Out-Null
     foreach($key in @('R2','R2Pack','.r2pack')) {
-        $path="HKCU\Software\Classes\$key"; $save=Join-Path $scratch ($key.Replace('.','')+'.reg')
+        $path="HKCU\Software\Classes\$key"; $save=Join-Path $scratch ($key.Replace('.','_')+'.reg')
         if(Test-Path "Registry::$path") { & reg.exe export $path $save /y | Out-Null; if($LASTEXITCODE){throw 'Registry backup failed'}; $registryBackup[$path]=$save }
         else {$registryBackup[$path]=$null}
     }
@@ -35,7 +35,8 @@ try {
     $env:RELOADED_CLIENT_PROFILE=Join-Path $capture 'client.jsonl';$env:RELOADED_PROFILE_LAYOUT_ONLY='1'
     $s=[Diagnostics.ProcessStartInfo]::new();$s.FileName=$config.LauncherPath;$s.WorkingDirectory=$launcher
     $s.UseShellExecute=$false;$s.RedirectStandardOutput=$true;$s.RedirectStandardError=$true
-    $p=[Diagnostics.Process]::new();$p.StartInfo=$s;[void]$p.Start()
+    # Assign $p only after a successful start so cleanup never touches an unstarted process.
+    $proc=[Diagnostics.Process]::new();$proc.StartInfo=$s;[void]$proc.Start();$p=$proc
     $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()
     if(-not $p.WaitForExit(90000)){$p.Kill();$p.WaitForExit();throw 'Layout capture timeout'}
     $result.exitCode=$p.ExitCode;$result.stdout=$stdout.GetAwaiter().GetResult();$result.stderr=$stderr.GetAwaiter().GetResult()

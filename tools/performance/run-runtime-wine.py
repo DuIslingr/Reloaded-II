@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run one isolated comparison probe in an idle, owned client Proton prefix."""
 import argparse
+import fcntl
 import json
 import os
 import pathlib
@@ -22,6 +23,12 @@ comparison = root.parent
 if not (comparison / '.reloaded-runtime-comparison-owned').is_file() or not program.is_relative_to(comparison) or not output.is_relative_to(comparison):
     parser.error('Program and results must remain in the owned comparison directory.')
 compat = root / 'compat'
+# Hold a lock for the whole run so two runners cannot both pass the scan below for the same prefix.
+prefix_lock = (root / '.reloaded-runtime-probe.lock').open('a')
+try:
+    fcntl.flock(prefix_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError:
+    parser.error('Owned prefix is already running.')
 for proc in pathlib.Path('/proc').glob('[0-9]*'):
     try:
         if os.fsencode('STEAM_COMPAT_DATA_PATH=' + str(compat)) in (proc / 'environ').read_bytes().split(b'\0'):
@@ -65,9 +72,16 @@ try:
         except subprocess.TimeoutExpired:
             code = None
 finally:
-    subprocess.run(['systemctl', '--user', 'stop', unit], check=False, capture_output=True)
+    # Bounded cleanup, so the result below is still written.
+    try:
+        subprocess.run(['systemctl', '--user', 'stop', unit], check=False, capture_output=True, timeout=30)
+    except subprocess.TimeoutExpired:
+        pass
     if 'child' in locals() and child.poll() is None:
-        child.wait(timeout=10)
+        try:
+            child.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            child.kill()
 (output / 'result.json').write_text(json.dumps({'exitCode': code, 'elapsedSeconds': time.monotonic() - started,
                                                'scope': unit, 'caveat': 'Elapsed includes Proton prefix startup, not just the measured method.'}, indent=2) + '\n')
 raise SystemExit(code if code is not None else 124)

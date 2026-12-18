@@ -53,9 +53,18 @@ assert len(urls) == 4 and all(row.get('status') == 200 for row in urls)
 validation['runtimeUrls'] = urls
 validation['runtimeDependencyProbe'] = read(raw / 'native-runtime-probe/dependencies.json')
 
+# The workload every macrobenchmark file must cover (run.py defaults: sizes and per-profile cases).
+profile_cases = {
+    'clean': ['discovery', 'double-discovery', 'dependencies', 'sort', 'app-list', 'refresh', 'services', 'runtime-enumeration'],
+    'metadata': ['discovery', 'refresh'],
+    'malformed': ['discovery', 'double-discovery'],
+    'large': ['discovery', 'services', 'runtime-enumeration'],
+}
+expected_cases = {(size, profile, case) for size in [50, 200, 500] for profile, names in profile_cases.items() for case in names}
 for name, filename in [('before', 'macro-before.json'), ('after', 'macro-final.json')]:
     data = read(raw / filename)
     assert len(data['rows']) == 45 and data['samplesPerCase'] == 5
+    assert {(row['mods'], row['profile'], row['case']) for row in data['rows']} == expected_cases, 'Macro workload differs from the expected cases'
     assert all(len(row['samples']) == 5 for row in data['rows'])
     result['macro'][name] = {'runtime': data['rows'][0]['samples'][0]['runtime'], 'samplesPerCase': 5,
                             'candidateSource': 'a3d5fa4e' if name == 'before' else result['productionSourceCommit'],
@@ -95,11 +104,14 @@ for name in ['net11-migration-original-mods', 'net11-migration-menu', 'net11-mig
     host = read(game / name / 'host-resources.json')
     trace = read(game / name / 'loader-profile.json')
     assert trace['runtime'] == '.NET 11.0.1'
-    assert all(int(module['baseAddress'], 16) < 2**32 for module in trace['nativeAssemblerImages'])
+    images = trace['nativeAssemblerImages']
+    assert any(module['module'].upper().startswith('FASM') for module in images), 'FASM image missing from the trace'
+    # The whole image, not just its base, must stay below 4 GiB.
+    assert all(int(module['baseAddress'], 16) + int(module['imageBytes']) <= 2**32 for module in images)
     attempts.append({'trial': name, 'finalLibraryPolicy': name == 'net11-migration-final',
                      'observationPassed': host['completedTrace'], 'observationSeconds': host['postInitializationObservationSeconds'],
                      'loaderSha256': host['loaderSha256'], 'nativeAssemblerImages': trace['nativeAssemblerImages']})
-assert attempts[-1]['observationPassed']
+assert attempts[-1]['observationPassed'] and attempts[-1]['observationSeconds'] == 120
 result['game'] = {'attempts': attempts, 'originalModFiles': read(raw / 'game-setup.json'),
                   'preliminaryCrash': read(raw / 'game-crash-summary.json'),
                   'windowVerification': read(raw / 'menu-window-verification.json'),

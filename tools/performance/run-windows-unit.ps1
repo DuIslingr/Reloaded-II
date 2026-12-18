@@ -45,18 +45,21 @@ try {
         $s=[Diagnostics.ProcessStartInfo]::new();$s.FileName=$runner;$s.WorkingDirectory=$tests
         $s.Arguments='"'+(Join-Path $tests $assembly)+'" /Platform:'+$platform+' /Framework:.NETCoreApp,Version=v'+$framework+' /TestAdapterPath:"'+$tests+'" /TestCaseFilter:"'+$groups[$name]+'" /Logger:trx;LogFileName=tests.trx /ResultsDirectory:"'+$output+'"'
         $s.UseShellExecute=$false;$s.RedirectStandardOutput=$true;$s.RedirectStandardError=$true;$s.CreateNoWindow=$true
-        $p=[Diagnostics.Process]::new();$p.StartInfo=$s;[void]$p.Start()
+        # Assign $p only after a successful start so cleanup never touches an unstarted process.
+        $proc=[Diagnostics.Process]::new();$proc.StartInfo=$s;[void]$proc.Start();$p=$proc
         $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()
         if(-not $p.WaitForExit(180000)) {$p.Kill();$p.WaitForExit();throw "Test timeout: $name"}
         $text=$stdout.GetAwaiter().GetResult();$errorText=$stderr.GetAwaiter().GetResult()
         [IO.File]::WriteAllText((Join-Path $Share ($name+'.log')),$text+"`n"+$errorText)
         $trx=Join-Path $output 'tests.trx'
         if(Test-Path $trx) {Copy-Item $trx (Join-Path $Share ($name+'.trx'))}
-        $result.groups+=@(@{name=$name;exitCode=$p.ExitCode;trxPresent=(Test-Path $trx);stdout=$text;stderr=$errorText})
+        # vstest exits 0 with a TRX when a filter matches nothing, so count what actually ran.
+        $executed=0;if(Test-Path $trx){$executed=[int]([xml](Get-Content $trx -Raw)).TestRun.ResultSummary.Counters.executed}
+        $result.groups+=@(@{name=$name;exitCode=$p.ExitCode;trxPresent=(Test-Path $trx);executed=$executed;stdout=$text;stderr=$errorText})
         $p.Dispose();$p=$null
     }
     $result.manifest=$manifest
-    $result.success=@($result.groups | Where-Object {$_.exitCode -ne 0 -or -not $_.trxPresent}).Count -eq 0
+    $result.success=@($result.groups | Where-Object {$_.exitCode -ne 0 -or -not $_.trxPresent -or $_.executed -lt 1}).Count -eq 0
 } catch {$result.error=$_.ToString();$result.scriptStack=$_.ScriptStackTrace}
 finally {
     if($p){if(-not $p.HasExited){$p.Kill();$p.WaitForExit()};$p.Dispose()}

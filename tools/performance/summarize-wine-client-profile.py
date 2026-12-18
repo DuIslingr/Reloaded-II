@@ -14,6 +14,8 @@ starts = [r for r in rows if r['value']['kind'] == 'http-start']
 stops = [r for r in rows if r['value']['kind'] == 'http-stop']
 wire = [r for r in rows if r['value']['kind'] == 'http-wire' and r['value']['eventId'] == 7]
 host = json.loads((args.run / 'host.json').read_text())
+if not resources or not host.get('samples'):
+    parser.error('Capture has no client resource samples or no scope samples; the run did not complete.')
 activities = {r['value']['activity']: r['value'] for r in starts}
 wire_hosts = collections.Counter(activities.get(r['value']['activity'], {}).get('host', 'unmapped') for r in wire)
 stages = []

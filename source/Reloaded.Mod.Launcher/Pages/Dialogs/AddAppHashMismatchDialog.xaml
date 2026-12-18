@@ -37,7 +37,7 @@
                     Style="{DynamicResource GridButton}" 
                     Margin="{DynamicResource CommonItemCombinedMarginSmaller}"
                     HorizontalAlignment="Center"
-                    PreviewMouseDown="OK_PreviewMouseDown"/>
+                    Click="OK_Click"/>
 
         </StackPanel>
     </Grid>

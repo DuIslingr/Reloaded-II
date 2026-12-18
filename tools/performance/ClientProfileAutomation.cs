@@ -68,6 +68,7 @@ internal static class ClientProfileAutomation
             await Wait(() => Find<DownloadPackagesPage>(window) != null);
             catalog = Find<DownloadPackagesPage>(window)!.ViewModel;
             await Wait(() => ClientResourceProfile.ActiveSearches == 0);
+            if (ClientResourceProfile.TimedOutSearches != 0) throw new TimeoutException("The initial catalogue search did not complete.");
             ClientResourceProfile.Mark("initial-all-catalog-ready");
             await Task.Delay(2000);
             foreach (var game in new[] { 16951, 18557 })
@@ -78,6 +79,8 @@ internal static class ClientProfileAutomation
                     .Single(p => p.FriendlyName.Equals(name, StringComparison.OrdinalIgnoreCase));
                 catalog.CurrentPackageProvider = provider; // Same change notification as the source selector.
                 await Wait(() => ClientResourceProfile.ActiveSearches == 0);
+                // A cancelled search keeps the previous catalogue, which would be recorded as this provider's.
+                if (ClientResourceProfile.TimedOutSearches != 0) throw new TimeoutException("The catalogue search for game " + game + " did not complete.");
                 ClientResourceProfile.Write(new { kind = "catalog", game, count = catalog.SearchResult.Count });
                 await Task.Delay(2000); // Render real cards/thumbnails.
                 var mods = Lib.IoC.Get<Reloaded.Mod.Loader.IO.Services.ModConfigService>();

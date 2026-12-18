@@ -129,14 +129,14 @@
                         Style="{DynamicResource UnpaddedStretchedGridButton}"
                         Content="{DynamicResource ModPackAddMod}" 
                         ToolTip="{DynamicResource ModPackAddModTooltip}" ToolTipService.InitialShowDelay="0"
-                        PreviewMouseDown="AddMod"/>
+                        Click="AddMod"/>
 
                 <!-- Remove Mod -->
                 <Button Margin="{DynamicResource CommonItemCombinedMarginSmaller}"
                         Style="{DynamicResource UnpaddedStretchedGridButton}"
                         Content="{DynamicResource ModPackRemoveMod}" 
                         ToolTip="{DynamicResource ModPackRemoveModTooltip}" ToolTipService.InitialShowDelay="0"
-                        PreviewMouseDown="RemoveMod"/>
+                        Click="RemoveMod"/>
 
                 <!-- Load Pack -->
                 <Button Content="{DynamicResource ModPackLoadExisting}" 

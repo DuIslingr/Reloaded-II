@@ -20,12 +20,14 @@ try {
     Copy-Item $archive (Join-Path $scratch 'compat.zip')
     Expand-Archive (Join-Path $scratch 'compat.zip') (Join-Path $scratch 'bin')
     $bin=Join-Path $scratch 'bin';$x86=Join-Path $bin 'x86'
+    # Set the ReadyToRun mode explicitly for each probe; do not inherit it from the parent.
+    Remove-Item Env:COMPlus_ReadyToRun -ErrorAction SilentlyContinue
     $result.rows+=@(Run-Probe 'x86-IL-control' (Join-Path $x86 'CompatProbe.exe'))
     Copy-Item (Join-Path $bin 'r2r\CompatProbe.dll') (Join-Path $x86 'CompatProbe.dll') -Force
     $result.rows+=@(Run-Probe 'x86-x64-R2R-overlay' (Join-Path $x86 'CompatProbe.exe'))
     $env:COMPlus_ReadyToRun='0'
     $result.rows+=@(Run-Probe 'x86-x64-R2R-disabled' (Join-Path $x86 'CompatProbe.exe'))
-    Remove-Item Env:COMPlus_ReadyToRun
+    Remove-Item Env:COMPlus_ReadyToRun -ErrorAction SilentlyContinue
     $result.rows+=@(Run-Probe 'x64-R2R-control' (Join-Path $bin 'dotnet\dotnet.exe') ('"'+(Join-Path $bin 'r2r\CompatProbe.dll')+'"'))
     $result.success=$result.rows[0].exitCode -eq 0 -and $result.rows[3].exitCode -eq 0
 } catch {$result.error=$_.ToString();$result.scriptStack=$_.ScriptStackTrace}

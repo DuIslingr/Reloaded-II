@@ -20,7 +20,8 @@ try {
         $info=[Diagnostics.ProcessStartInfo]::new();$info.FileName=Join-Path $folder 'Reloaded.Mod.Performance.Windows.exe'
         $info.WorkingDirectory=$folder;$info.Arguments='preview-install "'+$source+'"'
         $info.UseShellExecute=$false;$info.RedirectStandardOutput=$true;$info.RedirectStandardError=$true;$info.CreateNoWindow=$true
-        $p=[Diagnostics.Process]::new();$p.StartInfo=$info;[void]$p.Start()
+        # Assign $p only after a successful start so cleanup never touches an unstarted process.
+        $proc=[Diagnostics.Process]::new();$proc.StartInfo=$info;[void]$proc.Start();$p=$proc
         $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()
         if(-not $p.WaitForExit(180000)){$p.Kill();$p.WaitForExit();throw 'Real-install preview sample exceeded180seconds'}
         $text=$stdout.GetAwaiter().GetResult();$errors=$stderr.GetAwaiter().GetResult()

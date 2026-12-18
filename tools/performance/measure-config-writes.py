@@ -10,7 +10,7 @@ import tempfile
 
 repo = pathlib.Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--dll', type=pathlib.Path, default=repo / 'source/Reloaded.Mod.Performance/bin/x64/Release/net10.0/Reloaded.Mod.Performance.dll')
+parser.add_argument('--dll', type=pathlib.Path, default=repo / 'source/Reloaded.Mod.Performance/bin/x64/Release/net11.0/Reloaded.Mod.Performance.dll')
 parser.add_argument('--output', type=pathlib.Path, required=True)
 args = parser.parse_args()
 rows = []

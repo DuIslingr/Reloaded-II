@@ -21,16 +21,22 @@ try {
         $s.WorkingDirectory=Join-Path $folder 'mod'
         $s.Arguments='"'+(Join-Path $folder 'probe\RuntimeInteropProbe.dll')+'" "'+(Join-Path $folder 'mod\Reloaded.Assembler.dll')+'" "'+$trace+'"'
         $loader=Join-Path $folder 'loader\Reloaded.Mod.Loader.dll'
+        if($variant -like '*-x64' -and -not (Test-Path $loader)){throw ('Loader DLL missing for '+$variant)}
         if(Test-Path $loader){$s.Arguments+=' "'+$loader+'"'}
         $s.UseShellExecute=$false;$s.RedirectStandardOutput=$true;$s.RedirectStandardError=$true;$s.CreateNoWindow=$true
-        $p=[Diagnostics.Process]::new();$p.StartInfo=$s;[void]$p.Start()
+        # Assign $p only after a successful start so cleanup never touches an unstarted process.
+        $proc=[Diagnostics.Process]::new();$proc.StartInfo=$s;[void]$proc.Start();$p=$proc
         $stdout=$p.StandardOutput.ReadToEndAsync();$stderr=$p.StandardError.ReadToEndAsync()
         if(-not $p.WaitForExit(30000)){$p.Kill();$p.WaitForExit();throw ('Probe timeout: '+$variant)}
         $events=if(Test-Path $trace){@(Get-Content $trace | ForEach-Object {$_|ConvertFrom-Json})}else{@()}
         $result.rows+=@{variant=$variant;exitCode=$p.ExitCode;events=$events;stdout=$stdout.GetAwaiter().GetResult();stderr=$stderr.GetAwaiter().GetResult()}
         $p.Dispose();$p=$null
     }
-    $result.success=@($result.rows | Where-Object {$_.exitCode -ne 0 -or @($_.events | Where-Object {$_.stage -eq 'passed'}).Count -ne 1}).Count -eq 0
+    $expected=@('net9-x64','net10-x64','net11-x64','net10-x86','net11-x86')
+    $names=@($result.rows | ForEach-Object {$_.variant})
+    $complete=$names.Count -eq $expected.Count -and @($expected | Where-Object {$names -notcontains $_}).Count -eq 0
+    # Every x64 variant must also have run the process-exit hook test.
+    $result.success=$complete -and @($result.rows | Where-Object {$_.exitCode -ne 0 -or @($_.events | Where-Object {$_.stage -eq 'passed'}).Count -ne 1 -or ($_.variant -like '*-x64' -and @($_.events | Where-Object {$_.stage -eq 'exit-hook-passed'}).Count -ne 1)}).Count -eq 0
     $result.manifest=$manifest
 } catch {$result.error=$_.ToString();$result.scriptStack=$_.ScriptStackTrace}
 finally {

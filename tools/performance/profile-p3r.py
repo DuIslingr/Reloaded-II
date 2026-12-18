@@ -114,8 +114,8 @@ try:
                 samples.append(sample(group))
             if trace.exists():
                 data = json.loads(trace.read_text())
-                success = any(e['name'] == 'Initialize work complete' for e in data['events'])
-                if not success:
+                initialized = any(e['name'] == 'Initialize work complete' for e in data['events'])
+                if not initialized:
                     raise RuntimeError('Trace did not complete loader initialization.')
                 if args.observe_startup_gc and not any(e['name'] == 'Observation complete' for e in data['events']):
                     time.sleep(0.1)
@@ -124,11 +124,12 @@ try:
                     if observation_started is None:
                         observation_started = time.monotonic()
                     if child.poll() is not None or not samples or not samples[-1]['gameProcesses']:
-                        success = False
                         raise RuntimeError('Owned game exited or could not be tracked during post-initialization observation.')
                     if time.monotonic() - observation_started < args.observe_after_init_seconds:
                         time.sleep(0.1)
                         continue
+                # Initialization and every requested observation have finished.
+                success = True
                 # The ordinary logger flushes every 250 ms. Keep this delay
                 # outside the trace/resource window to retain its final lines.
                 time.sleep(1.2)
@@ -141,15 +142,21 @@ try:
 finally:
     # Stop only the scope created by this invocation. Never stop Steam or other prefixes.
     subprocess.run(['systemctl', '--user', 'stop', unit], check=False, capture_output=True)
-    if child is not None:
-        try:
-            child.wait(timeout=10)
-        except subprocess.TimeoutExpired:
-            child.terminate()
-            child.wait(timeout=5)
-    current = json.loads(profile.read_text(encoding='utf-8-sig'))
-    current['LoaderPath64'] = original_loader
-    profile.write_text(json.dumps(current, indent=2) + '\n')
+    try:
+        if child is not None:
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.terminate()
+                try:
+                    child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+    finally:
+        # Always put the user's loader setting back, even if stopping the child failed.
+        current = json.loads(profile.read_text(encoding='utf-8-sig'))
+        current['LoaderPath64'] = original_loader
+        profile.write_text(json.dumps(current, indent=2) + '\n')
     if trial.exists():
         (trial / 'host-resources.json').write_text(json.dumps({
             'completedTrace': success, 'stoppedOwnedScope': unit,

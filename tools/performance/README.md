@@ -1,8 +1,8 @@
 # Phase 0 performance harness
 
 This is an assessment harness, outside the shipping solution. It references production Loader.IO and
-DependencyInstaller. It does not change their target frameworks. The host uses net10.0 because that
-runtime is installed here; report the actual runtime when comparing with net9 Windows.
+DependencyInstaller. It does not change their target frameworks. The host uses net11.0 (the
+runtime this repository now targets); report the actual runtime when comparing with net9 Windows.
 
 From the repository root, build and run on this machine:
 
@@ -68,7 +68,7 @@ Managed allocation is process-wide cumulative bytes, not retained memory or nati
 
 ## Windows follow-up
 
-The portable harness can be built/run on Windows with .NET 10 and Python. On this owner's machine,
+The portable harness can be built/run on Windows with .NET 11 and Python. On this owner's machine,
 keep the required memory cap for host builds; bound guest tests with the VM's RAM allocation.
 A native Windows VM baseline must identify its vCPU/RAM settings. Linux raw timings are not a Windows
 performance prediction.

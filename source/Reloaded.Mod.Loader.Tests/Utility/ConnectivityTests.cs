@@ -48,13 +48,19 @@ public class ConnectivityTests
     [Fact]
     public async Task DeadlineReturnsEvenWhenAHandlerIgnoresCancellationAndDisposesLateResponse()
     {
-        var gate = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var disposed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        using var handler = new Handler((_, _) => gate.Task);
+        // Each probe gets its own late response, so both must be shown to be disposed.
+        var gates = Enumerable.Range(0, Urls.Length).Select(_ => new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously)).ToArray();
+        var disposed = Enumerable.Range(0, Urls.Length).Select(_ => new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously)).ToArray();
+        var call = -1;
+        using var handler = new Handler((_, _) => gates[Interlocked.Increment(ref call)].Task);
         using var client = new HttpClient(handler);
         try { Assert.False(await Check(client, milliseconds: 30).WaitAsync(TimeSpan.FromSeconds(5))); }
-        finally { gate.TrySetResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new TrackedContent(disposed) }); }
-        await disposed.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        finally
+        {
+            for (var i = 0; i < gates.Length; i++)
+                gates[i].TrySetResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new TrackedContent(disposed[i]) });
+        }
+        await Task.WhenAll(disposed.Select(d => d.Task)).WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     [Fact]

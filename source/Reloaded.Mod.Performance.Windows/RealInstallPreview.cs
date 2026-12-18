@@ -36,6 +36,7 @@ internal static class RealInstallPreview
             watch.Stop();
             var cpuMs = (process.TotalProcessorTime - cpu).TotalMilliseconds;
             allocated = GC.GetTotalAllocatedBytes(true) - allocated;
+            var collections = new[] { GC.CollectionCount(0) - gen0, GC.CollectionCount(1) - gen1, GC.CollectionCount(2) - gen2 };
             var normalized = excluded.Select(value => value.Replace('\\', '/')).Order(StringComparer.Ordinal);
             var digest = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', normalized))));
             rows.Add(new
@@ -45,7 +46,7 @@ internal static class RealInstallPreview
                 ignored = excluded.Count, ignoredSetSha256 = digest,
                 ignorePatterns = config.IgnoreRegexes.Count, includePatterns = model.IncludeRegexes.Count,
                 elapsedMs = watch.Elapsed.TotalMilliseconds, cpuMs, allocatedBytes = allocated,
-                gen0 = GC.CollectionCount(0) - gen0, gen1 = GC.CollectionCount(1) - gen1, gen2 = GC.CollectionCount(2) - gen2
+                gen0 = collections[0], gen1 = collections[1], gen2 = collections[2]
             });
         }
         total.Stop(); process.Refresh();

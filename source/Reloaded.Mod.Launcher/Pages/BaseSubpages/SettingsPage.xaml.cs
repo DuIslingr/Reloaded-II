@@ -40,8 +40,8 @@ public partial class SettingsPage : ReloadedIIPage, IDisposable
     private void Twitter_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => ProcessExtensions.OpenFileWithDefaultProgram("https://twitter.com/TheSewer56");
     private void Donate_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => ProcessExtensions.OpenFileWithDefaultProgram("https://github.com/sponsors/Sewer56");
 
-    private void LogFiles_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e) => ViewModel.OpenLogFileLocation();
-    private void ConfigFile_PreviewMouseDown(object sender, MouseButtonEventArgs e) => ViewModel.OpenConfigFile();
+    private void LogFiles_Click(object sender, RoutedEventArgs e) => ViewModel.OpenLogFileLocation();
+    private void ConfigFile_Click(object sender, RoutedEventArgs e) => ViewModel.OpenConfigFile();
 
     private void Tutorial_Click(object sender, System.Windows.RoutedEventArgs e)
     {

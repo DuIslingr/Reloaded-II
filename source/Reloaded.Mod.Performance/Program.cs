@@ -48,6 +48,7 @@ var gen1 = GC.CollectionCount(1);
 var gen2 = GC.CollectionCount(2);
 var watch = Stopwatch.StartNew();
 int resultCount;
+string? diagnostic = null;
 switch (scenario)
 {
     case "config-write":
@@ -116,7 +117,7 @@ switch (scenario)
         }
         catch (NullReferenceException ex)
         {
-            Console.Error.WriteLine(ex);
+            diagnostic = ex.ToString();
             resultCount = 1;
         }
         break;
@@ -129,7 +130,7 @@ switch (scenario)
         }
         catch (FileNotFoundException)
         {
-            Console.Error.WriteLine("System.IO.FileNotFoundException");
+            diagnostic = "System.IO.FileNotFoundException";
             resultCount = 1;
         }
         break;
@@ -139,6 +140,8 @@ switch (scenario)
 watch.Stop();
 var allocated = GC.GetTotalAllocatedBytes(precise: true) - allocatedBefore;
 var collections = new[] { GC.CollectionCount(0) - gen0, GC.CollectionCount(1) - gen1, GC.CollectionCount(2) - gen2 };
+// Diagnostics are printed after the measurements are captured.
+if (diagnostic != null) Console.Error.WriteLine(diagnostic);
 if (sortedResult != null)
 {
     var positions = sortedResult.Select((c, i) => (c.ModId, i)).ToDictionary(x => x.ModId, x => x.i);

@@ -1,6 +1,6 @@
 namespace Reloaded.Mod.Loader.Tests.Loader;
 
-public class LnlServerHost : IAsyncLifetime
+public class LnlServerHost : IAsyncLifetime, IDisposable
 {
     private static Random _random = new Random();
     private Mod.Loader.Loader _loader;
