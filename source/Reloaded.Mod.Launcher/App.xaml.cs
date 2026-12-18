@@ -22,6 +22,9 @@ public partial class App : Application
 
     private async void OnStartup(object sender, StartupEventArgs e)
     {
+        // Needed to prevent game icon shortcuts taking over the launcher's icon
+        SetCurrentProcessExplicitAppUserModelID("Reloaded-Project.Reloaded-II");
+
         // Identify our HTTP traffic server-side. Set before any HTTP request is made
         // (command-line download handlers may issue requests below).
         var ver = typeof(App).Assembly.GetName().Version!;
@@ -34,6 +37,15 @@ public partial class App : Application
             return;
         }
         
+        // Hey... don't use the 32-bit exe on 64-bit :P
+        if (!Is64BitProcess && Is64BitOperatingSystem)
+        {
+            System.Windows.MessageBox.Show("You launched Reloaded-II32.exe on a 64-bit OS\nPlease use Reloaded-II.exe instead.",
+                                           "Wrong Reloaded-II Executable", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Application.Current.Shutdown(0);
+            return;
+        }
+
         SetupResources();
         Reloaded.Mod.Loader.IO.ConfigReadDiagnostics.ReadFailed += OnConfigReadFailed;
         Exit += (_, _) => Reloaded.Mod.Loader.IO.ConfigReadDiagnostics.ReadFailed -= OnConfigReadFailed;
@@ -205,6 +217,9 @@ public partial class App : Application
 
     [DllImport("psapi")]
     private static extern bool EmptyWorkingSet(IntPtr hProcess);
+
+    [DllImport("shell32", CharSet = CharSet.Unicode)]
+    private static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
 
     /// <summary>
     /// Ran upon exiting the application.

@@ -16,10 +16,11 @@ public class PluginManager : IDisposable
 
     // Concurrent, because mods and the loader server read these from other threads while mods load or unload.
     // Changes are serialized by the loader (see Loader's mod operation lock).
-    private readonly ConcurrentDictionary<string, ModInstance> _modifications = new();
-    private readonly ConcurrentDictionary<string, Type[]> _modIdToExports = new();  
-    private readonly ConcurrentDictionary<string, string> _modIdToFolder  = new(); // Maps Mod ID to folder containing mod.
-    private readonly ConcurrentDictionary<string, byte> _unloadingMods = new(); // Mods whose unload is in progress.
+    // Mod IDs are case insensitive.
+    private readonly ConcurrentDictionary<string, ModInstance> _modifications = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, Type[]> _modIdToExports = new(StringComparer.OrdinalIgnoreCase);
+    private readonly ConcurrentDictionary<string, string> _modIdToFolder  = new(StringComparer.OrdinalIgnoreCase); // Maps Mod ID to folder containing mod.
+    private readonly ConcurrentDictionary<string, byte> _unloadingMods = new(StringComparer.OrdinalIgnoreCase); // Mods whose unload is in progress.
 
     private LoadContext _sharedContext;
     private readonly Loader _loader;

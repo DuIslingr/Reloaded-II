@@ -27,7 +27,7 @@ public class ModDependencyResolveResult
     /// <summary>
     /// List of all dependencies that were not found.
     /// </summary>
-    public HashSet<string> NotFoundDependencies { get; } = new HashSet<string>();
+    public HashSet<string> NotFoundDependencies { get; } = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
     /// List of errors that occurred during dependency resolution.

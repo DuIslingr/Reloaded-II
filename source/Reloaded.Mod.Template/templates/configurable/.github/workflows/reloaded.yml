@@ -51,25 +51,25 @@ jobs:
         shell: pwsh
     
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
       with:
         fetch-depth: 0
         submodules: 'recursive'
         
-    - name: Setup .NET Core SDK (5.0)
-      uses: actions/setup-dotnet@v5
+    - name: Setup .NET SDK (5.0)
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 5.0.x
         
-    - name: Setup .NET Core SDK (11.0)
-      uses: actions/setup-dotnet@v5
+    - name: Setup .NET SDK (11.0)
+      uses: actions/setup-dotnet@v6
       with:
         dotnet-version: 11.0.x
         
     - name: Setup Node.js
-      uses: actions/setup-node@v6
+      uses: actions/setup-node@v7
       with:
-        node-version: '20'
+        node-version: '24'
         
     - name: Setup AutoChangelog
       run: npm install -g auto-changelog
@@ -88,7 +88,7 @@ jobs:
       run: ./Publish.ps1 -ChangelogPath "$env:PUBLISH_CHANGELOG_PATH"
       
     - name: Upload GitHub Release Artifact
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         # Artifact name
         name: GitHub Release
@@ -97,7 +97,7 @@ jobs:
           ${{ env.PUBLISH_GITHUB_PATH }}/*
           
     - name: Upload GameBanana Release Artifact
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         # Artifact name
         name: GameBanana Release
@@ -106,7 +106,7 @@ jobs:
           ${{ env.PUBLISH_GAMEBANANA_PATH }}/*
         
     - name: Upload NuGet Release Artifact
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         # Artifact name
         name: NuGet Release
@@ -115,7 +115,7 @@ jobs:
           ${{ env.PUBLISH_NUGET_PATH }}/*
         
     - name: Upload Changelog Artifact
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       with:
         # Artifact name
         name: Changelog
@@ -124,7 +124,7 @@ jobs:
         retention-days: 0
     
     - name: Upload to GitHub Releases (on Tag)
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       if: env.IS_RELEASE == 'true'
       with:
         # Path to load note-worthy description of changes in release from

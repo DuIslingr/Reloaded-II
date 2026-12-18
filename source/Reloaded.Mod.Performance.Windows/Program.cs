@@ -145,7 +145,7 @@ try
     if (scenario.StartsWith("loader"))
     {
         loader = new Reloaded.Mod.Loader.Loader();
-        loader.LoadForCurrentProcess();
+        loader.LoadForAppConfig(Reloaded.Mod.Loader.Loader.FindThisApplication(loader.LoaderConfig, out _));
         count = loader.Manager.GetLoadedMods().Length;
     }
     else if (scenario == "launcher-init")

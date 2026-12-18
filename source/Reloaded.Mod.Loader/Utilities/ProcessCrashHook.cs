@@ -10,7 +10,6 @@ public unsafe class ProcessCrashHook
     private static IHook<UnhandledExceptionFilterFuncPtr> _unhandledExceptionFilterHook;
     private static delegate*<IntPtr, int> _handleCrash;
     private static bool _initialized;
-    private const int ExceptionContinueExecution = -1;
 
     public ProcessCrashHook(delegate*<IntPtr, int> handler, IReloadedHooks hooks)
     {
@@ -19,8 +18,9 @@ public unsafe class ProcessCrashHook
 
         _initialized = true;
         _handleCrash = handler;
-        var kernel32 = Kernel32.GetModuleHandle("kernel32.dll");
-        var unhandledAddr = Kernel32.GetProcAddress(kernel32, "UnhandledExceptionFilter");
+        // Note: Crashes call KernelBase's directly, kernel32's export is only a stub.
+        var unhandledAddr = Kernel32.GetProcAddress(Kernel32.GetModuleHandle("kernelbase.dll"), "UnhandledExceptionFilter");
+
         if (unhandledAddr != IntPtr.Zero)
             _unhandledExceptionFilterHook = hooks.CreateHook<UnhandledExceptionFilterFuncPtr>(typeof(ProcessCrashHook), nameof(CrashHandlerImpl), (long)unhandledAddr).Activate();
     }
@@ -29,10 +29,7 @@ public unsafe class ProcessCrashHook
     private static int CrashHandlerImpl(IntPtr exceptionPointers)
     {
         var result = _unhandledExceptionFilterHook.OriginalFunction.Value.Invoke(exceptionPointers);
-
-        // EXCEPTION_CONTINUE_EXECUTION (-1): the exception was handled and the process carries on,
-        // so don't shut down logging or show the crash dialog.
-        if (result != ExceptionContinueExecution)
+        if ((Kernel32.EXCEPTION_FLAG)result != Kernel32.EXCEPTION_FLAG.EXCEPTION_CONTINUE_EXECUTION) // Recovered, not a crash.
             _handleCrash(exceptionPointers);
 
         return result;

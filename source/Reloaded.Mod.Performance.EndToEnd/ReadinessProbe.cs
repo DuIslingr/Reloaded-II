@@ -134,7 +134,7 @@ internal static class ReadinessProbe
             passed &= !timedOut;
             // The launcher must report the bootstrapper's own error, not a generic exit or a hang.
             var expectedText = scenario == "bootstrap-config" ? "Loader DLL has not been found" :
-                scenario == "bootstrap-runtime" ? "Failed to load .NET Core Runtime" : null;
+                scenario == "bootstrap-runtime" ? "Failed to load .NET Runtime" : null;
             if (expectedText != null) passed &= error?.Message.Contains(expectedText) == true;
             // These failures come from the slow mod, so it must have started; otherwise the launch failed for another reason.
             if (scenario is "failure" or "exit")

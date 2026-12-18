@@ -31,7 +31,7 @@ public class InitializationDiscoveryTests : IDisposable
             var original = first.Single(x => x.Config.ModId == _environment.TestModConfigA.ModId).Config;
             Assert.Same(original, second.Single(x => x.Config.ModId == original.ModId).Config);
             first.Clear();
-            loader.LoadForCurrentProcess();
+            loader.LoadForAppConfig(Mod.Loader.Loader.FindThisApplication(loader.LoaderConfig, out _));
             Assert.Equal(1, failures);
             Assert.Same(original, loader.Manager.GetLoadedMods().Single(x => x.ModConfig.ModId == original.ModId).ModConfig);
             loader.FindMod(_environment.TestModConfigC.ModId, out var fresh);
@@ -45,7 +45,7 @@ public class InitializationDiscoveryTests : IDisposable
     public void RuntimeLoadSeesModsInstalledAfterInitialization()
     {
         using var loader = new Mod.Loader.Loader(true);
-        loader.LoadForCurrentProcess();
+        loader.LoadForAppConfig(Mod.Loader.Loader.FindThisApplication(loader.LoaderConfig, out _));
         var config = InstallAssetMod();
         loader.LoadMod(config.ModId);
         Assert.True(loader.Manager.IsModLoaded(config.ModId));
@@ -57,7 +57,7 @@ public class InitializationDiscoveryTests : IDisposable
         using var loader = new Mod.Loader.Loader(true);
         loader.FindMod(_environment.TestModConfigA.ModId, out _);
         loader.Manager.LoaderApi.OnModLoaderInitialized = () => throw new InvalidOperationException("owned initialization failure");
-        Assert.Throws<InvalidOperationException>(() => loader.LoadForCurrentProcess());
+        Assert.Throws<InvalidOperationException>(() => loader.LoadForAppConfig(Mod.Loader.Loader.FindThisApplication(loader.LoaderConfig, out _)));
         var config = InstallAssetMod();
         Assert.Equal(config.ModId, loader.FindMod(config.ModId, out _).Config.ModId);
     }

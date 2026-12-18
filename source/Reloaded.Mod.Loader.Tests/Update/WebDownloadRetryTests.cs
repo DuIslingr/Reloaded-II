@@ -66,7 +66,23 @@ public class WebDownloadRetryTests : IDisposable
         Assert.Empty(File.ReadAllBytes(Output)); Assert.True(partial.Disposed); Assert.True(empty.Disposed);
     }
 
+    [Fact]
+    public async Task ClientErrorIsNotRetriedByDefault()
+    {
+        var requests = 0;
+        using var client = new HttpClient(new StatusHandler(() => { requests++; return HttpStatusCode.NotFound; }));
+        var error = await Assert.ThrowsAsync<HttpRequestException>(() => _package.DownloadArchiveAsync(client, Output, null));
+        Assert.Equal(HttpStatusCode.NotFound, error.StatusCode); Assert.Equal(1, requests);
+    }
+
     private static HttpClient Client(Func<CancellationToken, Stream> body) => new(new Handler(body));
+    private sealed class StatusHandler : HttpMessageHandler
+    {
+        private readonly Func<HttpStatusCode> _status;
+        public StatusHandler(Func<HttpStatusCode> status) => _status = status;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken token) =>
+            Task.FromResult(new HttpResponseMessage(_status()) { Content = new ByteArrayContent(Array.Empty<byte>()) });
+    }
     private sealed class Handler : HttpMessageHandler
     {
         private readonly Func<CancellationToken, Stream> _body;

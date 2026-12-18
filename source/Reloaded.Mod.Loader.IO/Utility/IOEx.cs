@@ -481,27 +481,34 @@ public static class IOEx
     private static void GetFilesExDirectories_Generic(string directory, string fileName, int maxDepth, int minDepth, int currentDepth, List<string> files, bool recurseOnFound, List<string> activePath, CancellationToken token)
     {
         token.ThrowIfCancellationRequested();
-        var stopSearch = false;
-        if (currentDepth >= minDepth - 1 && currentDepth < maxDepth)
+        try
         {
-            var foundFiles = GetFilesInDirectory(directory, fileName);
-            stopSearch = foundFiles.Length > 0 && !recurseOnFound;
-            files.AddRange(foundFiles);
+            var stopSearch = false;
+            if (currentDepth >= minDepth - 1 && currentDepth < maxDepth)
+            {
+                var foundFiles = GetFilesInDirectory(directory, fileName);
+                stopSearch = foundFiles.Length > 0 && !recurseOnFound;
+                files.AddRange(foundFiles);
+            }
+
+            if (currentDepth + 1 >= maxDepth || stopSearch) 
+                return;
+
+            foreach (var subdirInfo in new DirectoryInfo(directory).GetDirectories())
+            {
+                var subdir = Path.Combine(directory, subdirInfo.Name);
+                var realPath = GetRealSubdirectoryPath(activePath, subdir, (subdirInfo.Attributes & FileAttributes.ReparsePoint) != 0);
+                if (realPath == null)
+                    continue;
+
+                activePath.Add(realPath);
+                try { GetFilesExDirectories_Generic(subdir, fileName, maxDepth, minDepth, currentDepth + 1, files, recurseOnFound, activePath, token); }
+                finally { activePath.RemoveAt(activePath.Count - 1); }
+            }
         }
-
-        if (currentDepth + 1 >= maxDepth || stopSearch) 
-            return;
-
-        foreach (var subdirInfo in new DirectoryInfo(directory).GetDirectories())
+        catch (DirectoryNotFoundException)
         {
-            var subdir = Path.Combine(directory, subdirInfo.Name);
-            var realPath = GetRealSubdirectoryPath(activePath, subdir, (subdirInfo.Attributes & FileAttributes.ReparsePoint) != 0);
-            if (realPath == null)
-                continue;
-
-            activePath.Add(realPath);
-            GetFilesExDirectories_Generic(subdir, fileName, maxDepth, minDepth, currentDepth + 1, files, recurseOnFound, activePath, token);
-            activePath.RemoveAt(activePath.Count - 1);
+            // Directory got deleted while we were searching
         }
     }
 }

@@ -42,6 +42,8 @@ public static class Setup
             await setupServicesTask; // Required before viewmodels or any update/dependency work accesses the catalog.
             SetupViewModels();
             backgroundTasks.Add(Task.Run(CheckForUpdatesAsync));
+            SetupDownloadQueue();
+            Startup.ProcessPendingDownloads();
 
             updateText(Resources.SplashRunningSanityChecks.Get());
             backgroundTasks.Add(DoSanityTests());
@@ -295,6 +297,71 @@ public static class Setup
         {
             // Probably no internet access. 
         }
+    }
+
+    /// <summary>
+    /// Sets up the download queue. Downloaded mods are checked for compatibility
+    /// and their missing dependencies are downloaded.
+    /// </summary>
+    private static void SetupDownloadQueue()
+    {
+        var queue = IoC.GetConstant<DownloadQueueViewModel>();
+        var modConfigService = IoC.Get<ModConfigService>();
+        var validatedMods = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // Queue events run on download threads. Read the mods through snapshots; the indexes belong to the UI thread.
+        queue.ItemStarted += item =>
+        {
+            item.Tag = modConfigService.GetSnapshot().Select(x => x.Config.ModId).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        };
+
+        queue.ItemCompleted += item =>
+        {
+            // Refresh, so the new mod shows up. Reads here, publishes on the UI thread.
+            try { modConfigService.ForceRefresh(); }
+            catch (Exception) { /* ignored */ }
+
+            var mods = modConfigService.GetSnapshot();
+
+            // Dependencies are checked by the resolver that queued them, unless retried by hand.
+            if (item.IsDependency && !item.WasRetried)
+            {
+                // Mark as validated, so another download finishing at the same time doesn't prompt for it.
+                var depMod = string.IsNullOrEmpty(item.DownloadedFolder) ? null :
+                    mods.FirstOrDefault(x => string.Equals(Path.GetDirectoryName(x.Path), item.DownloadedFolder, StringComparison.OrdinalIgnoreCase));
+                if (depMod != null)
+                {
+                    lock (validatedMods)
+                        validatedMods.Add(depMod.Config.ModId);
+                }
+
+                return;
+            }
+
+            // Fetch dependencies before the compatibility prompt, so they don't wait on it.
+            Update.RequestResolveMissingPackages();
+
+            // Check compatibility of mods added by this download.
+            if (item.Tag is HashSet<string> modsBefore)
+            {
+                foreach (var mod in mods)
+                {
+                    if (modsBefore.Contains(mod.Config.ModId))
+                        continue;
+
+                    lock (validatedMods)
+                    {
+                        if (!validatedMods.Add(mod.Config.ModId))
+                            continue;
+                    }
+
+                    ActionWrappers.ExecuteWithApplicationDispatcher(() =>
+                    {
+                        ModValidationHelper.ValidateModAppCompatibility(mod, IoC.Get<ApplicationConfigService>(), modConfigService);
+                    });
+                }
+            }
+        };
     }
 
     /// <summary>
