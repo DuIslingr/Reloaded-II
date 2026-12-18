@@ -27,6 +27,7 @@ public class XamlFileSelector : ResourceDictionary, IResourceFileSelector
 
     private string Directory { get; set; }
     private FileSystemWatcher _directoryWatcher;
+    private ResourceDictionary? _loaded;
 
     /// <inheritdoc />
     public XamlFileSelector(string directoryPath)
@@ -67,15 +68,17 @@ public class XamlFileSelector : ResourceDictionary, IResourceFileSelector
 
         var source = new Uri(File, UriKind.RelativeOrAbsolute);
 
-        // When switching or reloading, a file that is being saved can be empty or half written. Check that it loads
-        // before replacing the current resources, so they stay in place until it does.
-        if (Source != null)
-        {
-            try { _ = new ResourceDictionary { Source = source }; }
-            catch (Exception) { return; }
-        }
+        // When switching or reloading, a file that is being saved can be empty or half written. Load it into its own
+        // dictionary and swap that in only once it loaded, so the current resources stay in place until then.
+        // (Assigning this dictionary's Source would clear it before loading the file.)
+        ResourceDictionary loaded;
+        try { loaded = new ResourceDictionary { Source = source }; }
+        catch (Exception) when (_loaded != null) { return; }
 
-        Source = source;
+        MergedDictionaries.Add(loaded);
+        if (_loaded != null)
+            MergedDictionaries.Remove(_loaded);
+        _loaded = loaded;
 
         /*
             Cleanup old Dictionaries:
