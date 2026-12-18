@@ -179,6 +179,9 @@ param (
     $PublishNuGet      = $True,
     $PublishGameBanana = $True
 )
+# Set before anything can fail: the trap below also covers errors before Push-Location, and an unset
+# $locationPushed would be read from the caller's scope.
+$locationPushed = $false
 
 ## => User: Publish Output
 $publishBuildDirectory = "Publish/Builds/CurrentVersion"      # Build directory for current version of the mod.
@@ -199,7 +202,6 @@ if ($ChangelogPath) { $changelogFullPath = [System.IO.Path]::GetFullPath($Change
 
 ## => Script <= ##
 # Set Working Directory
-$locationPushed = $false
 Split-Path $MyInvocation.MyCommand.Path | Push-Location
 $locationPushed = $true
 [Environment]::CurrentDirectory = $PWD
