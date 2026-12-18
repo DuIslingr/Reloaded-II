@@ -220,7 +220,11 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
     private void OnWatcherError(object sender, ErrorEventArgs e)
     {
         lock (_stateGate) { if (_disposed) return; }
-        ConfigReadDiagnostics.Report(ConfigDirectory, e.GetException());
+        var error = e.GetException();
+        // An overflow only means events were lost (common during large copies, and under Wine); the full re-read
+        // below recovers from it, so it isn't an error to show.
+        if (error is InternalBufferOverflowException) Trace.TraceWarning($"Change notifications for '{ConfigDirectory}' overflowed; reading all configurations again.");
+        else ConfigReadDiagnostics.Report(ConfigDirectory, error);
         QueueRefresh(); // Recover catalog membership after a lost/overflowed event stream.
     }
 
@@ -377,12 +381,20 @@ public abstract class ConfigServiceBase<TConfigType> : ObservableObject, IDispos
     private void RetryLockedFiles(HashSet<string> paths)
     {
         if (paths.Count == 0) return;
+        var givenUp = new List<string>();
         lock (_stateGate)
         {
             var queued = false;
-            foreach (var path in paths) queued |= RetryLockedFile(path);
+            foreach (var path in paths)
+            {
+                if (RetryLockedFile(path)) queued = true;
+                else givenUp.Add(path);
+            }
             if (queued && !_disposed) ScheduleChanges();
         }
+        // Locked files aren't reported while they are read again (see ConfigReadDiagnostics.Report), so report the ones given up on.
+        foreach (var path in givenUp)
+            ConfigReadDiagnostics.Report(path, new IOException($"The file stayed locked by another process: '{path}'.", unchecked((int)0x80070020)));
     }
 
     // Another process kept the file locked past the read's retry budget. Read it again a little later (a few times at most),
